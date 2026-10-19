@@ -1,0 +1,468 @@
+[Licensing::Module] Trying to connect to existing licensing client channel...
+Built from '6000.0/staging' branch; Version is '6000.0.84f1 (78ab6fc243d5) revision 7908207'; Using compiler version '193933523'; Build Type 'Release'
+[Licensing::IpcConnector] Channel LicenseClient-Personal doesn't exist
+OS: 'Windows 11  (10.0.26200) Education' Language: 'es' Physical Memory: 32475 MB
+BatchMode: 1, IsHumanControllingUs: 0, StartBugReporterOnCrash: 0, Is64bit: 1
+System  architecture: x64
+Process architecture: x64
+Date: 2026-10-08T10:14:21Z
+
+COMMAND LINE ARGUMENTS:
+C:\Program Files\Unity\Hub\Editor\6000.0.84f1\Editor\Unity.exe
+-batchmode
+-quit
+-projectPath
+C:\LacetaniaBackshotRollet\JuegoUnity
+-executeMethod
+Lacetania.Editor.ValidatePlayableProject.RebuildAndCapture
+-logFile
+C:\LacetaniaBackshotRollet\unity-cinematic-capture.log
+Successfully changed project path to: C:\LacetaniaBackshotRollet\JuegoUnity
+C:/LacetaniaBackshotRollet/JuegoUnity
+[Licensing::Module] Successfully launched the LicensingClient (PId: 25828)
+[UnityMemory] Configuration Parameters - Can be set up in boot.config
+    "memorysetup-bucket-allocator-granularity=16"
+    "memorysetup-bucket-allocator-bucket-count=8"
+    "memorysetup-bucket-allocator-block-size=33554432"
+    "memorysetup-bucket-allocator-block-count=8"
+    "memorysetup-main-allocator-block-size=16777216"
+    "memorysetup-thread-allocator-block-size=16777216"
+    "memorysetup-gfx-main-allocator-block-size=16777216"
+    "memorysetup-gfx-thread-allocator-block-size=16777216"
+    "memorysetup-cache-allocator-block-size=4194304"
+    "memorysetup-typetree-allocator-block-size=2097152"
+    "memorysetup-profiler-bucket-allocator-granularity=16"
+    "memorysetup-profiler-bucket-allocator-bucket-count=8"
+    "memorysetup-profiler-bucket-allocator-block-size=33554432"
+    "memorysetup-profiler-bucket-allocator-block-count=8"
+    "memorysetup-profiler-allocator-block-size=16777216"
+    "memorysetup-profiler-editor-allocator-block-size=1048576"
+    "memorysetup-temp-allocator-size-main=16777216"
+    "memorysetup-job-temp-allocator-block-size=2097152"
+    "memorysetup-job-temp-allocator-block-size-background=1048576"
+    "memorysetup-job-temp-allocator-reduction-small-platforms=262144"
+    "memorysetup-allocator-temp-initial-block-size-main=262144"
+    "memorysetup-allocator-temp-initial-block-size-worker=262144"
+    "memorysetup-temp-allocator-size-background-worker=32768"
+    "memorysetup-temp-allocator-size-job-worker=262144"
+    "memorysetup-temp-allocator-size-preload-manager=33554432"
+    "memorysetup-remapper-allocator-initial-capacity=32768"
+    "memorysetup-temp-allocator-size-nav-mesh-worker=65536"
+    "memorysetup-temp-allocator-size-audio-worker=65536"
+    "memorysetup-temp-allocator-size-cloud-worker=32768"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gi-baking-worker=262144"
+    "memorysetup-temp-allocator-size-gfx=262144"
+Player connection [16640]  Target information:
+
+Player connection [16640]  * "[IP] 10.42.152.1 [Port] 55504 [Flags] 2 [Guid] 2167145461 [EditorId] 2167145461 [Version] 1048832 [Id] WindowsEditor(7,DESKTOP-C5T38AK) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [16640]  * "[IP] 192.168.50.10 [Port] 55504 [Flags] 2 [Guid] 2167145461 [EditorId] 2167145461 [Version] 1048832 [Id] WindowsEditor(7,DESKTOP-C5T38AK) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [16640]  * "[IP] 172.28.16.1 [Port] 55504 [Flags] 2 [Guid] 2167145461 [EditorId] 2167145461 [Version] 1048832 [Id] WindowsEditor(7,DESKTOP-C5T38AK) [Debug] 1 [PackageName] WindowsEditor [ProjectName] Editor" 
+
+Player connection [16640] Host joined multi-casting on [225.0.0.222:54997]...
+Player connection [16640] Host joined alternative multi-casting on [225.0.0.222:34997]...
+Input System module state changed to: Initialized.
+[Physics::Module] Initialized fallback backend.
+[Physics::Module] Id: 0xdecafbad
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Personal" at "2026-10-08T10:14:21.8694813Z"
+[Package Manager] Connected to IPC stream "Upm-27084" after 0.5 seconds.
+Library Redirect Path: Library/
+[Licensing::Client] Code 10 while verifying Licensing Client signature (process Id: 25828, path: "C:/Program Files/Unity/Hub/Editor/6000.0.84f1/Editor/Data/Resources/Licensing/Client/Unity.Licensing.Client.exe")
+[Licensing::Module] LicensingClient has failed validation; ignoring
+[Physics::Module] Selected backend.
+[Physics::Module] Name: PhysX
+[Physics::Module] Id: 0xf2b8ea05
+[Physics::Module] SDK Version: 4.1.2
+[Physics::Module] Integration Version: 1.0.0
+[Physics::Module] Threading Mode: Multi-Threaded
+Artifact Garbage Collection - Removed 2 unused hashed content filesRefreshing native plugins compatible for Editor in 0.12 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Initialize engine version: 6000.0.84f1 (78ab6fc243d5)
+[Subsystems] Discovering subsystems at path C:/Program Files/Unity/Hub/Editor/6000.0.84f1/Editor/Data/Resources/UnitySubsystems
+[Subsystems] Discovering subsystems at path C:/LacetaniaBackshotRollet/JuegoUnity/Assets
+GfxDevice: creating device client; kGfxThreadingModeNonThreaded
+[Licensing::Client] Handshaking with LicensingClient:
+  Version:                 1.18.3+d7ffd15
+  Session Id:              3748dec1ea5e4f9a8c49ca56ebf47ed0
+  Correlation Id:          207c47c98d09873f77de036010aa3eb2
+  External correlation Id: 8799034446748462165
+  Machine Id:              DvPzlqWuCBjBKnp0zOCxgTKL0eg=
+[Licensing::Module] Successfully connected to LicensingClient on channel: "LicenseClient-Personal" (connect: 0.57s, validation: 0.34s, handshake: 0.10s)
+[Licensing::IpcConnector] Successfully connected to: "LicenseClient-Personal-notifications" at "2026-10-08T10:14:22.3085703Z"
+[Licensing::Module] Connected to LicensingClient (PId: 25828, launch time: 0.01, total connection time: 1.00s)
+[Licensing::Module] Error: Access token is unavailable; failed to update
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] License group:
+  Id: 6872893048761-UnityPersXXXX
+  Product: Unity Personal
+  Type: Assigned
+  Expiration: Unlimited
+[Licensing::Client] Successfully updated license, isAsync: True, time: 0.02
+[Licensing::Client] Successfully resolved entitlement details
+[Licensing::Module] Licensing Background thread has ended after 1.10s
+Direct3D:
+    Version:  Direct3D 11.0 [level 11.1]
+    Renderer: NVIDIA GeForce RTX 5060 Laptop GPU (ID=0x2d59)
+    Vendor:   NVIDIA
+    VRAM:     7899 MB
+    Driver:   32.0.16.1074
+Initialize mono
+Mono path[0] = 'C:/Program Files/Unity/Hub/Editor/6000.0.84f1/Editor/Data/Managed'
+Mono path[1] = 'C:/Program Files/Unity/Hub/Editor/6000.0.84f1/Editor/Data/MonoBleedingEdge/lib/mono/unityjit-win32'
+Mono config path = 'C:/Program Files/Unity/Hub/Editor/6000.0.84f1/Editor/Data/MonoBleedingEdge/etc'
+Using monoOptions --debugger-agent=transport=dt_socket,embedding=1,server=y,suspend=n,address=127.0.0.1:56084
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+Using cacheserver namespaces - metadata:defaultmetadata, artifacts:defaultartifacts
+ImportWorker Server TCP listen port: 0
+AcceleratorClientConnectionCallback - disconnected - :0
+Begin MonoManager ReloadAssembly
+Registering precompiled unity dll's ...
+Register platform support module: C:/Program Files/Unity/Hub/Editor/6000.0.84f1/Editor/Data/PlaybackEngines/WindowsStandaloneSupport/UnityEditor.WindowsStandalone.Extensions.dll
+Registered in 0.004733 seconds.
+- Loaded All Assemblies, in  0.521 seconds
+Native extension for WindowsStandalone target not found
+Package Manager log level set to [2]
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  0.461 seconds
+Domain Reload Profiling: 978ms
+	BeginReloadAssembly (187ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (0ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (1ms)
+	RebuildCommonClasses (47ms)
+	RebuildNativeTypeToScriptingClass (14ms)
+	initialDomainReloadingComplete (67ms)
+	LoadAllAssembliesAndSetupDomain (201ms)
+		LoadAssemblies (182ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (197ms)
+			TypeCache.Refresh (195ms)
+				TypeCache.ScanAssembly (178ms)
+			BuildScriptInfoCaches (0ms)
+			ResolveRequiredComponents (1ms)
+	FinalizeReload (462ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (413ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (29ms)
+			SetLoadedEditorAssemblies (8ms)
+			BeforeProcessingInitializeOnLoad (80ms)
+			ProcessInitializeOnLoadAttributes (215ms)
+			ProcessInitializeOnLoadMethodAttributes (82ms)
+			AfterProcessingInitializeOnLoad (0ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (0ms)
+[Licensing::Client] Successfully resolved entitlement details
+Application.AssetDatabase Initial Refresh Start
+[Package Manager] Restoring resolved packages state from cache
+[Licensing::Client] Successfully resolved entitlement details
+[Package Manager] Registered 49 packages:
+  Packages from [https://packages.unity.com]:
+    com.unity.inputsystem@1.11.2 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.inputsystem@3c4a97c3950f)
+    com.unity.searcher@4.9.3 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.searcher@1e17ce91558d)
+    com.unity.burst@1.8.30 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.burst@2f3d916873ea)
+    com.unity.mathematics@1.3.2 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.mathematics@8017b507cc74)
+    com.unity.collections@2.6.8 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.collections@84e8eb3fc12e)
+    com.unity.nuget.mono-cecil@1.11.6 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.nuget.mono-cecil@ecb9724e46ff)
+    com.unity.test-framework.performance@3.5.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.test-framework.performance@8b56083ec0f0)
+  Built-in packages:
+    com.unity.modules.accessibility@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.accessibility)
+    com.unity.modules.ai@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.ai)
+    com.unity.modules.androidjni@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.androidjni)
+    com.unity.modules.animation@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.animation)
+    com.unity.modules.assetbundle@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.assetbundle)
+    com.unity.modules.audio@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.audio)
+    com.unity.modules.cloth@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.cloth)
+    com.unity.modules.director@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.director)
+    com.unity.modules.imageconversion@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.imageconversion)
+    com.unity.modules.imgui@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.imgui)
+    com.unity.modules.jsonserialize@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.jsonserialize)
+    com.unity.modules.particlesystem@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.particlesystem)
+    com.unity.modules.physics@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.physics)
+    com.unity.modules.physics2d@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.physics2d)
+    com.unity.modules.screencapture@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.screencapture)
+    com.unity.modules.terrain@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.terrain)
+    com.unity.modules.terrainphysics@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.terrainphysics)
+    com.unity.modules.tilemap@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.tilemap)
+    com.unity.modules.ui@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.ui)
+    com.unity.modules.uielements@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.uielements)
+    com.unity.modules.umbra@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.umbra)
+    com.unity.modules.unityanalytics@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.unityanalytics)
+    com.unity.modules.unitywebrequest@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.unitywebrequest)
+    com.unity.modules.unitywebrequestassetbundle@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.unitywebrequestassetbundle)
+    com.unity.modules.unitywebrequestaudio@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.unitywebrequestaudio)
+    com.unity.modules.unitywebrequesttexture@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.unitywebrequesttexture)
+    com.unity.modules.unitywebrequestwww@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.unitywebrequestwww)
+    com.unity.modules.vehicles@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.vehicles)
+    com.unity.modules.video@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.video)
+    com.unity.modules.vr@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.vr)
+    com.unity.modules.wind@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.wind)
+    com.unity.modules.xr@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.xr)
+    com.unity.ugui@2.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.ugui@5d6a93c81cc4)
+    com.unity.render-pipelines.universal@17.0.4 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.render-pipelines.universal@ab605b8cbe5e)
+    com.unity.render-pipelines.core@17.0.4 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.render-pipelines.core@36dd213002aa)
+    com.unity.shadergraph@17.0.4 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.shadergraph@867249b1c940)
+    com.unity.render-pipelines.universal-config@17.0.3 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.render-pipelines.universal-config@dd206bf35d04)
+    com.unity.modules.subsystems@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.subsystems)
+    com.unity.modules.hierarchycore@1.0.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.modules.hierarchycore)
+    com.unity.rendering.light-transport@1.0.1 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.rendering.light-transport@9bd588f963c0)
+    com.unity.test-framework@1.6.0 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.test-framework@082c24152fd4)
+    com.unity.ext.nunit@2.0.5 (location: C:\LacetaniaBackshotRollet\JuegoUnity\Library\PackageCache\com.unity.ext.nunit@031a54704bff)
+[Subsystems] No new subsystems found in resolved package list.
+[Package Manager] Done registering packages in 0.04 seconds
+[ScriptCompilation] Requested script compilation because: Assetdatabase observed changes in script compilation related files
+Starting: C:\Program Files\Unity\Hub\Editor\6000.0.84f1\Editor\Data\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --profile="Library/Bee/backend1.traceevents" ScriptAssemblies
+WorkingDir: C:/LacetaniaBackshotRollet/JuegoUnity
+DisplayProgressbar: Compiling Scripts
+ExitCode: 4 Duration: 2s604ms
+[310/590    0s] WriteResponseFile Library/Bee/artifacts/rsp/4747638433968585886.rsp
+Rebuilding DAG because FileSignature timestamp changed: Library/Bee/1900b0aE-inputdata.json
+[470/590    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+*** Tundra requires additional run (2.55 seconds), 3 items updated, 469 evaluated
+Starting: C:\Program Files\Unity\Hub\Editor\6000.0.84f1\Editor\Data\Tools\netcorerun\netcorerun.exe "C:\Program Files\Unity\Hub\Editor\6000.0.84f1\Editor\Data\Tools\BuildPipeline\ScriptCompilationBuildProgram.exe" "Library/Bee/1900b0aE.dag.json" "Library/Bee/1900b0aE-inputdata.json" "Library\Bee\buildprogram0.traceevents"
+WorkingDir: C:/LacetaniaBackshotRollet/JuegoUnity
+ExitCode: 0 Duration: 1s895ms
+Starting: C:\Program Files\Unity\Hub\Editor\6000.0.84f1\Editor\Data\bee_backend.exe --ipc --defer-dag-verification --dagfile="Library/Bee/1900b0aE.dag" --continue-on-failure --dagfilejson="Library\Bee\1900b0aE.dag.json" --profile="Library/Bee/backend2.traceevents" ScriptAssemblies
+WorkingDir: C:/LacetaniaBackshotRollet/JuegoUnity
+ExitCode: 0 Duration: 6s854ms
+Finished compiling graph: 593 nodes, 9280 flattened edges (7626 ToBuild, 86 ToUse), maximum node priority 644
+[312/590    0s] WriteText Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.rsp
+[470/590    0s] ILPP-Configuration Library/ilpp-configuration.nevergeneratedoutput
+[582/590    1s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll (+2 others)
+[583/590    0s] Csc Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll (+2 others)
+[584/590    3s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp-Editor.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp-Editor.dll, with 130 defines and 288 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[585/590    4s] ILPostProcess Library/Bee/artifacts/1900b0aE.dag/post-processed/Assembly-CSharp.dll (+pdb)
+Processing assembly Library/Bee/artifacts/1900b0aE.dag/Assembly-CSharp.dll, with 132 defines and 277 references
+
+processors: Unity.Jobs.CodeGen.JobsILPostProcessor, zzzUnity.Burst.CodeGen.BurstILPostProcessor
+
+running Unity.Jobs.CodeGen.JobsILPostProcessor
+
+running zzzUnity.Burst.CodeGen.BurstILPostProcessor
+[586/590    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.dll
+[587/590    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp-Editor.pdb
+[588/590    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.pdb
+[589/590    0s] CopyFiles Library/ScriptAssemblies/Assembly-CSharp.dll
+*** Tundra build success (6.81 seconds), 10 items updated, 590 evaluated
+AssetDatabase: script compilation time: 12.145060s
+Begin MonoManager ReloadAssembly
+- Loaded All Assemblies, in  1.237 seconds
+Refreshing native plugins compatible for Editor in 0.55 ms, found 0 plugins.
+Native extension for WindowsStandalone target not found
+Mono: successfully reloaded assembly
+- Finished resetting the current domain, in  3.880 seconds
+Domain Reload Profiling: 5111ms
+	BeginReloadAssembly (377ms)
+		ExecutionOrderSort (0ms)
+		DisableScriptedObjects (18ms)
+		BackupInstance (0ms)
+		ReleaseScriptingObjects (0ms)
+		CreateAndSetChildDomain (143ms)
+	RebuildCommonClasses (49ms)
+	RebuildNativeTypeToScriptingClass (16ms)
+	initialDomainReloadingComplete (40ms)
+	LoadAllAssembliesAndSetupDomain (748ms)
+		LoadAssemblies (720ms)
+		RebuildTransferFunctionScriptingTraits (0ms)
+		AnalyzeDomain (182ms)
+			TypeCache.Refresh (122ms)
+				TypeCache.ScanAssembly (113ms)
+			BuildScriptInfoCaches (45ms)
+			ResolveRequiredComponents (12ms)
+	FinalizeReload (3881ms)
+		ReleaseScriptCaches (0ms)
+		RebuildScriptCaches (0ms)
+		SetupLoadedEditorAssemblies (3648ms)
+			LogAssemblyErrors (0ms)
+			InitializePlatformSupportModulesInManaged (20ms)
+			SetLoadedEditorAssemblies (4ms)
+			BeforeProcessingInitializeOnLoad (193ms)
+			ProcessInitializeOnLoadAttributes (3140ms)
+			ProcessInitializeOnLoadMethodAttributes (278ms)
+			AfterProcessingInitializeOnLoad (13ms)
+			EditorAssembliesLoaded (0ms)
+		ExecutionOrderSort2 (0ms)
+		AwakeInstancesAfterBackupRestoration (18ms)
+Refreshing native plugins compatible for Editor in 0.65 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5f9ea6b842ce5c84f9133fbf7670175c): Total: 18.224 seconds - Initiated by InitialRefreshV2(ForceSynchronousImport)
+	Summary:
+		Imports: total=0 (actual=0, local cache=0, cache server=0)
+		Asset DB Process Time: managed=0 ms, native=4436 ms
+		Asset DB Callback time: managed=292 ms, native=50 ms
+		Scripting: domain reloads=1, domain reload time=1237 ms, compile time=12147 ms, other=59 ms
+		Project Asset Count: scripts=848, non-scripts=1668
+		Asset File Changes: new=1, changed=4, moved=0, deleted=0
+		Scan Filter Count: 0
+	InvokeCustomDependenciesCallbacks: 0.002ms
+	InvokePackagesCallback: 47.771ms
+	ApplyChangesToAssetFolders: 1.254ms
+	Scan: 202.353ms
+	OnSourceAssetsModified: 1.496ms
+	CategorizeAssetsWithTransientArtifact: 47.370ms
+	ProcessAssetsWithTransientArtifactChanges: 58.197ms
+	CategorizeAssets: 49.537ms
+	ImportOutOfDateAssets: 3889.807ms (-8260.099ms without children)
+		CompileScripts: 12147.135ms
+		ReloadNativeAssets: 0.026ms
+		UnloadImportedAssets: 1.714ms
+		EnsureUptoDateAssetsAreRegisteredWithGuidPM: 0.549ms
+		InitializingProgressBar: 0.001ms
+		PostProcessAllAssetNotificationsAddChangedAssets: 0.000ms
+		OnDemandSchedulerStart: 0.481ms
+	PostProcessAllAssets: 292.175ms
+	Hotreload: 3.660ms
+	GatherAllCurrentPrimaryArtifactRevisions: 0.001ms
+	UnloadStreamsBegin: 0.659ms
+	PersistCurrentRevisions: 0.133ms
+	UnloadStreamsEnd: 0.002ms
+	GenerateScriptTypeHashes: 4.016ms
+	Untracked: 13629.560ms
+
+Application.AssetDatabase Initial Refresh End
+Scanning for USB devices : 1.872ms
+Initializing Unity extensions:
+[MODES] ModeService[none].Initialize
+[MODES] ModeService[none].LoadModes
+[MODES] Loading mode Default (0) for mode-current-id-UltimaBala
+Unloading 49 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 3522 unused Assets / (8.9 MB). Loaded Objects now: 4163.
+Memory consumption went from 171.5 MB to 162.6 MB.
+Total: 13.212300 ms (FindLiveObjects: 0.331300 ms CreateObjectMapping: 0.289900 ms MarkObjects: 7.253300 ms  DeleteObjects: 5.336700 ms)
+
+Asset Pipeline Refresh (id=6541c67646e338b46b94b6f9de2a3660): Total: 0.052 seconds - Initiated by RefreshV2(NoUpdateAssetOptions)
+Unloading 0 Unused Serialized files (Serialized files now loaded: 0)
+Unloading 0 unused Assets / (0 B). Loaded Objects now: 4168.
+Memory consumption went from 145.9 MB to 145.9 MB.
+Total: 7.481500 ms (FindLiveObjects: 0.187800 ms CreateObjectMapping: 0.104700 ms MarkObjects: 7.178100 ms  DeleteObjects: 0.009700 ms)
+
+Start importing Assets/Juego/Textures/MesaDesgastada.png using Guid(4825df80647b4f84f9abe22d1145d8c2) (TextureImporter) -> (artifact id: 'c9c436b935fa2a71832bcae45ae4558c') in 0.0508609 seconds
+Refreshing native plugins compatible for Editor in 0.83 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=a1842c15216562e41b64b8ef34c0fb0c): Total: 0.131 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Juego/Materials/VidaApagada.mat using Guid(3b4465f875f413445b543b5c6c1dba62) (NativeFormatImporter) -> (artifact id: '4aa8c666b52614cab412cd37f50bd39d') in 0.0047569 seconds
+Refreshing native plugins compatible for Editor in 0.61 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=ab109060d2d18e447a4113ac867a5d61): Total: 0.063 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Juego/Materials/VidaJugador1.mat using Guid(69418eeb8fec2ee4eaa1a3a9552a4943) (NativeFormatImporter) -> (artifact id: '2cf0f5257cef488c6452972834ffeb55') in 0.0031016 seconds
+Refreshing native plugins compatible for Editor in 0.58 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=8779f1afdd8b34d4e89726591a87d99b): Total: 0.054 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Juego/Materials/VidaJugador2.mat using Guid(aabb69560670e0d4cb238fc206565b85) (NativeFormatImporter) -> (artifact id: 'abf725e5a1a6c2ece400e0ec9707f822') in 0.0030702 seconds
+Refreshing native plugins compatible for Editor in 0.61 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=c1667795dc32b8545ad24cc8c0022018): Total: 0.051 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing ProjectSettings/GraphicsSettings.asset using Guid(00000000000000006100000000000000) (LibraryAssetImporter) -> (artifact id: '7c3c6a6f9ec7f229847a0a17b2283ee4') in 0.0034512 seconds
+Start importing Assets/Juego/Materials/Fogonazo.mat using Guid(a228943fe22277a43960298b7aaa001b) (NativeFormatImporter) -> (artifact id: 'dbd45b3a51764ebd51ad190ca6c87af8') in 0.0025072 seconds
+Start importing Assets/Juego/Materials/MesaOscura.mat using Guid(e2b103db936c8994a9a383e3ae9c993c) (NativeFormatImporter) -> (artifact id: '80a0f8d365cffcd0bd56be7efe2f2a28') in 0.0023458 seconds
+Start importing Assets/Juego/Materials/Tiza.mat using Guid(f2608a4b1be5bca46b1ad7a66ac09c70) (NativeFormatImporter) -> (artifact id: 'f90c28a99a927b55c301575d77e4af10') in 0.0021073 seconds
+Start importing Assets/Juego/Materials/Objeto_Telefono.mat using Guid(6452599f6e9a73246b8e45f411fefb69) (NativeFormatImporter) -> (artifact id: '04692b1be75c94734ffa43b322816de8') in 0.00229 seconds
+Start importing Assets/Juego/Materials/Objeto_Porro.mat using Guid(05b28222360173e4da989114af92393e) (NativeFormatImporter) -> (artifact id: '91ea35afe739c8f664406ea1bc70a96f') in 0.0026325 seconds
+Start importing Assets/Juego/Materials/OjosOscuros.mat using Guid(658b570c70f766d418647d33a66e761e) (NativeFormatImporter) -> (artifact id: '6293d3e789d66fcf49ad849b7ee70359') in 0.0021015 seconds
+Start importing Assets/Juego/Materials/Objeto_Adrenalina.mat using Guid(09ac4d3b0c8d8aa4b8157c33d27917f5) (NativeFormatImporter) -> (artifact id: '63834d500c46f5d981f6f0452465e4ea') in 0.0027113 seconds
+Start importing Assets/Juego/Materials/VidaJugador1.mat using Guid(69418eeb8fec2ee4eaa1a3a9552a4943) (NativeFormatImporter) -> (artifact id: 'ee09fac9669ab146847a385bb4658996') in 0.002305 seconds
+Start importing Assets/Juego/Materials/Pared.mat using Guid(698e6bf98a1950140952bf8710bfcb42) (NativeFormatImporter) -> (artifact id: 'd86a2cca66f66ee95b035764f806dbff') in 0.0021746 seconds
+Start importing Assets/Juego/Materials/ArmaTexturizada.mat using Guid(8ae880653ec23e54580592a0a7520a67) (NativeFormatImporter) -> (artifact id: 'd215f00236a1313170bee7bf826a029c') in 0.0025655 seconds
+Start importing Assets/Juego/Materials/VidaJugador2.mat using Guid(aabb69560670e0d4cb238fc206565b85) (NativeFormatImporter) -> (artifact id: '0b003a3b3ed3807a9af1d8acd049d467') in 0.0023122 seconds
+Start importing Assets/Juego/Materials/Objeto_Lupa.mat using Guid(ba1b481021be5eb41a29d9117a2fc3c1) (NativeFormatImporter) -> (artifact id: '5fb042d2a680c73e476feb58fabaa2a7') in 0.002525 seconds
+Start importing Assets/Juego/Materials/ArmaMetalOscuro.mat using Guid(3b70d7b9bd24fd9469cd7076f9617f4e) (NativeFormatImporter) -> (artifact id: '808d580d8ebf0c2d251b46153f6dec74') in 0.0022774 seconds
+Start importing Assets/Juego/Materials/VidaApagada.mat using Guid(3b4465f875f413445b543b5c6c1dba62) (NativeFormatImporter) -> (artifact id: '3cebb1c59ac696236a3d91c7bf72b257') in 0.0021816 seconds
+Start importing Assets/Juego/Materials/Objeto_Pildoras.mat using Guid(4bdfdaa345656db44aa05fff846e0897) (NativeFormatImporter) -> (artifact id: '28f05fdd02b8ef90f332f8cc981afcc5') in 0.0024554 seconds
+Start importing Assets/Juego/Materials/Azul.mat using Guid(bb29ce10a0199d240bb79e2944bede0c) (NativeFormatImporter) -> (artifact id: '9dadc5f512bee9acab37788de7809cbe') in 0.0023787 seconds
+Start importing Assets/Juego/Materials/Objeto_Esposas.mat using Guid(cb4e4b42136c2f9429206712645285e6) (NativeFormatImporter) -> (artifact id: 'd588dba6ee286361f4528bca61993406') in 0.0021503 seconds
+Start importing Assets/Juego/Materials/FichaOscura.mat using Guid(eb6953e4e5f02a84c856ce06f802c8c0) (NativeFormatImporter) -> (artifact id: 'bb3feb7cb26482330cc842b4f135b467') in 0.0025707 seconds
+Start importing Assets/Juego/Materials/Suelo.mat using Guid(ac2fa24c81799f94596e221cc5afef0a) (NativeFormatImporter) -> (artifact id: 'd2c3705b98b276efee682b41edc0a379') in 0.0026959 seconds
+Start importing Assets/Juego/Materials/Rojo.mat using Guid(aeb927417bf1c754da668e193d94b7bf) (NativeFormatImporter) -> (artifact id: '51712188cfa455f5f483993f1bd57e03') in 0.002182 seconds
+Start importing Assets/Juego/Materials/Objeto_Bebida.mat using Guid(1f3deea0473324241b9765df9117299f) (NativeFormatImporter) -> (artifact id: 'd9a67a5c382cf35dbdeaf22fbeba7fea') in 0.0025236 seconds
+Start importing Assets/Juego/Materials/PielProvisional.mat using Guid(8f790c29381f60c4fa06c60cf9289ec2) (NativeFormatImporter) -> (artifact id: 'ef0d15714c2205dccc5befbe71d79e88') in 0.0028464 seconds
+Start importing Assets/Juego/Materials/Laton.mat using Guid(9fa78fa7ae247714fa21cb6dc8745cb0) (NativeFormatImporter) -> (artifact id: '1f062c4da8e69fb3595f971617bc1ad8') in 0.0024538 seconds
+Refreshing native plugins compatible for Editor in 0.43 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=5be12c84c8564d644a7351e64ad499f8): Total: 0.119 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Start importing Assets/Juego/Scenes/Juego.unity using Guid(8923173574b47a043a21f8d9976e7b8b) (DefaultImporter) -> (artifact id: 'fb300f904ab8f3f6adc2732cc89e77a2') in 0.0016677 seconds
+Refreshing native plugins compatible for Editor in 0.45 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=d9509d68688b27349b379db5392d06ca): Total: 0.051 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+Opening scene 'Assets/SemestreFinal/Scenes/MainMenu.unity'
+Unloading 17 Unused Serialized files (Serialized files now loaded: 0)
+LightingSettings: switching bake backend from 1 to 2.
+Loaded scene 'Assets/SemestreFinal/Scenes/MainMenu.unity'
+	Deserialize:            61.162 ms
+	Integration:            235.985 ms
+	Integration of assets:  1.664 ms
+	Thread Wait Time:       0.026 ms
+	Total Operation Time:   298.837 ms
+Unloading 465 unused Assets / (16.3 MB). Loaded Objects now: 5765.
+Memory consumption went from 176.6 MB to 160.3 MB.
+Total: 8.218000 ms (FindLiveObjects: 0.298600 ms CreateObjectMapping: 0.156600 ms MarkObjects: 6.692100 ms  DeleteObjects: 1.069500 ms)
+
+Start importing Assets/SemestreFinal/Scenes/MainMenu.unity using Guid(09479018f02139841b3857a4e449c99b) (DefaultImporter) -> (artifact id: '39d08d0a89c69f1070c1c675b94c83ca') in 0.002306 seconds
+Refreshing native plugins compatible for Editor in 0.42 ms, found 0 plugins.
+Preloading 0 native plugins for Editor in 0.00 ms.
+Asset Pipeline Refresh (id=3d91b55260f68f64fab0e2fde6e90957): Total: 0.027 seconds - Initiated by StopAssetImportingV2(NoUpdateAssetOptions)
+[Lacetania] Menú y juego listos. Escenas añadidas a Build Settings.
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Lacetania.Editor.BuildPlayableProject:Build () (at Assets/Juego/Editor/BuildPlayableProject.cs:31)
+Lacetania.Editor.ValidatePlayableProject:RebuildAndCapture () (at Assets/Juego/Editor/ValidatePlayableProject.cs:17)
+
+(Filename: Assets/Juego/Editor/BuildPlayableProject.cs Line: 31)
+
+Opening scene 'Assets/Juego/Scenes/Juego.unity'
+Unloading 29 Unused Serialized files (Serialized files now loaded: 0)
+Loaded scene 'Assets/Juego/Scenes/Juego.unity'
+	Deserialize:            21.702 ms
+	Integration:            183.680 ms
+	Integration of assets:  5.256 ms
+	Thread Wait Time:       0.117 ms
+	Total Operation Time:   210.756 ms
+Unloading 17 unused Assets / (15.8 KB). Loaded Objects now: 5736.
+Memory consumption went from 160.8 MB to 160.8 MB.
+Total: 6.910800 ms (FindLiveObjects: 0.281200 ms CreateObjectMapping: 0.153400 ms MarkObjects: 6.342800 ms  DeleteObjects: 0.132200 ms)
+
+Launched and connected shader compiler UnityShaderCompiler.exe after 0.02 seconds
+[Lacetania] Capturas creadas en C:\LacetaniaBackshotRollet\CapturasQA
+UnityEngine.Debug:ExtractStackTraceNoAlloc (byte*,int,string)
+UnityEngine.StackTraceUtility:ExtractStackTrace ()
+UnityEngine.DebugLogHandler:Internal_Log (UnityEngine.LogType,UnityEngine.LogOption,string,UnityEngine.Object)
+UnityEngine.DebugLogHandler:LogFormat (UnityEngine.LogType,UnityEngine.Object,string,object[])
+UnityEngine.Logger:Log (UnityEngine.LogType,object)
+UnityEngine.Debug:Log (object)
+Lacetania.Editor.ValidatePlayableProject:CaptureViews () (at Assets/Juego/Editor/ValidatePlayableProject.cs:67)
+Lacetania.Editor.ValidatePlayableProject:RebuildAndCapture () (at Assets/Juego/Editor/ValidatePlayableProject.cs:18)
+
+(Filename: Assets/Juego/Editor/ValidatePlayableProject.cs Line: 67)
+
+Batchmode quit successfully invoked - shutting down!
+Curl error 42: Callback aborted
+[Physics::Module] Cleanup current backned.
+[Physics::Module] Id: 0xf2b8ea05
+Input System module state changed to: ShutdownInProgress.
+Input System polling thread exited.
+Input System module state changed to: Shutdown.
+[Licensing::IpcConnector] LicenseClient-Personal-notifications channel disconnected successfully.
+[Licensing::IpcConnector] LicenseClient-Personal channel disconnected successfully.
+AcceleratorClientConnectionCallback - disconnected - :0
+Cleanup mono
+Exiting batchmode successfully now!
+Exiting without the bug reporter. Application will terminate with return code 0
