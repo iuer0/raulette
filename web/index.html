@@ -1,400 +1,972 @@
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Última Bala</title>
 <meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Museo del proceso de Última Bala, videojuego de clase hecho en Unity 6.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@600;800&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders:wght@800&family=Public+Sans:wght@400;600&display=swap">
+<script>document.documentElement.classList.add('js')</script>
 <style>
-/* Layout: una sola columna centrada como la mesa; la demo jugable es el tapete, el resto son fichas a su alrededor.
-   Tema único y oscuro a propósito: el juego ocurre bajo una lámpara en una sala negra. */
+/* Dirección: el póster fijo (seed 297514020). La entrada del museo se queda quieta y se encoge
+   hasta ser un resguardo mientras pasan los diez días de trabajo. Paredes blancas de museo,
+   salas oscuras como la mesa del juego. Un solo acento: el rojo de la bala real. */
 :root {
-  --sala: #0a0c0a;        /* fondo de la sala */
-  --tapete: #18241b;      /* fieltro verde de la mesa */
-  --tapete-2: #22332a;
-  --laton: #c9a96b;       /* marcas del aro horario */
-  --papel: #e7e2d4;       /* texto */
-  --gris: #8e968b;        /* texto secundario */
-  --real: #c0352b;        /* bala real */
-  --fogueo: #4f7a78;      /* bala de fogueo */
-  --linea: #2c3a30;
-  --f-display: "Big Shoulders Stencil Display", "Impact", "Arial Narrow", sans-serif;
-  --f-body: "Barlow", "Helvetica Neue", Arial, sans-serif;
-  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
-  color-scheme: dark;
+  --bg: #ffffff;
+  --surface: #e9e7e1;
+  --ink: #13201a;
+  --muted: #4f5a53;
+  --accent: #c0352b;
+  --accent-strong: #a32a21;
+  --accent-ink: #ffffff;
+  --field-1: #070908;  --field-1-ink: #f1f1ee;  --field-1-muted: #b9bdb5;
+  --field-2: #e3e1dc;  --field-2-ink: #13201a;
+  --felt: #1b2a20;     --felt-ink: #eef0e8;     --felt-muted: #b7c2b4;
+  --brass: #c9a96b;
+  --blank: #5f98bd;
+
+  --f-display: "Big Shoulders", "Arial Narrow", "Helvetica Neue Condensed", Impact, sans-serif;
+  --f-text: "Public Sans", "Helvetica Neue", Arial, sans-serif;
+
+  --step-small: clamp(0.875rem, 0.84rem + 0.1vw, 0.9375rem);
+  --step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+  --step-lead: clamp(1.25rem, 1.1rem + 0.7vw, 1.625rem);
+  --step-head: clamp(2.5rem, 1.2rem + 5vw, 5.5rem);
+  --step-display: clamp(5.5rem, 17vw, 18.75rem);
+
+  --margin: clamp(16px, 2.2vw, 32px);
+  --gap-section: clamp(120px, 14vw, 200px);
+
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.76, 0, 0.24, 1);
+  --ease-soft: cubic-bezier(0.33, 1, 0.68, 1);
+  --t-press: 140ms;
+  --t-hover: 180ms;
+  --t-ui: 240ms;
+  --t-reveal: 800ms;
 }
 * { box-sizing: border-box; }
+html { scroll-behavior: smooth; overflow-x: clip; }
 body {
-  background: var(--sala);
-  color: var(--papel);
-  font: 400 17px/1.6 var(--f-body);
-  padding-left: max(16px, env(safe-area-inset-left, 0px));
-  padding-right: max(16px, env(safe-area-inset-right, 0px));
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 400 var(--step-body)/1.5 var(--f-text);
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
 }
-body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--sala); }
-a { color: var(--laton); }
-:focus-visible { outline: 2px solid var(--laton); outline-offset: 3px; }
-.wrap { max-width: 1080px; margin: 0 auto; }
-h1, h2, h3 { font-family: var(--f-display); font-weight: 800; text-transform: uppercase; letter-spacing: .02em; line-height: 1; margin: 0; text-wrap: balance; }
-h2 { font-size: clamp(2rem, 5vw, 3.1rem); }
-.eyebrow { font: 600 .75rem/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--laton); }
-p { margin: 0; max-width: 65ch; }
-.muted { color: var(--gris); }
-section { padding-block: 72px 0; display: grid; gap: 28px; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 60; background: var(--field-1); }
+img { display: block; max-width: 100%; }
+a { color: inherit; }
+::selection { background: var(--accent); color: var(--accent-ink); }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+h1, h2, h3 { margin: 0; font-family: var(--f-display); font-weight: 800; text-transform: uppercase; letter-spacing: -0.005em; line-height: 0.88; text-wrap: balance; }
+p { margin: 0; }
+.wrap { padding-left: max(var(--margin), env(safe-area-inset-left, 0px)); padding-right: max(var(--margin), env(safe-area-inset-right, 0px)); }
+.visually-hidden { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.tab { font-variant-numeric: tabular-nums; }
 
-/* Cabecera */
-header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--sala) 88%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--linea); }
-header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 12px; flex-wrap: wrap; }
-.marca { font: 800 1.35rem/1 var(--f-display); letter-spacing: .06em; text-transform: uppercase; color: var(--papel); text-decoration: none; }
-.marca span { color: var(--real); }
-nav { display: flex; gap: 18px; flex-wrap: wrap; }
-nav a { color: var(--gris); text-decoration: none; font: 600 .78rem/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; }
-nav a:hover { color: var(--papel); }
-
-/* Portada */
-.hero { padding-block: 48px 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 40px; align-items: center; }
-.hero h1 { font-size: clamp(3.6rem, 10vw, 7.2rem); }
-.hero h1 em { font-style: normal; color: var(--real); }
-.hero .lead { font-size: 1.15rem; margin-top: 20px; }
-.hero .datos { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 8px; }
-.chip { font: 500 .78rem/1 var(--f-mono); padding: 7px 10px; border: 1px solid var(--linea); border-radius: 3px; color: var(--gris); }
-.hero figure { margin: 0; position: relative; }
-.hero img { display: block; width: 100%; border-radius: 4px; box-shadow: 0 30px 80px -30px #000, 0 0 0 1px var(--linea); }
-.hero figcaption { margin-top: 10px; font: .78rem/1.4 var(--f-mono); color: var(--gris); }
-.cta { display: inline-flex; margin-top: 28px; gap: 10px; flex-wrap: wrap; }
-.btn { font: 600 .9rem/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; padding: 13px 18px; border-radius: 3px; border: 1px solid var(--laton); background: transparent; color: var(--papel); cursor: pointer; text-decoration: none; }
-.btn.lleno { background: var(--laton); color: var(--sala); }
-.btn:hover:not(:disabled) { filter: brightness(1.12); }
-.btn:disabled { opacity: .35; cursor: not-allowed; }
-.btn.peligro { border-color: var(--real); }
-.btn.peligro.lleno { background: var(--real); color: var(--papel); }
-
-/* Mesa jugable */
-.mesa {
-  position: relative; border-radius: 6px; padding: clamp(14px, 3vw, 28px);
-  background: radial-gradient(ellipse 70% 60% at 50% 45%, var(--tapete-2), var(--tapete) 60%, #101912);
-  box-shadow: inset 0 0 0 1px #33473a, inset 0 0 90px #000a, 0 40px 90px -40px #000;
-  display: grid; gap: 18px;
+/* Botones (planos, esquinas rectas) */
+.button {
+  display: inline-flex; align-items: center; justify-content: center; gap: 10px;
+  min-height: 48px; padding: 0 22px; border: 0; border-radius: 0;
+  background: var(--accent); color: var(--accent-ink);
+  font: 600 var(--step-body)/1 var(--f-text); text-decoration: none; cursor: pointer;
+  transition: transform var(--t-press) var(--ease-out), background-color var(--t-hover) ease;
 }
-.lado { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 14px; border-radius: 4px; border: 1px solid transparent; transition: border-color .25s, background .25s; }
-.lado.activo { border-color: color-mix(in srgb, var(--laton) 60%, transparent); background: #0003; }
-.jugador { font: 800 1.4rem/1 var(--f-display); text-transform: uppercase; letter-spacing: .04em; }
-.jugador small { display: block; font: 500 .7rem/1.3 var(--f-mono); color: var(--gris); letter-spacing: .1em; margin-top: 4px; }
-.vidas { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
-.vida { width: 12px; height: 22px; border-radius: 2px; background: var(--laton); box-shadow: 0 0 8px #c9a96b55; }
-.vida.perdida { background: transparent; box-shadow: inset 0 0 0 1px #c9a96b55; }
-.objetos { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
-.obj { font: 600 .72rem/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; padding: 8px 9px; border-radius: 3px; border: 1px solid #4a5d4f; background: #0f1611; color: var(--papel); cursor: pointer; }
-.obj:hover:not(:disabled) { border-color: var(--laton); }
-.obj:disabled { cursor: default; opacity: .55; }
-.obj.robable { border-color: var(--real); animation: pulso 1.1s ease-in-out infinite; opacity: 1; cursor: pointer; }
-@keyframes pulso { 50% { box-shadow: 0 0 0 3px #c0352b44; } }
-.sin-objetos { font: .75rem var(--f-mono); color: var(--gris); }
+.button:active { transform: scale(0.97); }
+.button.quiet { background: var(--ink); color: var(--bg); }
+.button:disabled { opacity: .4; cursor: not-allowed; transform: none; }
+.link { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: 0.22em; text-decoration-thickness: 0.07em; transition: text-decoration-color var(--t-hover) ease; }
+@media (hover: hover) and (pointer: fine) {
+  .button:hover:not(:disabled) { background-color: var(--accent-strong); }
+  .button.quiet:hover:not(:disabled) { background-color: #000; }
+  .link:hover { text-decoration-color: currentColor; }
+}
 
-.centro { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: center; }
-.aro { width: 150px; height: 150px; }
-.aro .marca-h { stroke: var(--laton); stroke-width: 2.2; stroke-linecap: round; }
-.aro .aguja { stroke: var(--papel); stroke-width: 2.5; stroke-linecap: round; transform-origin: 75px 75px; transition: transform .6s cubic-bezier(.6,-0.3,.3,1.3); }
-.aro text { fill: var(--gris); font: 600 9px var(--f-mono); letter-spacing: .1em; }
+/* ---------- Entrada (hero) ---------- */
+.hero { position: relative; height: 175svh; background: var(--field-1); color: var(--field-1-ink); }
+.hero__room { position: sticky; top: 0; height: 100svh; overflow: clip; }
+.hero__photo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.6); }
+.hero__stage { position: sticky; top: 0; height: 100svh; margin-top: -100svh; display: grid; place-items: center; pointer-events: none; }
+.ticket {
+  pointer-events: auto;
+  width: min(56vw, 860px); min-height: min(62svh, 620px);
+  background: var(--field-2); color: var(--field-2-ink);
+  padding: 32px; display: grid; grid-template-rows: auto 1fr auto; gap: 28px;
+  transform-origin: 100% 100%; will-change: transform;
+}
+.ticket__title { display: flex; justify-content: space-between; align-items: center; gap: 16px; font-size: clamp(3rem, 6.2vw, 6rem); }
+.ticket__title .aro { width: clamp(52px, 5.4vw, 84px); height: auto; flex: none; }
+.ticket__body { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; align-content: start; }
+.ticket__facts { list-style: none; margin: 0; padding: 0; display: grid; gap: 6px; font-size: var(--step-lead); line-height: 1.15; font-weight: 600; }
+.ticket__body p { font-size: var(--step-lead); line-height: 1.25; max-width: 30ch; }
+.ticket__foot { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; font-size: var(--step-small); }
+.ticket__foot > :last-child { justify-self: end; font-size: var(--step-body); font-weight: 600; }
+.hero__caption { position: absolute; left: max(var(--margin), env(safe-area-inset-left, 0px)); bottom: 24px; font-size: var(--step-small); color: var(--field-1-muted); }
+
+/* Resguardo fijo: aparece cuando la entrada se ha encogido */
+.stub {
+  position: fixed; z-index: 50;
+  right: max(var(--margin), calc(env(safe-area-inset-right, 0px) + 12px));
+  bottom: calc(var(--margin) + env(safe-area-inset-bottom, 0px));
+  background: var(--field-2); color: var(--field-2-ink); border: 0; border-radius: 0;
+  display: flex; align-items: center; gap: 12px; padding: 10px 16px 10px 12px;
+  font: 600 var(--step-small)/1.2 var(--f-text); text-align: left; cursor: pointer;
+  outline: 2px solid var(--ink); outline-offset: 0;
+  transform-origin: 100% 100%;
+  transition: opacity 240ms var(--ease-out), transform 240ms var(--ease-out), display 240ms allow-discrete;
+}
+.stub[hidden] { display: none; opacity: 0; transform: translateY(12px) scale(0.96); }
+@starting-style { .stub { opacity: 0; transform: translateY(12px) scale(0.96); } }
+.stub:focus-visible { outline: 3px solid var(--accent); }
+.stub:active { transform: scale(0.97); }
+.stub .aro { width: 34px; height: 34px; flex: none; }
+.stub b { display: block; font: 800 1.15rem/1 var(--f-display); text-transform: uppercase; }
+.stub span { display: block; color: var(--muted); }
+.rooms {
+  position: fixed; z-index: 51;
+  right: max(var(--margin), calc(env(safe-area-inset-right, 0px) + 12px));
+  bottom: calc(var(--margin) + 70px + env(safe-area-inset-bottom, 0px));
+  width: min(320px, calc(100vw - 32px)); margin: 0; padding: 8px; list-style: none;
+  background: var(--field-2); box-shadow: 0 18px 50px rgba(0,0,0,.3); /* taste-skill-ignore: menú flotante */
+  transform-origin: 100% 100%;
+  transition: opacity 200ms var(--ease-out), transform 200ms var(--ease-out), display 200ms allow-discrete;
+}
+.rooms[hidden] { display: none; opacity: 0; transform: scale(0.96) translateY(6px); }
+@starting-style { .rooms { opacity: 0; transform: scale(0.96) translateY(6px); } }
+.rooms a { display: flex; justify-content: space-between; gap: 12px; padding: 10px 12px; text-decoration: none; font-weight: 600; color: var(--ink); }
+.rooms a[aria-current="true"] { background: var(--bg); }
+.rooms a span { color: var(--muted); font-weight: 400; }
+@media (hover: hover) and (pointer: fine) { .rooms a:hover { background: var(--bg); } }
+
+/* ---------- La referencia ---------- */
+.ref { position: relative; height: 230svh; padding-top: var(--gap-section); }
+.ref__pin { position: sticky; top: 0; height: 100svh; display: grid; align-content: center; justify-items: center; gap: 28px; pointer-events: none; z-index: 2; }
+.ref__pin h2 { font-size: var(--step-head); text-align: center; }
+.ref__pin p { width: min(44vw, 640px); text-align: center; font-size: clamp(1.5rem, 1rem + 1.4vw, 2.25rem); line-height: 1.2; }
+.ref__photos { position: absolute; inset: calc(var(--gap-section) + 12svh) 0 0 0; }
+.ref__photos figure { position: absolute; margin: 0; }
+.ref__photos figure:nth-child(1) { left: 4vw; top: 0; width: 22vw; }
+.ref__photos figure:nth-child(2) { right: max(var(--margin), env(safe-area-inset-right, 0px)); top: 48svh; width: 24vw; }
+.ref__photos figure:nth-child(3) { left: 6vw; top: 98svh; width: 19vw; }
+.ref__photos img { width: 100%; height: auto; background: var(--field-1); }
+figcaption { margin-top: 10px; font-size: var(--step-small); color: var(--muted); line-height: 1.4; }
+
+/* ---------- Diez días (un verbo cada vez) ---------- */
+.days { position: relative; background: var(--field-1); color: var(--field-1-ink); }
+.day { position: relative; height: 100svh; overflow: clip; }
+.day > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.62); }
+.day__track { position: absolute; inset: 0 0 clamp(150px, 24svh, 220px) 0; z-index: 1; }
+.day__verb { position: sticky; top: calc(50svh - 0.5em); margin-top: calc(40svh - 0.5em); text-align: center; font-size: var(--step-display); line-height: 1; padding-top: 0.04em; color: var(--field-1-ink); }
+.day__note {
+  position: absolute; left: 0; bottom: 0; z-index: 2;
+  padding: 28px max(var(--margin), env(safe-area-inset-left, 0px)) 28px max(var(--margin), env(safe-area-inset-left, 0px));
+  max-width: min(560px, 100%);
+  background: rgba(7, 9, 8, 0.72);
+  display: grid; gap: 8px;
+}
+.day__note h2 { font-size: var(--step-lead); line-height: 1.1; }
+.day__note .when { font-weight: 600; }
+.day__note p { color: var(--field-1-ink); }
+.day__note small { font-size: var(--step-small); color: var(--field-1-muted); }
+
+/* ---------- El menú (tarjetas sobre una foto fija) ---------- */
+.menu { position: relative; height: 260svh; background: var(--field-1); color: var(--field-1-ink); }
+.menu__stage { position: sticky; top: 0; height: 100svh; overflow: clip; }
+.menu__bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.45); transform: scale(1.06); }
+.menu__window { position: absolute; inset: 0 max(var(--margin), env(safe-area-inset-right, 0px)) 0 max(var(--margin), env(safe-area-inset-left, 0px)); overflow: clip; }
+.menu__head { flex: none; width: min(40vw, 600px); align-self: center; display: grid; gap: 20px; }
+.menu__head h2 { font-size: var(--step-head); }
+.menu__head p { font-size: var(--step-body); color: var(--field-1-ink); }
+.menu__track { position: absolute; left: 0; top: 50%; display: flex; gap: 40px; transform: translate3d(0, -50%, 0); will-change: transform; }
+.card { flex: none; width: min(720px, 54vw); height: min(560px, 62svh); display: grid; grid-template-rows: 68% 32%; background: var(--field-1); }
+.card__pic { position: relative; overflow: clip; background: #111; }
+.card__pic img, .card__pic svg, .card__pic canvas { width: 100%; height: 100%; object-fit: cover; display: block; }
+.card__panel { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: end; gap: 24px; padding: 28px; }
+.card__panel h3 { font-size: clamp(2rem, 3vw, 3rem); line-height: 0.95; }
+.card__panel p { font-size: var(--step-small); line-height: 1.45; text-align: right; justify-self: end; max-width: 36ch; }
+.card:nth-of-type(1) .card__panel { background: #3d4a3b; }
+.card:nth-of-type(2) .card__panel { background: #4a4234; }
+.card:nth-of-type(3) .card__panel { background: #2f4144; }
+.card:nth-of-type(4) .card__panel { background: #4b3a36; }
+
+/* ---------- El taller (vitrina fija, lista activa) ---------- */
+.shop { padding-block: var(--gap-section) 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 var(--margin); align-items: start; }
+.shop__case { grid-column: 1 / 6; grid-row: 1 / span 2; position: sticky; top: 12vh; }
+.shop__intro { grid-column: 7 / 13; grid-row: 1; display: grid; gap: 20px; margin-bottom: 40px; }
+.shop__intro h2 { font-size: var(--step-head); }
+.shop__intro p { max-width: 46ch; }
+.vitrina { position: relative; aspect-ratio: 4 / 5; width: 100%; max-width: 100%; background: var(--surface); overflow: clip; touch-action: pan-y; }
+.vitrina img, .vitrina canvas { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.vitrina canvas { cursor: grab; opacity: 0; transition: opacity 400ms var(--ease-out); }
+.vitrina.live canvas { opacity: 1; }
+.vitrina.swap canvas, .vitrina.swap img { filter: blur(6px); opacity: .35; }
+.vitrina img { transition: opacity 300ms var(--ease-out), filter 300ms var(--ease-out); }
+.vitrina canvas { transition: opacity 300ms var(--ease-out), filter 300ms var(--ease-out); }
+.vitrina__hint { margin-top: 12px; font-size: var(--step-small); color: var(--muted); }
+.shop__list { grid-column: 7 / 13; grid-row: 2; padding-bottom: 4vh; }
+.pieces { list-style: none; margin: 0; padding: 0; }
+.piece button {
+  width: 100%; min-height: 64px; display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 16px;
+  padding: 0; border: 0; background: none; color: var(--muted); text-align: left; cursor: pointer;
+  font: 600 clamp(1.25rem, 1.6vw, 1.5rem)/1.1 var(--f-text);
+  transition: color var(--t-hover) ease;
+}
+.piece button span:last-child { font-size: var(--step-small); font-weight: 400; color: var(--muted); }
+.piece.on button { color: var(--ink); }
+.piece__more { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 300ms var(--ease-out); }
+.piece__more > div { overflow: hidden; }
+.piece__more p { max-width: 42ch; font-size: var(--step-body); padding-bottom: 18px; }
+.piece.on .piece__more { grid-template-rows: 1fr; }
+@media (hover: hover) and (pointer: fine) { .piece button:hover { color: var(--ink); } }
+
+/* ---------- Las pruebas (una cifra) ---------- */
+.proof { margin-top: 120px; min-height: 80svh; background: var(--felt); color: var(--felt-ink); padding-block: clamp(48px, 8svh, 96px) 40px; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: auto 1fr auto; column-gap: var(--margin); }
+.proof h2 { grid-column: 1 / -1; font-size: clamp(2.25rem, 1rem + 2.6vw, 2.75rem); line-height: 1; }
+.proof__figure { grid-column: 1; grid-row: 2; align-self: end; margin-top: 14vh; }
+.proof__figure .proof__num { margin-top: 0; max-width: none; font: 800 clamp(11rem, 23vw, 23.75rem)/0.8 var(--f-display); letter-spacing: -0.01em; display: flex; align-items: flex-start; }
+.proof__num sup { font-size: 0.33em; line-height: 1; margin-left: 0.06em; margin-top: 0.02em; color: var(--brass); }
+.proof__figure p { margin-top: 24px; max-width: 34ch; font-size: var(--step-body); }
+.proof__days { grid-column: 2; grid-row: 2; align-self: center; justify-self: end; width: min(100%, 520px); display: grid; gap: 10px; margin: 0; padding: 0; list-style: none; }
+.proof__days li { display: grid; grid-template-columns: 7.5ch minmax(0, 1fr) 3ch; align-items: center; gap: 14px; font-size: var(--step-small); }
+.proof__days .bar { height: 14px; background: var(--brass); transform-origin: 0 50%; }
+.proof__days .bar.ok { background: var(--felt-ink); }
+.proof__source { grid-column: 1 / -1; justify-self: end; margin-top: 24px; font-size: var(--step-small); color: var(--felt-muted); }
+
+/* ---------- El sonido (escena fija, frases que avanzan) ---------- */
+.sound { position: relative; height: 420svh; background: var(--field-1); color: var(--field-1-ink); }
+.sound__stage { position: sticky; top: 0; height: 100svh; overflow: clip; }
+.sound__stage > video { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; filter: brightness(0.85); background: var(--field-1); }
+.sound__scrim { position: absolute; inset: 0 0 auto 0; height: 40%; background: rgba(4, 5, 4, 0.78); }
+.sound__list { position: absolute; top: clamp(28px, 6svh, 64px); left: 50%; transform: translateX(-50%); width: min(560px, calc(100% - 32px)); list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; text-align: center; z-index: 2; }
+.sound__list h2 { font-size: var(--step-lead); line-height: 1.1; margin-bottom: 6px; }
+.sound__list button { font: 600 var(--step-lead)/1.15 var(--f-text); color: var(--field-1-muted); background: none; border: 0; padding: 2px 6px; cursor: pointer; transition: color var(--t-hover) ease, transform var(--t-press) var(--ease-out); }
+.sound__list button:active { transform: scale(0.97); }
+.sound__list li.on button { color: var(--field-1-ink); }
+.sound__list li.on button::after { content: " · escuchar"; font-weight: 400; color: var(--brass); }
+.sound__list li.playing button::after { content: " · sonando"; }
+.sound__pics { position: absolute; inset: 0; pointer-events: none; }
+.sound__pics figure { position: absolute; margin: 0; opacity: 0; transform: translateY(18px); transition: opacity 500ms var(--ease-out), transform 700ms var(--ease-out); }
+.sound__pics figure.on { opacity: 1; transform: none; }
+.sound__pics img { width: 100%; height: auto; }
+.sound__pics figcaption { color: var(--field-1-muted); }
+.sound__pics .l { left: max(var(--margin), env(safe-area-inset-left, 0px)); top: 52%; width: clamp(160px, 17vw, 240px); }
+.sound__pics .r { right: max(var(--margin), env(safe-area-inset-right, 0px)); top: 60%; width: clamp(160px, 15vw, 220px); }
+.sound__marks { position: absolute; inset: 100svh 0 0 0; display: grid; grid-auto-rows: 64svh; }
+
+/* ---------- La mesa (demo jugable) ---------- */
+.table { background: var(--felt); color: var(--felt-ink); padding-block: 120px var(--gap-section); }
+.table__head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--margin); align-items: end; margin-bottom: 48px; }
+.table__head h2 { font-size: var(--step-head); }
+.table__rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; font-size: var(--step-body); }
+.table__rules b { font-weight: 600; }
+.board { display: grid; gap: 18px; padding: clamp(16px, 2.5vw, 32px); background: #14201a; }
+.board.flash { animation: flash 520ms var(--ease-out); }
+.board.shake { animation: shake 360ms var(--ease-out); }
+@keyframes flash { 0% { background: #5a1c17; } }
+@keyframes shake { 20% { transform: translateX(-6px); } 45% { transform: translateX(5px); } 70% { transform: translateX(-2px); } }
+.board__foot { display: flex; justify-content: space-between; align-items: start; gap: 12px; flex-wrap: wrap; }
+.score { font-size: var(--step-body); color: var(--felt-muted); }
+.score b { color: var(--felt-ink); font-weight: 600; }
+.toggle { background: none; border: 0; color: var(--felt-ink); font: 600 var(--step-small)/1 var(--f-text); padding: 10px 0; cursor: pointer; text-decoration: underline; text-underline-offset: .2em; }
+.side { display: grid; grid-template-columns: 10rem minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 14px 16px; background: transparent; transition: background-color 300ms var(--ease-out); }
+.side.active { background: #22352a; }
+.side__name { font: 800 1.75rem/0.95 var(--f-display); text-transform: uppercase; }
+.side__name small { display: block; margin-top: 6px; font: 400 var(--step-small)/1.3 var(--f-text); text-transform: none; color: var(--felt-muted); }
+.lives { display: flex; gap: 6px; }
+.life { width: 12px; height: 26px; background: var(--brass); transition: opacity 300ms var(--ease-out), transform 300ms var(--ease-out); }
+.life.off { opacity: .18; transform: scaleY(.6); }
+.items { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
+.item {
+  display: grid; grid-template-columns: 30px auto; align-items: center; gap: 8px; padding: 4px 10px 4px 4px;
+  border: 0; background: #2a3d31; color: var(--felt-ink); cursor: pointer; font: 600 var(--step-small)/1 var(--f-text);
+  transition: transform var(--t-press) var(--ease-out), background-color var(--t-hover) ease, opacity 200ms ease;
+  animation: item-in 360ms var(--ease-out) both;
+}
+@keyframes item-in { from { opacity: 0; transform: translateY(6px) scale(.96); } }
+.item img { width: 30px; height: 38px; object-fit: cover; background: var(--surface); }
+.item:active:not(:disabled) { transform: scale(0.96); }
+.item:disabled { opacity: .5; cursor: default; }
+.item.steal { background: var(--accent); }
+@media (hover: hover) and (pointer: fine) { .item:hover:not(:disabled) { background: #36513f; } .item.steal:hover { background: var(--accent-strong); } }
+.empty { font-size: var(--step-small); color: var(--felt-muted); }
+.center { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 28px; align-items: center; padding: 8px 16px; }
+.center .aro { width: clamp(120px, 12vw, 160px); height: auto; }
+.center .aro .needle { transition: transform 700ms var(--ease-in-out); transform-origin: 50px 50px; }
 .panel { display: grid; gap: 14px; min-width: 0; }
-.estado { font: 800 clamp(1.4rem, 3.4vw, 2rem)/1 var(--f-display); text-transform: uppercase; letter-spacing: .03em; }
-.cargador { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; min-height: 30px; }
-.bala { width: 11px; height: 28px; border-radius: 6px 6px 2px 2px; background: #2a362e; box-shadow: inset 0 0 0 1px #46584b; }
-.bala.real { background: var(--real); box-shadow: none; }
-.bala.fogueo { background: var(--fogueo); box-shadow: none; }
-.cargador .info { font: .78rem/1.3 var(--f-mono); color: var(--gris); margin-left: 8px; }
-.mensaje { font: 500 1rem/1.45 var(--f-body); min-height: 3em; padding: 10px 12px; background: #0006; border-left: 2px solid var(--laton); border-radius: 0 3px 3px 0; }
-.mensaje.privado { border-left-color: var(--fogueo); }
-.mensaje .tag { display: inline-block; font: 600 .66rem/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--fogueo); margin-right: 8px; }
-.acciones { display: flex; gap: 8px; flex-wrap: wrap; }
-.mesa.fogonazo { animation: fogonazo .45s ease-out; }
-@keyframes fogonazo { 0% { box-shadow: inset 0 0 0 1px #33473a, inset 0 0 200px #c0352baa; } }
-.mesa.sacudida { animation: sacudida .35s; }
-@keyframes sacudida { 25% { transform: translateX(-5px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
-.barra { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
-.marcador { font: 600 .8rem/1 var(--f-mono); color: var(--gris); letter-spacing: .08em; }
-.marcador b { color: var(--papel); }
-details.historial { font: .82rem/1.5 var(--f-mono); color: var(--gris); }
-details.historial summary { cursor: pointer; letter-spacing: .08em; text-transform: uppercase; font-size: .72rem; }
-details.historial ol { margin: 10px 0 0; padding-left: 22px; max-height: 180px; overflow: auto; }
+.state { font: 800 clamp(1.75rem, 3vw, 2.5rem)/0.95 var(--f-display); text-transform: uppercase; }
+.mag { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; min-height: 30px; }
+.shell { width: 12px; height: 30px; border-radius: 6px 6px 2px 2px; background: #3a4d40; animation: shell-in 420ms var(--ease-out) both; }
+.shell.live { background: var(--accent); }
+.shell.blank { background: var(--blank); }
+@keyframes shell-in { from { opacity: 0; transform: translateY(-10px); } }
+.mag span.note { margin-left: 10px; font-size: var(--step-small); color: var(--felt-muted); }
+.msg { min-height: 3.2em; font-size: var(--step-body); }
+.msg em { font-style: normal; font-weight: 600; color: var(--blank); margin-right: 8px; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.actions .button.ghost { background: #2f4637; color: var(--felt-ink); }
+@media (hover: hover) and (pointer: fine) { .actions .button.ghost:hover { background: #3b5745; } }
+.log { font-size: var(--step-small); color: var(--felt-muted); }
+.log summary { cursor: pointer; color: var(--felt-ink); font-weight: 600; }
+.log ol { margin: 10px 0 0; padding-left: 22px; max-height: 180px; overflow: auto; }
 
-/* Reglas */
-.reglas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--linea); border: 1px solid var(--linea); border-radius: 4px; overflow: hidden; }
-.regla { background: var(--sala); padding: 22px; display: grid; gap: 10px; align-content: start; }
-.regla .num { font: 800 2.6rem/1 var(--f-display); color: var(--laton); }
-.regla h3 { font-size: 1.25rem; }
-.regla p { color: var(--gris); font-size: .96rem; }
+/* ---------- El equipo (título fijo, nombres que pasan) ---------- */
+.team { padding-block: var(--gap-section) 0; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--margin); align-items: start; }
+.team h2 { position: sticky; top: 18vh; font-size: clamp(4.5rem, 12vw, 11.25rem); line-height: 0.85; }
+.people { list-style: none; margin: 0; padding: 18vh 0 30vh; display: grid; gap: 14vh; }
+.person { display: grid; gap: 8px; }
+.person b { font: 800 clamp(3rem, 7vw, 6.5rem)/0.9 var(--f-display); text-transform: uppercase; }
+.person span { font-size: var(--step-lead); color: var(--muted); }
+.people + p { grid-column: 2; margin-top: -18vh; margin-bottom: 0; }
 
-/* Objetos */
-.lista-obj { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0 32px; }
-.fila-obj { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 14px; padding-block: 14px; border-top: 1px solid var(--linea); }
-.fila-obj b { font: 800 1.15rem/1.2 var(--f-display); text-transform: uppercase; letter-spacing: .03em; }
-.fila-obj span { color: var(--gris); font-size: .95rem; }
+/* ---------- Pie ---------- */
+.foot { margin-top: 30svh; padding-block: 0 30px; display: grid; grid-template-columns: 1fr auto 1fr; gap: 24px; align-items: baseline; font-size: var(--step-small); color: var(--muted); }
+.foot nav { display: flex; gap: 24px; flex-wrap: wrap; justify-content: center; }
+.foot nav a { color: var(--ink); font-weight: 600; }
+.foot > :last-child { justify-self: end; text-align: right; }
+.credits { padding-block: 0 40px; font-size: var(--step-small); color: var(--muted); max-width: 72ch; }
 
-/* Galería */
-.galeria { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
-.galeria figure { margin: 0; }
-.galeria img { display: block; width: 100%; border-radius: 4px; box-shadow: 0 0 0 1px var(--linea); }
-.galeria figcaption { margin-top: 8px; font: .78rem/1.4 var(--f-mono); color: var(--gris); }
-
-/* Técnica */
-.tecnica { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
-.tabla { width: 100%; border-collapse: collapse; font-size: .92rem; }
-.tabla td { padding: 9px 0; border-top: 1px solid var(--linea); vertical-align: top; }
-.tabla td:first-child { font: 600 .8rem/1.5 var(--f-mono); color: var(--laton); padding-right: 14px; white-space: nowrap; }
-.tabla td:last-child { color: var(--gris); }
-
-footer { margin-top: 90px; border-top: 1px solid var(--linea); padding-block: 26px 40px; }
-footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font: .8rem/1.5 var(--f-mono); color: var(--gris); }
-
-@media (max-width: 820px) {
-  .hero, .tecnica { grid-template-columns: minmax(0, 1fr); }
-  .reglas { grid-template-columns: minmax(0, 1fr); }
-  .galeria { grid-template-columns: minmax(0, 1fr); }
+/* ---------- Movimiento ---------- */
+@media (prefers-reduced-motion: no-preference) {
+  .js .hero__photo { animation: settle 1600ms var(--ease-expo) both; }
+  .js .ticket > * { animation: rise 700ms var(--ease-out) both; }
+  .js .ticket > :nth-child(2) { animation-delay: 120ms; }
+  .js .ticket > :nth-child(3) { animation-delay: 220ms; }
+  .js .ticket__title .line { display: inline-block; animation: line-up 900ms var(--ease-expo) both; }
+  .js .ticket__title .line:last-child { animation-delay: 90ms; }
+  .js .ticket__title .aro .needle { animation: needle 1400ms var(--ease-in-out) 200ms both; }
+  .js [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity 500ms var(--ease-out), transform 800ms var(--ease-out); transition-delay: calc(var(--i, 0) * 70ms); }
+  .js [data-reveal].in { opacity: 1; transform: none; }
+  .js .shutter img { clip-path: inset(0 0 100% 0); transform: scale(1.08); transition: clip-path 900ms var(--ease-in-out), transform 1300ms var(--ease-soft); }
+  .js .shutter.in img { clip-path: inset(0); transform: none; }
+  .js .proof__days .bar { transform: scaleX(0); transition: transform 1100ms var(--ease-expo); transition-delay: calc(var(--i, 0) * 90ms); }
+  .js .proof__days.in .bar { transform: scaleX(var(--w)); }
 }
-@media (max-width: 560px) {
-  .centro { grid-template-columns: minmax(0, 1fr); justify-items: center; }
-  .aro { width: 118px; height: 118px; }
-  .lado { grid-template-columns: minmax(0, 1fr) auto; }
-  .lado .objetos { grid-column: 1 / -1; grid-row: 2; }
-  .panel { width: 100%; }
-}
+.proof__days .bar { transform: scaleX(var(--w)); }
+@keyframes settle { from { transform: scale(1.08); } }
+@keyframes rise { from { opacity: 0; transform: translateY(18px); } }
+@keyframes line-up { from { transform: translateY(105%); opacity: 0; } }
+@keyframes needle { from { transform: rotate(-120deg); } }
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation: none !important; transition: none !important; }
+  html { scroll-behavior: auto; }
+  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
+}
+
+/* ---------- Teléfono ---------- */
+@media (max-width: 820px) {
+  .hero { height: 150svh; }
+  .ticket { width: calc(100vw - 32px); min-height: 70svh; padding: 22px; gap: 20px; }
+  .ticket__title { font-size: 12vw; }
+  .ticket__body { grid-template-columns: minmax(0, 1fr); gap: 18px; }
+  .ticket__facts, .ticket__body p { font-size: 1.125rem; }
+  .ticket__foot { grid-template-columns: minmax(0, 1fr); justify-items: stretch; }
+  .ticket__foot .button { width: 100%; }
+  .ticket__foot > :last-child { justify-self: start; }
+  .hero__caption { display: none; }
+  .stub { padding: 8px; }
+  .stub > span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+  .rooms { bottom: calc(var(--margin) + 62px + env(safe-area-inset-bottom, 0px)); }
+
+  .ref { height: auto; padding-bottom: 24px; }
+  .ref__pin { position: relative; height: auto; padding-block: 0 40px; }
+  .ref__pin p { width: 100%; font-size: 1.375rem; }
+  .ref__photos { position: static; display: grid; gap: 40px; }
+  .ref__photos figure { position: static; width: 72% !important; }
+  .ref__photos figure:nth-child(2) { justify-self: end; }
+
+  .day__verb { font-size: 24vw; }
+  .day__note { right: 0; max-width: none; padding: 20px 16px; }
+
+  .menu { height: auto; padding-block: 64px; }
+  .menu__stage { position: relative; height: auto; overflow: visible; }
+  .menu__bg { display: none; }
+  .menu__window { position: relative; inset: auto; overflow: visible; }
+  .menu__head { width: 100%; }
+  .menu__head h2 { font-size: 12vw; }
+  .menu__track { position: relative; top: 0; transform: none !important; flex-direction: column; gap: 24px; padding: 24px 16px 0; }
+  .card { width: 100%; height: auto; grid-template-rows: auto auto; }
+  .card__pic { aspect-ratio: 4 / 3; }
+  .card__panel { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .card__panel p { text-align: left; justify-self: start; font-size: var(--step-body); }
+
+  .shop { grid-template-columns: minmax(0, 1fr); }
+  .shop__intro { grid-column: 1; grid-row: auto; margin-bottom: 24px; }
+  .shop__case { grid-column: 1; grid-row: auto; top: 0; z-index: 3; background: var(--bg); padding-top: env(safe-area-inset-top, 0px); }
+  .vitrina { aspect-ratio: 4 / 3; max-height: 38svh; width: 100%; }
+  .vitrina__hint { margin: 8px 0 16px; }
+  .shop__list { grid-column: 1; grid-row: auto; padding-bottom: 8vh; }
+
+  .proof { grid-template-columns: minmax(0, 1fr); min-height: 80svh; }
+  .proof h2 { font-size: 1.75rem; }
+  .proof__figure { grid-column: 1; grid-row: auto; margin-top: 10vh; }
+  .proof__num { font-size: 46vw; }
+  .proof__days { grid-column: 1; grid-row: auto; justify-self: stretch; margin-top: 40px; width: 100%; }
+  .proof__source { justify-self: start; }
+
+  .sound { height: 380svh; }
+  .sound__scrim { inset: auto 0 0 0; height: 46%; }
+  .sound__list { top: auto; bottom: 24px; left: 16px; transform: none; text-align: left; width: calc(100% - 32px); }
+  .sound__list button { font-size: 1.0625rem; padding-left: 0; }
+  .sound__pics .l { top: 16px; right: 16px; left: auto; width: 44vw; }
+  .sound__pics .r { display: none; }
+
+  .table__head { grid-template-columns: minmax(0, 1fr); }
+  .side { grid-template-columns: minmax(0, 1fr) auto; }
+  .side .items { grid-column: 1 / -1; grid-row: 2; }
+  .center { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 0; }
+  .panel { width: 100%; }
+
+  .team { grid-template-columns: minmax(0, 1fr); }
+  .team h2 { position: sticky; top: 16px; font-size: 17vw; background: var(--bg); padding-bottom: 12px; z-index: 2; }
+  .people { padding: 40px 0 10vh; gap: 48px; }
+  .people + p { grid-column: 1; margin-top: 0; }
+
+  .foot { grid-template-columns: minmax(0, 1fr); gap: 8px; margin-top: 20svh; }
+  .foot nav { justify-content: flex-start; }
+  .foot > :last-child { justify-self: start; text-align: left; }
 }
 </style>
 
-<header class="top">
-  <div class="wrap">
-    <a class="marca" href="#inicio">Última <span>Bala</span></a>
-    <nav aria-label="Secciones">
-      <a href="#jugar">Jugar</a>
-      <a href="#reglas">Reglas</a>
-      <a href="#objetos">Objetos</a>
-      <a href="#galeria">Galería</a>
-      <a href="#tecnica">Técnica</a>
-    </nav>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="aro" viewBox="0 0 100 100">
+    <g stroke="currentColor" stroke-width="5" stroke-linecap="square">
+      <line x1="50" y1="6" x2="50" y2="18"/><line x1="72" y1="11.9" x2="68" y2="18.8"/><line x1="88.1" y1="28" x2="81.2" y2="32"/>
+      <line x1="94" y1="50" x2="82" y2="50"/><line x1="88.1" y1="72" x2="81.2" y2="68"/><line x1="72" y1="88.1" x2="68" y2="81.2"/>
+      <line x1="50" y1="94" x2="50" y2="82"/><line x1="28" y1="88.1" x2="32" y2="81.2"/><line x1="11.9" y1="72" x2="18.8" y2="68"/>
+      <line x1="6" y1="50" x2="18" y2="50"/><line x1="11.9" y1="28" x2="18.8" y2="32"/>
+    </g>
+  </symbol>
+</svg>
+
+<header class="hero" id="entrada">
+  <div class="hero__room">
+    <img class="hero__photo" src="img/mesa-juego.jpg" alt="Captura del juego: la mesa verde vista desde la silla del jugador 1, con la pistola en el centro, los objetos alrededor y el tanque rival al fondo." width="1280" height="720" fetchpriority="high">
+    <p class="hero__caption">Captura de la versión final, turno del jugador 1</p>
+  </div>
+  <div class="hero__stage">
+    <div class="ticket" id="ticket">
+      <h1 class="ticket__title">
+        <span class="line">Última</span>
+        <svg class="aro" viewBox="0 0 100 100" role="img" aria-label="Aro horario a las 11:29"><use href="#aro" width="100" height="100"/><g class="needle" style="transform-origin:50px 50px"><line x1="50" y1="50" x2="36" y2="26" stroke="currentColor" stroke-width="5" stroke-linecap="square"/><line x1="50" y1="50" x2="53" y2="80" stroke="var(--accent)" stroke-width="3" stroke-linecap="square"/></g></svg>
+        <span class="line">Bala</span>
+      </h1>
+      <div class="ticket__body">
+        <ul class="ticket__facts">
+          <li>Videojuego de clase en Unity 6</li>
+          <li>Del 6 al 15 de octubre de 2026</li>
+          <li>Dos jugadores, una mesa, una pistola</li>
+        </ul>
+        <p>El museo de cómo se hizo: la referencia, el menú, los modelos, el sonido y las pruebas, sala por sala.</p>
+      </div>
+      <div class="ticket__foot">
+        <span>Equipo de César Centelles</span>
+        <a class="button" href="#mesa">Jugar en la mesa</a>
+        <a class="link" href="#referencia">Entrar al museo</a>
+      </div>
+    </div>
   </div>
 </header>
 
-<main class="wrap">
-  <section class="hero" id="inicio">
-    <div>
-      <div class="eyebrow">Lacetania Backshot Rollet</div>
-      <h1>Última <em>Bala</em></h1>
-      <p class="lead">Dos jugadores, una mesa a oscuras y un cargador con balas reales y de fogueo en orden desconocido. Te disparas a ti o al rival. Siete objetos sobre el tapete inclinan la suerte.</p>
-      <div class="datos">
-        <span class="chip">Unity 6000.0.84f1</span>
-        <span class="chip">URP</span>
-        <span class="chip">Windows</span>
-        <span class="chip">2 jugadores · local</span>
-      </div>
-      <div class="cta">
-        <a class="btn lleno" href="#jugar">Jugar en el navegador</a>
-        <a class="btn" href="https://github.com/iuer0/joanramon-roulette" target="_blank" rel="noopener">Ver el repositorio</a>
-      </div>
+<button class="stub" id="stub" type="button" aria-expanded="false" aria-controls="rooms" hidden>
+  <svg class="aro" viewBox="0 0 100 100" aria-hidden="true"><use href="#aro" width="100" height="100"/><line x1="50" y1="50" x2="36" y2="26" stroke="currentColor" stroke-width="5"/><line x1="50" y1="50" x2="53" y2="80" stroke="var(--accent)" stroke-width="3"/></svg>
+  <span><b>Última Bala</b><span id="stub-room">La referencia</span></span>
+</button>
+<ul class="rooms" id="rooms" aria-label="Salas del museo" hidden>
+  <li><a href="#referencia" data-room="referencia">La referencia <span>6 oct</span></a></li>
+  <li><a href="#dias" data-room="dias">Diez días <span>6–15 oct</span></a></li>
+  <li><a href="#menu" data-room="menu">El menú <span>Semestre Final</span></a></li>
+  <li><a href="#taller" data-room="taller">El taller <span>10 modelos</span></a></li>
+  <li><a href="#pruebas" data-room="pruebas">Las pruebas <span>34 builds</span></a></li>
+  <li><a href="#sonido" data-room="sonido">El sonido <span>5 audios</span></a></li>
+  <li><a href="#mesa" data-room="mesa">La mesa <span>Jugar</span></a></li>
+  <li><a href="#equipo" data-room="equipo">El equipo <span>6 personas</span></a></li>
+</ul>
+
+<main>
+  <section class="ref wrap" id="referencia" data-room-name="La referencia" aria-labelledby="t-ref">
+    <div class="ref__pin">
+      <h2 id="t-ref" data-reveal>La referencia</h2>
+      <p data-reveal style="--i:1">Todo empezó viendo partidas de Buckshot Roulette: una escopeta y balas en un orden que nadie ve.</p>
     </div>
-    <figure>
-      <img src="assets/mesa.jpg" alt="Vista en primera persona de la mesa verde: el arma en el centro, las balas, píldoras, esposas, lupa, teléfono y cigarrillos alrededor; al fondo, el rival." width="1280" height="720">
-      <figcaption>Captura de la build: turno del jugador 1, mesa completa.</figcaption>
-    </figure>
+    <div class="ref__photos">
+      <figure class="shutter">
+        <img src="img/ref-mesa.jpg" alt="Buckshot Roulette: la escopeta sobre una mesa gastada con líneas de tiza." width="576" height="720">
+        <figcaption>La mesa de tiza y la escopeta. De aquí sale el tapete verde.</figcaption>
+      </figure>
+      <figure class="shutter">
+        <img src="img/ref-marcador.jpg" alt="Buckshot Roulette: el marcador de vidas del repartidor y del jugador con rayos verdes." width="1152" height="720">
+        <figcaption>El marcador de vidas con rayos. En Última Bala son barras de latón.</figcaption>
+      </figure>
+      <figure class="shutter">
+        <img src="img/ref-objetos.jpg" alt="Buckshot Roulette: la mesa con casillas para objetos y dos lupas." width="720" height="720">
+        <figcaption>Las casillas de objetos. Aquí son siete, colocados sobre el tapete.</figcaption>
+      </figure>
+    </div>
   </section>
 
-  <section id="jugar" aria-labelledby="t-jugar">
-    <div style="display:grid;gap:10px">
-      <div class="eyebrow">Demo jugable</div>
-      <h2 id="t-jugar">Siéntate a la mesa</h2>
-      <p class="muted">Partida local por turnos con las mismas reglas que <code>MatchState.cs</code> del juego. Pasad el dispositivo entre los dos jugadores. Lo que revelan la lupa y el teléfono es solo para el jugador activo.</p>
+  <section class="days" id="dias" data-room-name="Diez días" aria-labelledby="t-dias">
+    <article class="day">
+      <img src="img/render-mesa.jpg" alt="Render de la mesa con todos los modelos del juego: el tanque al fondo, la pistola en el centro y los objetos alrededor del aro." width="1920" height="1080">
+      <div class="day__track"><h3 class="day__verb">Montar</h3></div>
+      <div class="day__note">
+        <h2 id="t-dias">Diez días de trabajo</h2>
+        <p class="when">6 de octubre</p>
+        <p>Se crea el proyecto en Unity 6 con la mesa, los objetos físicos, los textos y la primera compilación para Windows.</p>
+        <small>31 registros de Unity ese día</small>
+      </div>
+    </article>
+    <article class="day">
+      <img src="img/render-arma.jpg" alt="Render de la pistola Luger tumbada sobre el tapete, con el cargador y balas de 9 mm al lado." width="1920" height="1080">
+      <div class="day__track"><h3 class="day__verb">Armar</h3></div>
+      <div class="day__note">
+        <p class="when">8 de octubre</p>
+        <p>Se ensambla la pistola con su cargador, se ilumina cada modelo y la cámara pasa a ser cinemática.</p>
+        <small>17 registros de Unity ese día</small>
+      </div>
+    </article>
+    <article class="day">
+      <img src="img/render-balas.jpg" alt="Render de balas rojas, las reales, y azules, las de fogueo, sobre la mesa." width="1920" height="1080">
+      <div class="day__track"><h3 class="day__verb">Disparar</h3></div>
+      <div class="day__note">
+        <p class="when">13 de octubre</p>
+        <p>Sonido y golpe: el disparo sincronizado con el audio, el fogonazo a la altura justa y los efectos de impacto.</p>
+        <small>6 registros de Unity ese día</small>
+      </div>
+    </article>
+    <article class="day">
+      <img src="img/render-tanque.jpg" alt="Render del tanque T-34-85, el rival, al otro lado de la mesa." width="1920" height="1080">
+      <div class="day__track"><h3 class="day__verb">Pulir</h3></div>
+      <div class="day__note">
+        <p class="when">15 de octubre</p>
+        <p>Auditoría de modelos, poses del rival, pantalla de victoria y la versión final del ejecutable.</p>
+        <small>29 registros de Unity ese día</small>
+      </div>
+    </article>
+  </section>
+
+  <section class="menu" id="menu" data-room-name="El menú" aria-labelledby="t-menu">
+    <div class="menu__stage">
+      <img class="menu__bg" src="img/menu-fondo.jpg" alt="" width="1600" height="900">
+      <div class="menu__window">
+      <div class="menu__track" id="track">
+        <div class="menu__head">
+          <h2 id="t-menu">El menú</h2>
+          <p>Se llama Semestre Final: un aula de instituto donde el tiempo se paró a las 11:29. Cada pieza del menú se puede reutilizar en el juego.</p>
+        </div>
+        <article class="card">
+          <div class="card__pic"><img src="img/menu-folios.jpg" alt="Captura del menú: folios de JUGAR, AJUSTES y CRÉDITOS clavados en un tablón de corcho." width="960" height="540"></div>
+          <div class="card__panel"><h3>Los folios</h3><p>Jugar, ajustes y créditos son folios en el tablón del aula. Se eligen con teclado, ratón o mando.</p></div>
+        </article>
+        <article class="card">
+          <div class="card__pic"><img src="img/menu-reloj.jpg" alt="Captura del menú: una pantalla en la pared marca TEMA 7 y la hora 11:29." width="960" height="540"></div>
+          <div class="card__panel"><h3>Las 11:29</h3><p>Todos los relojes marcan la misma hora. InstitutoClock la congela y marca el pulso del timbre para las luces.</p></div>
+        </article>
+        <article class="card">
+          <div class="card__pic">
+            <svg viewBox="0 0 720 380" role="img" aria-label="El aro horario dibujado: doce marcas sin el 11 y una aguja que señala las 11:29." style="background:#101511;color:var(--brass)">
+              <g transform="translate(270 40) scale(3)"><use href="#aro" width="100" height="100"/><g id="aro-needle" style="transform-origin:50px 50px"><line x1="50" y1="50" x2="36" y2="26" stroke="var(--field-1-ink)" stroke-width="3"/><line x1="50" y1="50" x2="53" y2="80" stroke="var(--accent)" stroke-width="1.6"/></g></g>
+            </svg>
+          </div>
+          <div class="card__panel"><h3>El aro horario</h3><p>Doce marcas sin el 11 y una aguja a las 11:29. Es el glifo que avisa de que algo se puede tocar.</p></div>
+        </article>
+        <article class="card">
+          <div class="card__pic"><canvas id="tubes" width="720" height="380" role="img" aria-label="Cinco tubos fluorescentes dibujados, cada uno con un modo de parpadeo distinto."></canvas></div>
+          <div class="card__panel"><h3>Los fluorescentes</h3><p>Cinco modos de parpadeo: fijo, bajón lento, parcial, ráfaga y fundido. Cada tubo con su propia semilla.</p></div>
+        </article>
+      </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="shop wrap" id="taller" data-room-name="El taller" aria-labelledby="t-taller">
+    <div class="shop__intro">
+      <h2 id="t-taller" data-reveal>El taller de modelos</h2>
+      <p data-reveal style="--i:1">Diez modelos 3D sostienen la partida. Aquí están en su versión web, más ligeros que los originales. A la derecha, los vértices del archivo que se usó en Unity.</p>
+    </div>
+    <div class="shop__case">
+      <div class="vitrina" id="vitrina">
+        <img id="vitrina-img" src="img/pieza-arma.webp" alt="Render de la pistola Luger." width="800" height="1000">
+      </div>
+      <p class="vitrina__hint" id="vitrina-hint">Arrastra para girar la pieza.</p>
+    </div>
+    <div class="shop__list">
+      <ol class="pieces" id="pieces"></ol>
+    </div>
+  </section>
+
+  <section class="proof wrap" id="pruebas" data-room-name="Las pruebas" aria-labelledby="t-pruebas">
+    <h2 id="t-pruebas" data-reveal>Compilado hasta que funcionó</h2>
+    <div class="proof__figure">
+      <p class="proof__num tab" aria-label="34 compilaciones">34<sup>builds</sup></p>
+      <p>Compilaciones de Unity que terminaron con «Build Finished, Result: Success» entre el 6 y el 15 de octubre de 2026.</p>
+    </div>
+    <ul class="proof__days" id="days-chart" aria-label="Registros de Unity por día">
+      <li style="--i:0"><span>6 oct</span><span class="bar" style="--w:1"></span><span class="tab">31</span></li>
+      <li style="--i:1"><span>8 oct</span><span class="bar" style="--w:.548"></span><span class="tab">17</span></li>
+      <li style="--i:2"><span>13 oct</span><span class="bar" style="--w:.194"></span><span class="tab">6</span></li>
+      <li style="--i:3"><span>15 oct</span><span class="bar" style="--w:.935"></span><span class="tab">29</span></li>
+      <li style="--i:4"><span>Con éxito</span><span class="bar ok" style="--w:1.097"></span><span class="tab">34</span></li>
+    </ul>
+    <p class="proof__source">Fuente: los 88 archivos .log guardados en el repositorio. Las barras de latón cuentan registros por día.</p>
+  </section>
+
+  <section class="sound" id="sonido" data-room-name="El sonido" aria-labelledby="t-sonido">
+    <div class="sound__stage">
+      <video src="img/mesa-loop.mp4" poster="img/render-sonido.jpg" muted loop playsinline preload="metadata" aria-label="Bucle de la cámara girando despacio sobre la pistola, con balas reales a la izquierda y de fogueo a la derecha."></video>
+      <div class="sound__scrim"></div>
+      <ul class="sound__list" id="sound-list">
+        <li><h2 id="t-sonido">El sonido</h2></li>
+        <li data-snd="real"><button type="button">Disparo real</button></li>
+        <li data-snd="fogueo"><button type="button">Disparo de fogueo</button></li>
+        <li data-snd="latidos"><button type="button">Latidos</button></li>
+        <li data-snd="viento"><button type="button">Viento</button></li>
+        <li data-snd="clic"><button type="button">Clic del menú</button></li>
+      </ul>
+      <div class="sound__pics" id="sound-pics"></div>
+    </div>
+    <div class="sound__marks" id="sound-marks" aria-hidden="true"><div></div><div></div><div></div><div></div><div></div></div>
+  </section>
+
+  <section class="table wrap" id="mesa" data-room-name="La mesa" aria-labelledby="t-mesa">
+    <div class="table__head">
+      <div style="display:grid;gap:20px">
+        <h2 id="t-mesa">Siéntate a la mesa</h2>
+        <p data-reveal style="--i:1">La partida de verdad, en el navegador y con las mismas reglas que <span lang="en">MatchState.cs</span>. Pasad el dispositivo entre los dos jugadores.</p>
+      </div>
+      <ul class="table__rules">
+        <li><b>Tres rondas</b> con 2, 4 y 6 vidas. Gana quien se lleve dos.</li>
+        <li><b>De 4 a 8 balas</b> por carga, al menos una real y una de fogueo.</li>
+        <li><b>Fogueo a ti mismo</b>: repites turno. Cualquier otro disparo lo cede.</li>
+      </ul>
     </div>
 
-    <div class="mesa" id="mesa">
-      <div class="barra">
-        <span class="marcador" id="marcador"></span>
-        <button class="btn" id="b-sonido" type="button" aria-pressed="false">Sonido: no</button>
-      </div>
-
-      <div class="lado" id="lado-1"></div>
-
-      <div class="centro">
-        <svg class="aro" viewBox="0 0 150 150" aria-hidden="true">
-          <g id="marcas"></g>
-          <line class="aguja" id="aguja" x1="75" y1="75" x2="75" y2="26"></line>
-          <circle cx="75" cy="75" r="4" fill="var(--papel)"></circle>
-          <text x="75" y="102" text-anchor="middle" id="aro-txt">11:29</text>
-        </svg>
+    <div class="board" id="board">
+      <div class="side" id="side-1"></div>
+      <div class="center">
+        <svg class="aro" viewBox="0 0 100 100" aria-hidden="true" style="color:var(--brass)"><use href="#aro" width="100" height="100"/><g class="needle" id="needle"><line x1="50" y1="50" x2="50" y2="14" stroke="var(--felt-ink)" stroke-width="3.5"/></g><circle cx="50" cy="50" r="3.5" fill="var(--felt-ink)"/></svg>
         <div class="panel">
-          <div class="estado" id="estado" aria-live="polite"></div>
-          <div class="cargador" id="cargador"></div>
-          <div class="mensaje" id="mensaje" aria-live="polite"></div>
-          <div class="acciones" id="acciones"></div>
+          <div class="state" id="state" aria-live="polite"></div>
+          <p class="score" id="score"></p>
+          <div class="mag" id="mag"></div>
+          <p class="msg" id="msg" aria-live="polite"></p>
+          <div class="actions" id="actions"></div>
         </div>
       </div>
-
-      <div class="lado" id="lado-0"></div>
-
-      <details class="historial">
-        <summary>Historial de la partida</summary>
-        <ol id="historial"></ol>
-      </details>
+      <div class="side" id="side-0"></div>
+      <div class="board__foot"><details class="log"><summary>Historial de la partida</summary><ol id="log"></ol></details><button class="toggle" id="b-sound" type="button" aria-pressed="false">Activar sonido</button></div>
     </div>
   </section>
 
-  <section id="reglas" aria-labelledby="t-reglas">
-    <div style="display:grid;gap:10px">
-      <div class="eyebrow">Cómo se juega</div>
-      <h2 id="t-reglas">Tres rondas, una mesa</h2>
-    </div>
-    <div class="reglas">
-      <div class="regla">
-        <div class="num">2 · 4 · 6</div>
-        <h3>Vidas por ronda</h3>
-        <p>Cada ronda empieza con más vidas: 2, luego 4, luego 6. Gana la partida quien se lleve dos rondas.</p>
-      </div>
-      <div class="regla">
-        <div class="num">4–8</div>
-        <h3>Balas por recarga</h3>
-        <p>Al recargar se anuncia cuántas son reales y cuántas de fogueo, siempre al menos una de cada. Después se barajan y el orden queda oculto.</p>
-      </div>
-      <div class="regla">
-        <div class="num">+1</div>
-        <h3>Fogueo a ti mismo</h3>
-        <p>Si te disparas y es de fogueo, repites turno. Cualquier otro disparo cede el turno al rival. Cada recarga reparte dos objetos por jugador, hasta un máximo de ocho.</p>
-      </div>
-    </div>
-  </section>
-
-  <section id="objetos" aria-labelledby="t-objetos">
-    <div style="display:grid;gap:10px">
-      <div class="eyebrow">Sobre el tapete</div>
-      <h2 id="t-objetos">Siete objetos</h2>
-    </div>
-    <div class="lista-obj" id="lista-obj"></div>
-  </section>
-
-  <section id="galeria" aria-labelledby="t-galeria">
-    <div style="display:grid;gap:10px">
-      <div class="eyebrow">Capturas de QA</div>
-      <h2 id="t-galeria">Desde la silla</h2>
-    </div>
-    <div class="galeria">
-      <figure>
-        <img src="assets/apuntar.jpg" alt="El jugador sostiene el arma sobre la mesa; texto en pantalla: Elige rival o tu marca en la mesa." width="960" height="540" loading="lazy">
-        <figcaption>Coger el arma: eliges al rival o tu marca en la mesa.</figcaption>
-      </figure>
-      <figure>
-        <img src="assets/fogueo.jpg" alt="El arma apunta al tanque rival; subtítulo: Jugador 1 dispara a jugador 1, fogueo, nadie pierde vida." width="960" height="540" loading="lazy">
-        <figcaption>Fogueo a uno mismo: nadie pierde vida y repites turno.</figcaption>
-      </figure>
-    </div>
-  </section>
-
-  <section id="tecnica" aria-labelledby="t-tecnica">
-    <div style="display:grid;gap:10px">
-      <div class="eyebrow">Bajo el capó</div>
-      <h2 id="t-tecnica">Cómo está hecho</h2>
-      <p class="muted">El estado de la partida es puro: la interfaz y los efectos visuales nunca deciden el resultado. El menú principal, <em>Semestre Final</em>, es un aula de instituto congelada a las 11:29.</p>
-    </div>
-    <div class="tecnica">
-      <div style="overflow-x:auto">
-        <table class="tabla">
-          <tbody>
-            <tr><td>MatchState</td><td>Reglas, cargador, objetos y rondas. Sin dependencias visuales.</td></tr>
-            <tr><td>GameScreen</td><td>Turnos, apuntado, robo con adrenalina, textos y pantalla de victoria.</td></tr>
-            <tr><td>TableView</td><td>Coloca en la mesa los modelos 3D de cada objeto y bala.</td></tr>
-            <tr><td>TableCameraRig</td><td>Cámara en primera persona y planos de disparo.</td></tr>
-            <tr><td>PlayerHitEffect</td><td>Fogonazo y sacudida al recibir una bala real.</td></tr>
-            <tr><td>GameAudio</td><td>Disparo real, disparo de fogueo, latidos y viento.</td></tr>
-          </tbody>
-        </table>
-      </div>
-      <div style="overflow-x:auto">
-        <table class="tabla">
-          <tbody>
-            <tr><td>InstitutoClock</td><td>Hora congelada a las 11:29: fuente de verdad para relojes y luces.</td></tr>
-            <tr><td>FluorescentFlicker</td><td>Cinco modos de parpadeo por tubo: Steady, SlowDip, Partial, Burst y Dead.</td></tr>
-            <tr><td>AroHorario</td><td>Glifo de interacción: 12 marcas sin el «11» y una aguja a las 11:29. Es el aro de esta web.</td></tr>
-            <tr><td>MenuController</td><td>Navegación con teclado, ratón y mando por los folios del tablón.</td></tr>
-            <tr><td>Render</td><td>URP con Render Scale 0,6 y filtrado Nearest-Neighbor, SSAO y decals.</td></tr>
-          </tbody>
-        </table>
-      </div>
+  <section class="team wrap" id="equipo" data-room-name="El equipo" aria-labelledby="t-equipo">
+    <h2 id="t-equipo">El equipo</h2>
+    <div>
+      <ul class="people">
+        <li class="person" data-reveal><b>César Centelles</b><span>Jefe del proyecto</span></li>
+        <li class="person" data-reveal><b>iuer0</b><span>Subcapitán</span></li>
+        <li class="person" data-reveal><b>Ayman</b><span>Equipo</span></li>
+        <li class="person" data-reveal><b>Bernat</b><span>Equipo</span></li>
+        <li class="person" data-reveal><b>Isaac</b><span>Equipo</span></li>
+        <li class="person" data-reveal><b>Manel</b><span>Equipo</span></li>
+      </ul>
     </div>
   </section>
 </main>
 
-<footer>
-  <div class="wrap">
-    <span>Última Bala · proyecto de iuer0</span>
-    <a href="https://github.com/iuer0/joanramon-roulette" target="_blank" rel="noopener">github.com/iuer0/joanramon-roulette</a>
+<footer class="wrap">
+  <div class="foot">
+    <span>Última Bala, museo del proceso</span>
+    <nav aria-label="Salas"><a class="link" href="#referencia">Referencia</a><a class="link" href="#menu">Menú</a><a class="link" href="#taller">Taller</a><a class="link" href="#mesa">Mesa</a><a class="link" href="#equipo">Equipo</a></nav>
+    <span>2026 · <a class="link" href="https://github.com/iuer0/joanramon-roulette" target="_blank" rel="noopener">Repositorio</a></span>
   </div>
+  <p class="credits">Referencia: Buckshot Roulette, de Mike Klubnika; capturas usadas solo como referencia de clase. Modelos 3D de terceros descargados por el equipo (pistola Luger, T-34-85, cigarrillos de Szatmári Zoltán, lupa de Sketchfab y el resto de sus autores). Renders hechos para esta página con esos modelos y la textura de la mesa del juego.</p>
 </footer>
 
-<audio id="snd-real" src="assets/real.mp3" preload="auto"></audio>
-<audio id="snd-fogueo" src="assets/fogueo.mp3" preload="auto"></audio>
-<audio id="snd-latido" src="assets/latidos.mp3" preload="auto"></audio>
+<audio id="a-real" src="audio/real.mp3" preload="auto"></audio>
+<audio id="a-fogueo" src="audio/fogueo.mp3" preload="auto"></audio>
+<audio id="a-latidos" src="audio/latidos.mp3" preload="auto"></audio>
+<audio id="a-viento" src="audio/viento.mp3" preload="none"></audio>
+<audio id="a-clic" src="audio/clic.mp3" preload="auto"></audio>
 
 <script>
-// ---- Reglas: traducción directa de MatchState.cs ----
-const ITEMS = ["Adrenalina", "Bebida", "Esposas", "Lupa", "Pildoras", "Telefono", "Porro"];
-const ITEM_INFO = {
-  Adrenalina: ["Adrenalina", "Roba un objeto del rival y úsalo al momento."],
-  Bebida: ["Bebida", "Expulsa la bala actual y la revela."],
-  Esposas: ["Esposas", "El rival pierde su próximo turno. Una vez por turno."],
-  Lupa: ["Lupa", "Revela en privado si la bala actual es real o de fogueo."],
-  Pildoras: ["Píldoras", "50 %: recuperas 2 vidas. 50 %: pierdes 1."],
-  Telefono: ["Teléfono", "Revela en privado una bala futura al azar."],
-  Porro: ["Cigarrillo", "Recupera 1 vida."]
-};
-const rnd = (min, max) => min + Math.floor(Math.random() * (max - min)); // como Random.Range(int, int)
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const phone = () => innerWidth <= 820;
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 
-class MatchState {
-  constructor() {
-    this.players = [this.contestant(), this.contestant()];
-    this.magazine = [];
+/* ---------- Entradas al hacer scroll (una vez) ---------- */
+const io = new IntersectionObserver((es) => {
+  for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); }
+}, { rootMargin: '0px 0px 0px 0px', threshold: 0 });
+$$('[data-reveal], .shutter, .proof__days').forEach(el => io.observe(el));
+
+/* ---------- La entrada se encoge hasta ser un resguardo ---------- */
+const hero = $('#entrada'), ticket = $('#ticket'), stub = $('#stub'), rooms = $('#rooms');
+function heroScroll() {
+  const max = hero.offsetHeight - innerHeight;
+  const p = max > 0 ? Math.min(1, Math.max(0, -hero.getBoundingClientRect().top / max)) : 0;
+  if (!reduce) {
+    const w = ticket.offsetWidth, h = ticket.offsetHeight;
+    const x0 = (innerWidth + w) / 2, y0 = (innerHeight + h) / 2;
+    const tx = p * (innerWidth - 16 - x0), ty = p * (innerHeight - 16 - y0);
+    ticket.style.transform = `translate3d(${tx}px, ${ty}px, 0) scale(${1 - p * 0.78})`;
+    ticket.style.opacity = p > .86 ? String(Math.max(0, 1 - (p - .86) / .08)) : '1';
+    ticket.style.visibility = p > .95 ? 'hidden' : 'visible';
   }
-  contestant() { return { health: 0, maxHealth: 0, roundWins: 0, items: [] }; }
+  const on = p > .9 || hero.getBoundingClientRect().bottom < innerHeight * .5;
+  if (stub.hidden === on) stub.hidden = !on;
+  if (!on) closeRooms();
+}
+
+/* ---------- Sala actual y lista de salas ---------- */
+const sections = $$('[data-room-name]');
+function roomScroll() {
+  let cur = sections[0];
+  for (const s of sections) if (s.getBoundingClientRect().top < innerHeight * .5) cur = s;
+  $('#stub-room').textContent = cur.dataset.roomName;
+  $$('a', rooms).forEach(a => a.setAttribute('aria-current', String(a.dataset.room === cur.id)));
+}
+function closeRooms() { if (!rooms.hidden) rooms.hidden = true; stub.setAttribute('aria-expanded', 'false'); }
+stub.addEventListener('click', () => { const o = rooms.hidden; rooms.hidden = !o; stub.setAttribute('aria-expanded', String(o)); if (o) $('a', rooms).focus({ preventScroll: true }); });
+rooms.addEventListener('click', e => { if (e.target.closest('a')) closeRooms(); });
+addEventListener('keydown', e => { if (e.key === 'Escape' && !rooms.hidden) { closeRooms(); stub.focus(); } });
+document.addEventListener('pointerdown', e => { if (!e.target.closest('#rooms, #stub')) closeRooms(); });
+
+/* ---------- El menú: las tarjetas cruzan la foto fija ---------- */
+const menu = $('#menu'), track = $('#track');
+function menuScroll() {
+  if (phone() || reduce) { track.style.transform = ''; return; }
+  const max = menu.offsetHeight - innerHeight;
+  const p = max > 0 ? Math.min(1, Math.max(0, -menu.getBoundingClientRect().top / max)) : 0;
+  const travel = track.scrollWidth - track.parentElement.clientWidth;
+  track.style.transform = `translate3d(${-p * travel}px, -50%, 0)`;
+}
+
+/* ---------- El sonido: las frases avanzan ---------- */
+const SOUNDS = {
+  real: ['onda-real', 'espectro-real', 'Onda del disparo real, 1,5 s', 'Espectro: golpe grave y cola larga'],
+  fogueo: ['onda-fogueo', 'espectro-fogueo', 'Onda del fogueo, 0,3 s', 'Espectro: un clic seco y corto'],
+  latidos: ['onda-latidos', 'espectro-latidos', 'Onda de los latidos', 'Espectro: pulsos graves'],
+  viento: ['onda-viento', 'espectro-viento', 'Onda del viento, ambiente', 'Espectro: ruido continuo'],
+  clic: ['onda-clic', 'espectro-clic', 'Onda del clic del menú', 'Espectro: un golpe agudo']
+};
+const pics = $('#sound-pics');
+for (const [k, [a, b, ca, cb]] of Object.entries(SOUNDS)) {
+  pics.insertAdjacentHTML('beforeend',
+    `<figure class="l" data-k="${k}"><img src="img/${a}.jpg" alt="${ca}" width="1200" height="400"><figcaption>${ca}</figcaption></figure>` +
+    `<figure class="r" data-k="${k}"><img src="img/${b}.jpg" alt="${cb}" width="800" height="400"><figcaption>${cb}</figcaption></figure>`);
+}
+const sItems = $$('#sound-list li[data-snd]'), marks = $$('#sound-marks > div');
+function setSound(k) {
+  sItems.forEach(li => li.classList.toggle('on', li.dataset.snd === k));
+  $$('figure', pics).forEach(f => f.classList.toggle('on', f.dataset.k === k));
+}
+function soundScroll() {
+  let k = 'real';
+  marks.forEach((m, i) => { if (m.getBoundingClientRect().top < innerHeight * .6) k = sItems[i].dataset.snd; });
+  if (k !== soundScroll.k) { soundScroll.k = k; setSound(k); }
+}
+let playing = null;
+sItems.forEach(li => $('button', li).addEventListener('click', () => {
+  const a = $('#a-' + li.dataset.snd);
+  if (playing && playing !== a) { playing.pause(); }
+  sItems.forEach(x => x.classList.remove('playing'));
+  setSound(li.dataset.snd);
+  try { a.currentTime = 0; a.play().then(() => { playing = a; li.classList.add('playing'); a.onended = () => li.classList.remove('playing'); }).catch(() => {}); } catch (e) {}
+}));
+setSound('real');
+// El bucle de vídeo solo corre mientras se ve y nunca con movimiento reducido
+const loopVid = $('.sound__stage video');
+if (!reduce) new IntersectionObserver(es => { for (const e of es) e.isIntersecting ? loopVid.play().catch(() => {}) : loopVid.pause(); }).observe(loopVid);
+
+/* ---------- Un solo bucle de scroll ---------- */
+let ticking = false;
+function onScroll() { if (ticking) return; ticking = true; requestAnimationFrame(() => { ticking = false; heroScroll(); roomScroll(); menuScroll(); soundScroll(); }); }
+addEventListener('scroll', onScroll, { passive: true });
+addEventListener('resize', onScroll);
+onScroll();
+
+/* ---------- Fluorescentes (cinco modos de FluorescentFlicker) ---------- */
+(function tubes() {
+  const c = $('#tubes'), g = c.getContext('2d');
+  const modes = ['Fijo', 'Bajón lento', 'Parcial', 'Ráfaga', 'Fundido'];
+  const seed = [0.13, 0.57, 0.31, 0.89, 0.44];
+  function level(i, t) {
+    const s = seed[i];
+    switch (i) {
+      case 0: return 1;
+      case 1: return 0.65 + 0.35 * (0.5 + 0.5 * Math.cos(t * 0.6 + s * 9));
+      case 2: return (Math.sin(t * 7 + s * 40) > 0.6 ? 0.55 : 1);
+      case 3: { const ph = (t * 0.45 + s) % 1; return ph < 0.12 ? (Math.sin(t * 60) > 0 ? 1 : 0.15) : 1; }
+      default: return 0.08 + 0.05 * Math.sin(t * 3 + s);
+    }
+  }
+  function draw(t) {
+    g.fillStyle = '#101511'; g.fillRect(0, 0, 720, 380);
+    for (let i = 0; i < 5; i++) {
+      const x = 70 + i * 130, L = reduce ? (i === 4 ? 0.1 : 1) : level(i, t);
+      g.fillStyle = `rgba(230, 240, 228, ${0.06 + 0.22 * L})`; g.fillRect(x - 38, 60, 76, 230);
+      g.fillStyle = `rgba(${Math.round(120 + 128 * L)}, ${Math.round(130 + 125 * L)}, ${Math.round(118 + 120 * L)}, 1)`; g.fillRect(x - 9, 70, 18, 210);
+      g.fillStyle = '#b9bdb5'; g.font = '600 14px "Public Sans", Arial'; g.textAlign = 'center'; g.fillText(modes[i], x, 330);
+    }
+  }
+  let vis = false;
+  new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(c);
+  function loop(ts) { if (vis || !loop.once) { draw(ts / 1000); loop.once = true; } if (!reduce) requestAnimationFrame(loop); }
+  requestAnimationFrame(loop);
+})();
+
+/* ---------- El aro de la tarjeta: la aguja vuelve siempre a las 11:29 ---------- */
+(function aroCard() {
+  const n = $('#aro-needle'); if (reduce || !n) return;
+  let v = false; new IntersectionObserver(es => { if (es[0].isIntersecting && !v) { v = true; n.animate([{ transform: 'rotate(-200deg)' }, { transform: 'rotate(0deg)' }], { duration: 1600, easing: 'cubic-bezier(0.76, 0, 0.24, 1)' }); } }).observe(n.closest('svg'));
+})();
+
+/* ---------- El taller: lista activa y vitrina 3D ---------- */
+const PIECES = [
+  ['arma', 'La pistola', 'Luger · 39.285 v.', 'El arma de la mesa. Se pulsa para cogerla y después se pulsa al rival o la cruz de tu lado para disparar.'],
+  ['balas', 'Las balas', '9 mm · 5.328 v.', 'En el juego, rojas las reales y azules las de fogueo. Se anuncia cuántas hay de cada tipo, nunca el orden.'],
+  ['tanque', 'El rival', 'T-34-85 · 1.830.276 v.', 'El contrincante al otro lado de la mesa. El original tiene casi dos millones de vértices; esta versión web usa el 5 %.'],
+  ['adrenalina', 'Adrenalina', 'Jeringa · 8.076 v.', 'Roba un objeto del rival y úsalo en el momento.'],
+  ['bebida', 'Bebida', 'Lata · 147.870 v.', 'Expulsa la bala que toca y la enseña a los dos jugadores.'],
+  ['esposas', 'Esposas', 'GLB · 6.265 v.', 'El rival pierde su próximo turno. En Unity el .glb no se importaba de forma nativa y se usó un marcador provisional.'],
+  ['lupa', 'Lupa', 'FBX · 45.984 v.', 'Revela en privado si la bala actual es real o de fogueo.'],
+  ['pildoras', 'Píldoras', 'Bote · 104.748 v.', 'Una moneda al aire: recuperas dos vidas o pierdes una.'],
+  ['telefono', 'Teléfono', 'OBJ · 15.222 v.', 'Revela en privado una bala futura elegida al azar.'],
+  ['cigarrillo', 'Cigarrillos', 'FBX · 10.854 v.', 'Recupera una vida. En el juego ocupa su lugar un porro de papel.']
+];
+const list = $('#pieces');
+PIECES.forEach(([k, name, data, desc], i) => {
+  list.insertAdjacentHTML('beforeend', `<li class="piece${i ? '' : ' on'}" data-k="${k}"><button type="button" aria-expanded="${!i}"><span>${name}</span><span class="tab">${data}</span></button><div class="piece__more"><div><p>${desc}</p></div></div></li>`);
+});
+const vit = $('#vitrina'), vimg = $('#vitrina-img');
+let current = 'arma', viewer = null;
+function activate(k) {
+  if (k === current) return; current = k;
+  $$('.piece', list).forEach(li => { const on = li.dataset.k === k; li.classList.toggle('on', on); $('button', li).setAttribute('aria-expanded', String(on)); });
+  const p = PIECES.find(x => x[0] === k);
+  vit.classList.add('swap');
+  setTimeout(() => {
+    vimg.src = `img/pieza-${k}.webp`; vimg.alt = `Render: ${p[1].toLowerCase()}.`;
+    if (viewer) viewer.show(k).then(() => vit.classList.remove('swap')); else vit.classList.remove('swap');
+  }, reduce ? 0 : 160);
+}
+$$('.piece', list).forEach(li => {
+  $('button', li).addEventListener('click', () => activate(li.dataset.k));
+  if (matchMedia('(hover: hover) and (pointer: fine)').matches) li.addEventListener('mouseenter', () => activate(li.dataset.k));
+});
+const pio = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) activate(e.target.dataset.k); }, { rootMargin: '-48% 0px -48% 0px' });
+$$('.piece', list).forEach(li => pio.observe(li));
+</script>
+
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+
+const box = document.getElementById('vitrina');
+const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
+let started = false;
+const start = () => {
+  if (started) return; started = true;
+  try {
+    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+    renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.outputColorSpace = THREE.SRGBColorSpace;
+    box.appendChild(renderer.domElement);
+    const scene = new THREE.Scene();
+    scene.environment = new THREE.PMREMGenerator(renderer).fromScene(new RoomEnvironment(), 0.04).texture;
+    const key = new THREE.DirectionalLight(0xfff1dc, 2.2); key.position.set(2, 3, 2); scene.add(key);
+    const cam = new THREE.PerspectiveCamera(30, 1, 0.01, 100);
+    const controls = new OrbitControls(cam, renderer.domElement);
+    controls.enableDamping = true; controls.enablePan = false; controls.enableZoom = false;
+    controls.autoRotate = !reduce; controls.autoRotateSpeed = 1.2;
+    const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
+    const cache = {}; let obj = null, req = 0;
+    function size() { const w = box.clientWidth, h = box.clientHeight; renderer.setSize(w, h, false); renderer.domElement.style.width = '100%'; renderer.domElement.style.height = '100%'; cam.aspect = w / h; cam.updateProjectionMatrix(); }
+    new ResizeObserver(size).observe(box); size();
+    async function show(k) {
+      const id = ++req;
+      // Cada modelo viaja como módulo JS con el GLB en base64 (los artifacts no sirven .glb)
+      const g = await (cache[k] ??= import(`./models/${k}.js`).then(m => {
+        const bin = atob(m.default), bytes = new Uint8Array(bin.length);
+        for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+        return loader.parseAsync(bytes.buffer, '').then(r => r.scene);
+      }));
+      if (id !== req) return;
+      if (obj) scene.remove(obj);
+      obj = g; scene.add(obj);
+      const b = new THREE.Box3().setFromObject(obj), s = b.getSize(new THREE.Vector3()).length(), c = b.getCenter(new THREE.Vector3());
+      controls.target.copy(c);
+      cam.position.set(c.x + s * 1.1, c.y + s * .75, c.z + s * 1.5);
+      cam.near = s / 100; cam.far = s * 20; cam.updateProjectionMatrix();
+      box.classList.add('live');
+    }
+    window.__viewer = { show };
+    show(document.querySelector('.piece.on')?.dataset.k || 'arma');
+    addEventListener('piece', e => show(e.detail));
+    let vis = true;
+    new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(box);
+    renderer.setAnimationLoop(() => { if (!vis) return; controls.update(); renderer.render(scene, cam); });
+  } catch (e) { box.classList.remove('live'); }
+};
+new IntersectionObserver(es => { if (es[0].isIntersecting) start(); }, { rootMargin: '600px' }).observe(box);
+const wait = setInterval(() => { if (window.__viewer) { clearInterval(wait); window.dispatchEvent(new Event('viewer')); } }, 200);
+</script>
+<script>
+addEventListener('viewer', () => { viewer = window.__viewer; });
+</script>
+
+<script>
+/* ---------- La mesa: reglas de MatchState.cs ---------- */
+const ITEMS = ['Adrenalina', 'Bebida', 'Esposas', 'Lupa', 'Pildoras', 'Telefono', 'Porro'];
+const INFO = {
+  Adrenalina: ['Adrenalina', 'adrenalina', 'Roba un objeto del rival y úsalo.'],
+  Bebida: ['Bebida', 'bebida', 'Expulsa y revela la bala actual.'],
+  Esposas: ['Esposas', 'esposas', 'El rival pierde su próximo turno.'],
+  Lupa: ['Lupa', 'lupa', 'Revela la bala actual, en privado.'],
+  Pildoras: ['Píldoras', 'pildoras', '50 %: +2 vidas. 50 %: −1 vida.'],
+  Telefono: ['Teléfono', 'telefono', 'Revela una bala futura, en privado.'],
+  Porro: ['Cigarrillo', 'cigarrillo', 'Recupera 1 vida.']
+};
+const rnd = (min, max) => min + Math.floor(Math.random() * (max - min));
+class MatchState {
+  constructor() { this.players = [this.c(), this.c()]; this.magazine = []; }
+  c() { return { health: 0, maxHealth: 0, roundWins: 0, items: [] }; }
   get other() { return 1 - this.currentPlayer; }
   get matchOver() { return this.winner >= 0; }
   get canAct() { return !this.matchOver && !this.awaitingReload && !this.awaitingNextRound && this.magazine.length > 0; }
-
-  startMatch() {
-    this.round = 1; this.loadNumber = 0; this.winner = -1; this.currentPlayer = 0;
-    this.players.forEach(p => p.roundWins = 0);
-    this.beginRound();
-  }
+  startMatch() { this.round = 1; this.loadNumber = 0; this.winner = -1; this.currentPlayer = 0; this.players.forEach(p => p.roundWins = 0); this.beginRound(); }
   beginRound() {
     this.awaitingNextRound = false;
     const hp = this.round === 1 ? 2 : this.round === 2 ? 4 : 6;
     for (const p of this.players) { p.maxHealth = hp; p.health = hp; p.items = []; }
-    this.skipNext = [false, false];
-    this.currentPlayer = (this.round - 1) % 2;
-    this.cuffUsedThisTurn = false;
+    this.skipNext = [false, false]; this.currentPlayer = (this.round - 1) % 2; this.cuffUsedThisTurn = false;
     this.loadMagazine();
-    this.message = `RONDA ${this.round}: cada jugador empieza con ${hp} vidas.`;
+    this.message = `Ronda ${this.round}: cada jugador empieza con ${hp} vidas.`;
   }
   loadMagazine() {
     this.magazine = [];
     const count = rnd(4, 9);
-    this.liveLoaded = rnd(1, count);
-    this.blankLoaded = count - this.liveLoaded;
-    for (let i = 0; i < this.liveLoaded; i++) this.magazine.push("Live");
-    for (let i = 0; i < this.blankLoaded; i++) this.magazine.push("Blank");
-    for (let i = this.magazine.length - 1; i > 0; i--) {
-      const j = rnd(0, i + 1);
-      [this.magazine[i], this.magazine[j]] = [this.magazine[j], this.magazine[i]];
-    }
-    this.loadNumber++;
-    this.awaitingReload = false;
-    for (const p of this.players)
-      for (let i = 0; i < 2 && p.items.length < 8; i++) p.items.push(ITEMS[rnd(0, 7)]);
-    this.message = `RECARGA: ${this.liveLoaded} reales y ${this.blankLoaded} de fogueo. Orden desconocido.`;
+    this.liveLoaded = rnd(1, count); this.blankLoaded = count - this.liveLoaded;
+    for (let i = 0; i < this.liveLoaded; i++) this.magazine.push('Live');
+    for (let i = 0; i < this.blankLoaded; i++) this.magazine.push('Blank');
+    for (let i = this.magazine.length - 1; i > 0; i--) { const j = rnd(0, i + 1); [this.magazine[i], this.magazine[j]] = [this.magazine[j], this.magazine[i]]; }
+    this.loadNumber++; this.awaitingReload = false;
+    for (const p of this.players) for (let i = 0; i < 2 && p.items.length < 8; i++) p.items.push(ITEMS[rnd(0, 7)]);
+    this.message = `Recarga: ${this.liveLoaded} ${this.liveLoaded === 1 ? 'real' : 'reales'} y ${this.blankLoaded} de fogueo. Orden desconocido.`;
   }
   shoot(atSelf) {
     if (!this.canAct) return false;
     const target = atSelf ? this.currentPlayer : this.other;
     const shell = this.magazine.shift();
-    this.lastShell = shell; this.lastTarget = target; this.lastDamage = shell === "Live";
+    this.lastDamage = shell === 'Live';
     if (this.lastDamage) this.players[target].health = Math.max(0, this.players[target].health - 1);
-    this.message = `Jugador ${this.currentPlayer + 1} dispara a jugador ${target + 1}: ` +
-      (this.lastDamage ? "¡BALA REAL! Pierde 1 vida." : "FOGUEO. Nadie pierde vida.");
+    this.message = `Jugador ${this.currentPlayer + 1} dispara a jugador ${target + 1}: ` + (this.lastDamage ? '¡bala real! Pierde 1 vida.' : 'fogueo. Nadie pierde vida.');
     if (this.players[target].health === 0) { this.endRound(this.currentPlayer === target ? this.other : this.currentPlayer); return true; }
     if (!atSelf || this.lastDamage) this.passTurn();
     if (this.magazine.length === 0) this.awaitingReload = true;
@@ -402,18 +974,16 @@ class MatchState {
   }
   passTurn() {
     const next = this.other;
-    if (this.skipNext[next]) {
-      this.skipNext[next] = false;
-      this.message += ` Las esposas impiden el turno del jugador ${next + 1}.`;
-    } else this.currentPlayer = next;
+    if (this.skipNext[next]) { this.skipNext[next] = false; this.message += ` Las esposas impiden el turno del jugador ${next + 1}.`; }
+    else this.currentPlayer = next;
     this.cuffUsedThisTurn = false;
   }
   canUse(kind) {
-    if (kind === "Adrenalina") return false;
-    if (kind === "Esposas" && this.cuffUsedThisTurn) return false;
-    if (kind === "Telefono" && this.magazine.length < 2) return false;
     const me = this.players[this.currentPlayer];
-    if (kind === "Porro" && me.health >= me.maxHealth) return false;
+    if (kind === 'Adrenalina') return false;
+    if (kind === 'Esposas' && this.cuffUsedThisTurn) return false;
+    if (kind === 'Telefono' && this.magazine.length < 2) return false;
+    if (kind === 'Porro' && me.health >= me.maxHealth) return false;
     return true;
   }
   useItem(owner, index) {
@@ -423,243 +993,100 @@ class MatchState {
     this.players[owner].items.splice(index, 1);
     const me = this.players[this.currentPlayer];
     switch (kind) {
-      case "Bebida": {
-        const ejected = this.magazine.shift();
-        this.message = `Jugador ${this.currentPlayer + 1} expulsa una bala: ` + (ejected === "Live" ? "REAL." : "FOGUEO.");
-        if (this.magazine.length === 0) this.awaitingReload = true;
-        break;
-      }
-      case "Esposas":
-        this.skipNext[this.other] = true; this.cuffUsedThisTurn = true;
-        this.message = `Jugador ${this.other + 1} perderá su próximo turno.`;
-        break;
-      case "Lupa":
-        this.message = "La bala actual es " + (this.magazine[0] === "Live" ? "REAL." : "DE FOGUEO.");
-        break;
-      case "Pildoras": {
-        const heal = Math.random() < .5;
-        me.health = heal ? Math.min(me.maxHealth, me.health + 2) : Math.max(0, me.health - 1);
-        this.message = heal ? "Las píldoras recuperan hasta 2 vidas." : "Las píldoras fallan: pierdes 1 vida.";
-        if (me.health === 0) this.endRound(this.other);
-        break;
-      }
-      case "Telefono": {
-        const future = rnd(1, this.magazine.length);
-        this.message = `Teléfono: la bala número ${future + 1} desde ahora es ` + (this.magazine[future] === "Live" ? "REAL." : "DE FOGUEO.");
-        break;
-      }
-      case "Porro":
-        me.health = Math.min(me.maxHealth, me.health + 1);
-        this.message = "El cigarrillo recupera 1 vida.";
-        break;
+      case 'Bebida': { const e = this.magazine.shift(); this.message = `Jugador ${this.currentPlayer + 1} expulsa una bala: ` + (e === 'Live' ? 'real.' : 'de fogueo.'); if (this.magazine.length === 0) this.awaitingReload = true; break; }
+      case 'Esposas': this.skipNext[this.other] = true; this.cuffUsedThisTurn = true; this.message = `Jugador ${this.other + 1} perderá su próximo turno.`; break;
+      case 'Lupa': this.message = 'La bala actual es ' + (this.magazine[0] === 'Live' ? 'real.' : 'de fogueo.'); break;
+      case 'Pildoras': { const heal = Math.random() < .5; me.health = heal ? Math.min(me.maxHealth, me.health + 2) : Math.max(0, me.health - 1); this.message = heal ? 'Las píldoras recuperan hasta 2 vidas.' : 'Las píldoras fallan: pierdes 1 vida.'; if (me.health === 0) this.endRound(this.other); break; }
+      case 'Telefono': { const f = rnd(1, this.magazine.length); this.message = `Teléfono: la bala número ${f + 1} desde ahora es ` + (this.magazine[f] === 'Live' ? 'real.' : 'de fogueo.'); break; }
+      case 'Porro': me.health = Math.min(me.maxHealth, me.health + 1); this.message = 'El cigarrillo recupera 1 vida.'; break;
     }
     return true;
   }
   stealAndUse(index) {
     if (!this.canAct || index < 0 || index >= this.players[this.other].items.length) return false;
     if (!this.canUse(this.players[this.other].items[index])) return false;
-    const mine = this.players[this.currentPlayer].items;
-    const a = mine.indexOf("Adrenalina");
+    const mine = this.players[this.currentPlayer].items, a = mine.indexOf('Adrenalina');
     if (a < 0) return false;
     mine.splice(a, 1);
-    const result = this.useItem(this.other, index);
-    this.message = "Adrenalina: " + this.message;
-    return result;
+    const ok = this.useItem(this.other, index);
+    this.message = 'Adrenalina: ' + this.message;
+    return ok;
   }
-  endRound(victor) {
-    this.players[victor].roundWins++;
-    this.awaitingReload = false;
-    if (this.players[victor].roundWins >= 2 || this.round === 3) {
-      this.winner = victor;
-      this.message += ` Jugador ${victor + 1} gana la partida.`;
-    } else {
-      this.awaitingNextRound = true;
-      this.message += ` Jugador ${victor + 1} gana la ronda ${this.round}.`;
-      this.round++;
-    }
+  endRound(v) {
+    this.players[v].roundWins++; this.awaitingReload = false;
+    if (this.players[v].roundWins >= 2 || this.round === 3) { this.winner = v; this.message += ` Jugador ${v + 1} gana la partida.`; }
+    else { this.awaitingNextRound = true; this.message += ` Jugador ${v + 1} gana la ronda ${this.round}.`; this.round++; }
   }
 }
 
-// ---- Interfaz ----
-const $ = id => document.getElementById(id);
-const state = new MatchState();
-let aiming = false, stealing = false, privateClue = "", sound = false, history = [];
-let revealLoad = true; // muestra el reparto real/fogueo justo tras recargar
+const S = new MatchState();
+let aiming = false, stealing = false, secret = '', sfx = false, history = [], reveal = true;
+const board = $('#board');
+function log(t) { history.unshift(t); if (history.length > 60) history.pop(); }
+function play(id) { if (!sfx) return; const a = $('#a-' + id); try { a.currentTime = 0; a.play().catch(() => {}); } catch (e) {} }
+function pulse(c) { board.classList.remove(c); void board.offsetWidth; board.classList.add(c); }
+function btn(label, fn, cls = '') { const b = document.createElement('button'); b.type = 'button'; b.className = 'button ' + cls; b.textContent = label; b.onclick = fn; return b; }
 
-function log(text) { history.unshift(text); if (history.length > 60) history.pop(); }
-
-function play(id) {
-  if (!sound) return;
-  const a = $(id); try { a.currentTime = 0; a.play().catch(() => {}); } catch (e) {}
-}
-
-function flash(cls) {
-  const m = $("mesa"); m.classList.remove(cls); void m.offsetWidth; m.classList.add(cls);
-}
-
-// Aro horario: 12 marcas sin la del 11
-(function drawRing() {
-  const g = $("marcas");
-  for (let h = 0; h < 12; h++) {
-    if (h === 11) continue;
-    const a = h / 12 * Math.PI * 2;
-    const r1 = 62, r2 = h % 3 === 0 ? 50 : 55;
-    const x = r => 75 + Math.sin(a) * r, y = r => 75 - Math.cos(a) * r;
-    const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
-    l.setAttribute("class", "marca-h");
-    l.setAttribute("x1", x(r1)); l.setAttribute("y1", y(r1)); l.setAttribute("x2", x(r2)); l.setAttribute("y2", y(r2));
-    g.appendChild(l);
-  }
-})();
-
-function renderSide(i) {
-  const p = state.players[i];
-  const el = $("lado-" + i);
-  const isActive = state.currentPlayer === i && !state.matchOver && !state.awaitingNextRound;
-  el.classList.toggle("activo", isActive);
-  el.innerHTML = "";
-
-  const name = document.createElement("div");
-  name.className = "jugador";
-  name.innerHTML = `Jugador ${i + 1}<small>${"●".repeat(p.roundWins)}${"○".repeat(Math.max(0, 2 - p.roundWins))} rondas${state.skipNext[i] ? " · esposado" : ""}</small>`;
-
-  const items = document.createElement("div");
-  items.className = "objetos";
-  if (!p.items.length) items.innerHTML = '<span class="sin-objetos">Sin objetos</span>';
-  p.items.forEach((kind, idx) => {
-    const b = document.createElement("button");
-    b.type = "button"; b.className = "obj";
-    b.textContent = ITEM_INFO[kind][0];
-    b.title = ITEM_INFO[kind][1];
-    const mine = i === state.currentPlayer;
-    if (stealing && !mine) {
-      const ok = state.canUse(kind);
-      b.disabled = !ok;
-      if (ok) b.classList.add("robable");
-      b.onclick = () => onSteal(idx);
-    } else if (mine && state.canAct && !aiming && !stealing) {
-      b.disabled = false;
-      b.onclick = () => onItem(idx);
-    } else b.disabled = true;
+function side(i) {
+  const p = S.players[i], el = $('#side-' + i);
+  el.classList.toggle('active', S.currentPlayer === i && !S.matchOver && !S.awaitingNextRound);
+  el.innerHTML = '';
+  const name = document.createElement('div'); name.className = 'side__name';
+  name.innerHTML = `Jugador ${i + 1}<small>${p.roundWins} ${p.roundWins === 1 ? 'ronda ganada' : 'rondas ganadas'}${S.skipNext[i] ? ' · esposado' : ''}</small>`;
+  const items = document.createElement('div'); items.className = 'items';
+  if (!p.items.length) items.innerHTML = '<span class="empty">Sin objetos</span>';
+  p.items.forEach((k, idx) => {
+    const b = document.createElement('button'); b.type = 'button'; b.className = 'item'; b.title = INFO[k][2];
+    b.style.animationDelay = (idx * 40) + 'ms';
+    b.innerHTML = `<img src="img/mini-${INFO[k][1]}.webp" alt="" width="30" height="38"><span>${INFO[k][0]}</span>`;
+    const mine = i === S.currentPlayer;
+    if (stealing && !mine) { const ok = S.canUse(k); b.disabled = !ok; if (ok) b.classList.add('steal'); b.onclick = () => onSteal(idx); }
+    else if (mine && S.canAct && !aiming && !stealing) b.onclick = () => onItem(idx);
+    else b.disabled = true;
     items.appendChild(b);
   });
-
-  const lives = document.createElement("div");
-  lives.className = "vidas";
-  lives.setAttribute("aria-label", `${p.health} de ${p.maxHealth} vidas`);
-  for (let v = 0; v < p.maxHealth; v++) {
-    const d = document.createElement("span");
-    d.className = "vida" + (v < p.health ? "" : " perdida");
-    lives.appendChild(d);
-  }
+  const lives = document.createElement('div'); lives.className = 'lives'; lives.setAttribute('aria-label', `${p.health} de ${p.maxHealth} vidas`);
+  for (let v = 0; v < p.maxHealth; v++) lives.insertAdjacentHTML('beforeend', `<span class="life${v < p.health ? '' : ' off'}"></span>`);
   el.append(name, items, lives);
 }
 
-function button(label, onClick, cls = "") {
-  const b = document.createElement("button");
-  b.type = "button"; b.className = "btn " + cls; b.textContent = label; b.onclick = onClick;
-  return b;
-}
-
 function render() {
-  renderSide(0); renderSide(1);
-  $("marcador").innerHTML = `RONDA <b>${state.round}</b>/3 · RECARGA <b>${state.loadNumber}</b>`;
-
-  $("estado").textContent = state.matchOver ? `Gana jugador ${state.winner + 1}` :
-    state.awaitingNextRound ? "Fin de ronda" :
-    state.awaitingReload ? "Cargador vacío" :
-    aiming ? `Jugador ${state.currentPlayer + 1} apunta` :
-    `Turno de jugador ${state.currentPlayer + 1}`;
-
-  // Aguja: apunta al rival (arriba) o al jugador 1 (abajo); en reposo, 11:29
-  const ag = $("aguja");
-  const angle = state.matchOver || state.awaitingNextRound ? -32 : state.currentPlayer === 0 ? 180 : 0;
-  ag.style.transform = `rotate(${angle}deg)`;
-  $("aro-txt").textContent = state.matchOver || state.awaitingNextRound ? "11:29" : `J${state.currentPlayer + 1}`;
-
-  const c = $("cargador"); c.innerHTML = "";
-  if (revealLoad && state.canAct) {
-    const shells = [...Array(state.liveLoaded).fill("real"), ...Array(state.blankLoaded).fill("fogueo")];
-    shells.forEach(s => { const b = document.createElement("span"); b.className = "bala " + s; c.appendChild(b); });
-    c.insertAdjacentHTML("beforeend", `<span class="info">${state.liveLoaded} reales · ${state.blankLoaded} de fogueo</span>`);
+  side(0); side(1);
+  $('#score').innerHTML = `Ronda <b>${S.round}</b> de 3 · Carga <b>${S.loadNumber}</b>`;
+  $('#state').textContent = S.matchOver ? `Gana jugador ${S.winner + 1}` : S.awaitingNextRound ? 'Fin de ronda' : S.awaitingReload ? 'Cargador vacío' : aiming ? `Jugador ${S.currentPlayer + 1} apunta` : `Turno de jugador ${S.currentPlayer + 1}`;
+  const rest = S.matchOver || S.awaitingNextRound;
+  $('#needle').style.transform = `rotate(${rest ? -31 : S.currentPlayer === 0 ? 180 : 0}deg)`;
+  const mag = $('#mag'); mag.innerHTML = '';
+  if (reveal && S.canAct) {
+    [...Array(S.liveLoaded).fill('live'), ...Array(S.blankLoaded).fill('blank')].forEach((c, i) => mag.insertAdjacentHTML('beforeend', `<span class="shell ${c}" style="animation-delay:${i * 50}ms"></span>`));
+    mag.insertAdjacentHTML('beforeend', `<span class="note">${S.liveLoaded} ${S.liveLoaded === 1 ? 'real' : 'reales'} · ${S.blankLoaded} de fogueo</span>`);
   } else {
-    state.magazine.forEach(() => { const b = document.createElement("span"); b.className = "bala"; c.appendChild(b); });
-    c.insertAdjacentHTML("beforeend", `<span class="info">${state.magazine.length} en la recámara · orden oculto</span>`);
+    S.magazine.forEach(() => mag.insertAdjacentHTML('beforeend', '<span class="shell" style="animation:none"></span>'));
+    mag.insertAdjacentHTML('beforeend', `<span class="note">${S.magazine.length} en el cargador, orden oculto</span>`);
   }
-
-  const msg = $("mensaje");
-  msg.classList.toggle("privado", !!privateClue);
-  msg.innerHTML = privateClue ? `<span class="tag">Solo jugador ${state.currentPlayer + 1}</span>` : "";
-  msg.append(document.createTextNode(privateClue || state.message));
-
-  const acc = $("acciones"); acc.innerHTML = "";
-  if (state.matchOver) acc.append(button("Revancha", newMatch, "lleno"));
-  else if (state.awaitingNextRound) acc.append(button(`Empezar ronda ${state.round}`, nextRound, "lleno"));
-  else if (state.awaitingReload) acc.append(button("Recargar", reload, "lleno"));
-  else if (stealing) acc.append(button("Cancelar adrenalina", () => { stealing = false; state.message = "Adrenalina cancelada."; render(); }));
-  else if (aiming) acc.append(
-    button("Disparar al rival", () => shoot(false), "peligro lleno"),
-    button("Dispararte", () => shoot(true), "peligro"),
-    button("Dejar el arma", () => { aiming = false; state.message = "Dejas el arma sobre la mesa."; render(); })
-  );
+  const msg = $('#msg'); msg.innerHTML = secret ? `<em>Solo jugador ${S.currentPlayer + 1}</em>` : ''; msg.append(document.createTextNode(secret || S.message));
+  const acts = $('#actions'); acts.innerHTML = '';
+  if (S.matchOver) acts.append(btn('Revancha', newMatch));
+  else if (S.awaitingNextRound) acts.append(btn(`Empezar ronda ${S.round}`, nextRound));
+  else if (S.awaitingReload) acts.append(btn('Recargar', reload));
+  else if (stealing) acts.append(btn('Cancelar adrenalina', () => { stealing = false; S.message = 'Adrenalina cancelada.'; render(); }, 'ghost'));
+  else if (aiming) acts.append(btn('Disparar al rival', () => shoot(false)), btn('Dispararte', () => shoot(true), 'ghost'), btn('Dejar el arma', () => { aiming = false; S.message = 'Dejas el arma sobre la mesa.'; render(); }, 'ghost'));
   else {
-    acc.append(button("Coger el arma", () => { aiming = true; revealLoad = false; privateClue = ""; state.message = "Elige: rival o tu marca en la mesa."; render(); }, "lleno"));
-    if (state.players[state.currentPlayer].items.includes("Adrenalina")) {
-      const hasTarget = state.players[state.other].items.some(k => state.canUse(k));
-      const b = button("Usar adrenalina", () => { stealing = true; privateClue = ""; state.message = "ADRENALINA: elige un objeto del rival."; render(); });
-      b.disabled = !hasTarget;
-      acc.append(b);
+    acts.append(btn('Coger el arma', () => { aiming = true; reveal = false; secret = ''; S.message = 'Elige: el rival o tu propia cruz.'; render(); }));
+    if (S.players[S.currentPlayer].items.includes('Adrenalina')) {
+      const b = btn('Usar adrenalina', () => { stealing = true; secret = ''; S.message = 'Adrenalina: pulsa un objeto del rival.'; render(); }, 'ghost');
+      b.disabled = !S.players[S.other].items.some(k => S.canUse(k)); acts.append(b);
     }
   }
-
-  $("historial").innerHTML = history.map(h => `<li>${h.replace(/</g, "&lt;")}</li>`).join("");
+  $('#log').innerHTML = history.map(h => `<li>${h.replace(/</g, '&lt;')}</li>`).join('');
 }
-
-function shoot(atSelf) {
-  aiming = false; privateClue = "";
-  if (!state.shoot(atSelf)) return;
-  log(state.message);
-  if (state.lastDamage) { play("snd-real"); flash("fogonazo"); flash("sacudida"); }
-  else play("snd-fogueo");
-  render();
-}
-
-function afterItem(kind) {
-  revealLoad = false;
-  if (kind === "Lupa" || kind === "Telefono") { privateClue = state.message; log(`Jugador ${state.currentPlayer + 1} usa ${ITEM_INFO[kind][0].toLowerCase()} (información privada).`); }
-  else { privateClue = ""; log(state.message); }
-  if (kind === "Pildoras" && state.message.includes("fallan")) flash("sacudida");
-}
-
-function onItem(idx) {
-  const kind = state.players[state.currentPlayer].items[idx];
-  if (!state.useItem(state.currentPlayer, idx)) { privateClue = ""; state.message = "Ahora no puedes usar ese objeto."; render(); return; }
-  afterItem(kind); render();
-}
-
-function onSteal(idx) {
-  const kind = state.players[state.other].items[idx];
-  stealing = false;
-  if (!state.stealAndUse(idx)) { state.message = "No puedes robar ese objeto ahora."; render(); return; }
-  afterItem(kind);
-  if (privateClue) privateClue = state.message;
-  render();
-}
-
-function reload() { state.loadMagazine(); revealLoad = true; privateClue = ""; log(state.message); play("snd-latido"); render(); }
-function nextRound() { state.beginRound(); revealLoad = true; privateClue = ""; log(state.message); render(); }
-function newMatch() { history = []; state.startMatch(); revealLoad = true; privateClue = ""; aiming = stealing = false; log(state.message); render(); }
-
-$("b-sonido").onclick = e => {
-  sound = !sound;
-  e.currentTarget.textContent = "Sonido: " + (sound ? "sí" : "no");
-  e.currentTarget.setAttribute("aria-pressed", String(sound));
-  if (sound) play("snd-latido");
-};
-
-// Lista de objetos
-$("lista-obj").innerHTML = ITEMS.map(k =>
-  `<div class="fila-obj"><b>${ITEM_INFO[k][0]}</b><span>${ITEM_INFO[k][1]}</span></div>`).join("");
-
+function shoot(self) { aiming = false; secret = ''; if (!S.shoot(self)) return; log(S.message); if (S.lastDamage) { play('real'); pulse('flash'); pulse('shake'); } else play('fogueo'); render(); }
+function after(kind) { reveal = false; if (kind === 'Lupa' || kind === 'Telefono') { secret = S.message; log(`Jugador ${S.currentPlayer + 1} usa ${INFO[kind][0].toLowerCase()} (en privado).`); } else { secret = ''; log(S.message); } if (kind === 'Pildoras' && S.message.includes('fallan')) pulse('shake'); }
+function onItem(i) { const k = S.players[S.currentPlayer].items[i]; if (!S.useItem(S.currentPlayer, i)) { secret = ''; S.message = 'Ahora no puedes usar ese objeto.'; render(); return; } play('clic'); after(k); render(); }
+function onSteal(i) { const k = S.players[S.other].items[i]; stealing = false; if (!S.stealAndUse(i)) { S.message = 'No puedes robar ese objeto ahora.'; render(); return; } play('clic'); after(k); if (secret) secret = S.message; render(); }
+function reload() { S.loadMagazine(); reveal = true; secret = ''; log(S.message); play('latidos'); render(); }
+function nextRound() { S.beginRound(); reveal = true; secret = ''; log(S.message); render(); }
+function newMatch() { history = []; S.startMatch(); reveal = true; secret = ''; aiming = stealing = false; log(S.message); render(); }
+$('#b-sound').onclick = e => { sfx = !sfx; e.currentTarget.textContent = sfx ? 'Silenciar' : 'Activar sonido'; e.currentTarget.setAttribute('aria-pressed', String(sfx)); };
 newMatch();
 </script>
