@@ -1,0 +1,665 @@
+<title>Última Bala</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Stencil+Display:wght@600;800&family=Barlow:ital,wght@0,400;0,500;0,600;1,400&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: una sola columna centrada como la mesa; la demo jugable es el tapete, el resto son fichas a su alrededor.
+   Tema único y oscuro a propósito: el juego ocurre bajo una lámpara en una sala negra. */
+:root {
+  --sala: #0a0c0a;        /* fondo de la sala */
+  --tapete: #18241b;      /* fieltro verde de la mesa */
+  --tapete-2: #22332a;
+  --laton: #c9a96b;       /* marcas del aro horario */
+  --papel: #e7e2d4;       /* texto */
+  --gris: #8e968b;        /* texto secundario */
+  --real: #c0352b;        /* bala real */
+  --fogueo: #4f7a78;      /* bala de fogueo */
+  --linea: #2c3a30;
+  --f-display: "Big Shoulders Stencil Display", "Impact", "Arial Narrow", sans-serif;
+  --f-body: "Barlow", "Helvetica Neue", Arial, sans-serif;
+  --f-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+  color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--sala);
+  color: var(--papel);
+  font: 400 17px/1.6 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--sala); }
+a { color: var(--laton); }
+:focus-visible { outline: 2px solid var(--laton); outline-offset: 3px; }
+.wrap { max-width: 1080px; margin: 0 auto; }
+h1, h2, h3 { font-family: var(--f-display); font-weight: 800; text-transform: uppercase; letter-spacing: .02em; line-height: 1; margin: 0; text-wrap: balance; }
+h2 { font-size: clamp(2rem, 5vw, 3.1rem); }
+.eyebrow { font: 600 .75rem/1 var(--f-mono); letter-spacing: .14em; text-transform: uppercase; color: var(--laton); }
+p { margin: 0; max-width: 65ch; }
+.muted { color: var(--gris); }
+section { padding-block: 72px 0; display: grid; gap: 28px; }
+
+/* Cabecera */
+header.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; background: color-mix(in srgb, var(--sala) 88%, transparent); backdrop-filter: blur(6px); border-bottom: 1px solid var(--linea); }
+header.top .wrap { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-block: 12px; flex-wrap: wrap; }
+.marca { font: 800 1.35rem/1 var(--f-display); letter-spacing: .06em; text-transform: uppercase; color: var(--papel); text-decoration: none; }
+.marca span { color: var(--real); }
+nav { display: flex; gap: 18px; flex-wrap: wrap; }
+nav a { color: var(--gris); text-decoration: none; font: 600 .78rem/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; }
+nav a:hover { color: var(--papel); }
+
+/* Portada */
+.hero { padding-block: 48px 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr); gap: 40px; align-items: center; }
+.hero h1 { font-size: clamp(3.6rem, 10vw, 7.2rem); }
+.hero h1 em { font-style: normal; color: var(--real); }
+.hero .lead { font-size: 1.15rem; margin-top: 20px; }
+.hero .datos { margin-top: 26px; display: flex; flex-wrap: wrap; gap: 8px; }
+.chip { font: 500 .78rem/1 var(--f-mono); padding: 7px 10px; border: 1px solid var(--linea); border-radius: 3px; color: var(--gris); }
+.hero figure { margin: 0; position: relative; }
+.hero img { display: block; width: 100%; border-radius: 4px; box-shadow: 0 30px 80px -30px #000, 0 0 0 1px var(--linea); }
+.hero figcaption { margin-top: 10px; font: .78rem/1.4 var(--f-mono); color: var(--gris); }
+.cta { display: inline-flex; margin-top: 28px; gap: 10px; flex-wrap: wrap; }
+.btn { font: 600 .9rem/1 var(--f-mono); letter-spacing: .08em; text-transform: uppercase; padding: 13px 18px; border-radius: 3px; border: 1px solid var(--laton); background: transparent; color: var(--papel); cursor: pointer; text-decoration: none; }
+.btn.lleno { background: var(--laton); color: var(--sala); }
+.btn:hover:not(:disabled) { filter: brightness(1.12); }
+.btn:disabled { opacity: .35; cursor: not-allowed; }
+.btn.peligro { border-color: var(--real); }
+.btn.peligro.lleno { background: var(--real); color: var(--papel); }
+
+/* Mesa jugable */
+.mesa {
+  position: relative; border-radius: 6px; padding: clamp(14px, 3vw, 28px);
+  background: radial-gradient(ellipse 70% 60% at 50% 45%, var(--tapete-2), var(--tapete) 60%, #101912);
+  box-shadow: inset 0 0 0 1px #33473a, inset 0 0 90px #000a, 0 40px 90px -40px #000;
+  display: grid; gap: 18px;
+}
+.lado { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 14px; align-items: center; padding: 12px 14px; border-radius: 4px; border: 1px solid transparent; transition: border-color .25s, background .25s; }
+.lado.activo { border-color: color-mix(in srgb, var(--laton) 60%, transparent); background: #0003; }
+.jugador { font: 800 1.4rem/1 var(--f-display); text-transform: uppercase; letter-spacing: .04em; }
+.jugador small { display: block; font: 500 .7rem/1.3 var(--f-mono); color: var(--gris); letter-spacing: .1em; margin-top: 4px; }
+.vidas { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+.vida { width: 12px; height: 22px; border-radius: 2px; background: var(--laton); box-shadow: 0 0 8px #c9a96b55; }
+.vida.perdida { background: transparent; box-shadow: inset 0 0 0 1px #c9a96b55; }
+.objetos { display: flex; flex-wrap: wrap; gap: 6px; min-width: 0; }
+.obj { font: 600 .72rem/1 var(--f-mono); letter-spacing: .06em; text-transform: uppercase; padding: 8px 9px; border-radius: 3px; border: 1px solid #4a5d4f; background: #0f1611; color: var(--papel); cursor: pointer; }
+.obj:hover:not(:disabled) { border-color: var(--laton); }
+.obj:disabled { cursor: default; opacity: .55; }
+.obj.robable { border-color: var(--real); animation: pulso 1.1s ease-in-out infinite; opacity: 1; cursor: pointer; }
+@keyframes pulso { 50% { box-shadow: 0 0 0 3px #c0352b44; } }
+.sin-objetos { font: .75rem var(--f-mono); color: var(--gris); }
+
+.centro { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 24px; align-items: center; }
+.aro { width: 150px; height: 150px; }
+.aro .marca-h { stroke: var(--laton); stroke-width: 2.2; stroke-linecap: round; }
+.aro .aguja { stroke: var(--papel); stroke-width: 2.5; stroke-linecap: round; transform-origin: 75px 75px; transition: transform .6s cubic-bezier(.6,-0.3,.3,1.3); }
+.aro text { fill: var(--gris); font: 600 9px var(--f-mono); letter-spacing: .1em; }
+.panel { display: grid; gap: 14px; min-width: 0; }
+.estado { font: 800 clamp(1.4rem, 3.4vw, 2rem)/1 var(--f-display); text-transform: uppercase; letter-spacing: .03em; }
+.cargador { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; min-height: 30px; }
+.bala { width: 11px; height: 28px; border-radius: 6px 6px 2px 2px; background: #2a362e; box-shadow: inset 0 0 0 1px #46584b; }
+.bala.real { background: var(--real); box-shadow: none; }
+.bala.fogueo { background: var(--fogueo); box-shadow: none; }
+.cargador .info { font: .78rem/1.3 var(--f-mono); color: var(--gris); margin-left: 8px; }
+.mensaje { font: 500 1rem/1.45 var(--f-body); min-height: 3em; padding: 10px 12px; background: #0006; border-left: 2px solid var(--laton); border-radius: 0 3px 3px 0; }
+.mensaje.privado { border-left-color: var(--fogueo); }
+.mensaje .tag { display: inline-block; font: 600 .66rem/1 var(--f-mono); letter-spacing: .1em; text-transform: uppercase; color: var(--fogueo); margin-right: 8px; }
+.acciones { display: flex; gap: 8px; flex-wrap: wrap; }
+.mesa.fogonazo { animation: fogonazo .45s ease-out; }
+@keyframes fogonazo { 0% { box-shadow: inset 0 0 0 1px #33473a, inset 0 0 200px #c0352baa; } }
+.mesa.sacudida { animation: sacudida .35s; }
+@keyframes sacudida { 25% { transform: translateX(-5px); } 50% { transform: translateX(4px); } 75% { transform: translateX(-2px); } }
+.barra { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.marcador { font: 600 .8rem/1 var(--f-mono); color: var(--gris); letter-spacing: .08em; }
+.marcador b { color: var(--papel); }
+details.historial { font: .82rem/1.5 var(--f-mono); color: var(--gris); }
+details.historial summary { cursor: pointer; letter-spacing: .08em; text-transform: uppercase; font-size: .72rem; }
+details.historial ol { margin: 10px 0 0; padding-left: 22px; max-height: 180px; overflow: auto; }
+
+/* Reglas */
+.reglas { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--linea); border: 1px solid var(--linea); border-radius: 4px; overflow: hidden; }
+.regla { background: var(--sala); padding: 22px; display: grid; gap: 10px; align-content: start; }
+.regla .num { font: 800 2.6rem/1 var(--f-display); color: var(--laton); }
+.regla h3 { font-size: 1.25rem; }
+.regla p { color: var(--gris); font-size: .96rem; }
+
+/* Objetos */
+.lista-obj { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 0 32px; }
+.fila-obj { display: grid; grid-template-columns: 110px minmax(0, 1fr); gap: 14px; padding-block: 14px; border-top: 1px solid var(--linea); }
+.fila-obj b { font: 800 1.15rem/1.2 var(--f-display); text-transform: uppercase; letter-spacing: .03em; }
+.fila-obj span { color: var(--gris); font-size: .95rem; }
+
+/* Galería */
+.galeria { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+.galeria figure { margin: 0; }
+.galeria img { display: block; width: 100%; border-radius: 4px; box-shadow: 0 0 0 1px var(--linea); }
+.galeria figcaption { margin-top: 8px; font: .78rem/1.4 var(--f-mono); color: var(--gris); }
+
+/* Técnica */
+.tecnica { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 32px; }
+.tabla { width: 100%; border-collapse: collapse; font-size: .92rem; }
+.tabla td { padding: 9px 0; border-top: 1px solid var(--linea); vertical-align: top; }
+.tabla td:first-child { font: 600 .8rem/1.5 var(--f-mono); color: var(--laton); padding-right: 14px; white-space: nowrap; }
+.tabla td:last-child { color: var(--gris); }
+
+footer { margin-top: 90px; border-top: 1px solid var(--linea); padding-block: 26px 40px; }
+footer .wrap { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; font: .8rem/1.5 var(--f-mono); color: var(--gris); }
+
+@media (max-width: 820px) {
+  .hero, .tecnica { grid-template-columns: minmax(0, 1fr); }
+  .reglas { grid-template-columns: minmax(0, 1fr); }
+  .galeria { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 560px) {
+  .centro { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .aro { width: 118px; height: 118px; }
+  .lado { grid-template-columns: minmax(0, 1fr) auto; }
+  .lado .objetos { grid-column: 1 / -1; grid-row: 2; }
+  .panel { width: 100%; }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+</style>
+
+<header class="top">
+  <div class="wrap">
+    <a class="marca" href="#inicio">Última <span>Bala</span></a>
+    <nav aria-label="Secciones">
+      <a href="#jugar">Jugar</a>
+      <a href="#reglas">Reglas</a>
+      <a href="#objetos">Objetos</a>
+      <a href="#galeria">Galería</a>
+      <a href="#tecnica">Técnica</a>
+    </nav>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="hero" id="inicio">
+    <div>
+      <div class="eyebrow">Lacetania Backshot Rollet</div>
+      <h1>Última <em>Bala</em></h1>
+      <p class="lead">Dos jugadores, una mesa a oscuras y un cargador con balas reales y de fogueo en orden desconocido. Te disparas a ti o al rival. Siete objetos sobre el tapete inclinan la suerte.</p>
+      <div class="datos">
+        <span class="chip">Unity 6000.0.84f1</span>
+        <span class="chip">URP</span>
+        <span class="chip">Windows</span>
+        <span class="chip">2 jugadores · local</span>
+      </div>
+      <div class="cta">
+        <a class="btn lleno" href="#jugar">Jugar en el navegador</a>
+        <a class="btn" href="https://github.com/iuer0/joanramon-roulette" target="_blank" rel="noopener">Ver el repositorio</a>
+      </div>
+    </div>
+    <figure>
+      <img src="assets/mesa.jpg" alt="Vista en primera persona de la mesa verde: el arma en el centro, las balas, píldoras, esposas, lupa, teléfono y cigarrillos alrededor; al fondo, el rival." width="1280" height="720">
+      <figcaption>Captura de la build: turno del jugador 1, mesa completa.</figcaption>
+    </figure>
+  </section>
+
+  <section id="jugar" aria-labelledby="t-jugar">
+    <div style="display:grid;gap:10px">
+      <div class="eyebrow">Demo jugable</div>
+      <h2 id="t-jugar">Siéntate a la mesa</h2>
+      <p class="muted">Partida local por turnos con las mismas reglas que <code>MatchState.cs</code> del juego. Pasad el dispositivo entre los dos jugadores. Lo que revelan la lupa y el teléfono es solo para el jugador activo.</p>
+    </div>
+
+    <div class="mesa" id="mesa">
+      <div class="barra">
+        <span class="marcador" id="marcador"></span>
+        <button class="btn" id="b-sonido" type="button" aria-pressed="false">Sonido: no</button>
+      </div>
+
+      <div class="lado" id="lado-1"></div>
+
+      <div class="centro">
+        <svg class="aro" viewBox="0 0 150 150" aria-hidden="true">
+          <g id="marcas"></g>
+          <line class="aguja" id="aguja" x1="75" y1="75" x2="75" y2="26"></line>
+          <circle cx="75" cy="75" r="4" fill="var(--papel)"></circle>
+          <text x="75" y="102" text-anchor="middle" id="aro-txt">11:29</text>
+        </svg>
+        <div class="panel">
+          <div class="estado" id="estado" aria-live="polite"></div>
+          <div class="cargador" id="cargador"></div>
+          <div class="mensaje" id="mensaje" aria-live="polite"></div>
+          <div class="acciones" id="acciones"></div>
+        </div>
+      </div>
+
+      <div class="lado" id="lado-0"></div>
+
+      <details class="historial">
+        <summary>Historial de la partida</summary>
+        <ol id="historial"></ol>
+      </details>
+    </div>
+  </section>
+
+  <section id="reglas" aria-labelledby="t-reglas">
+    <div style="display:grid;gap:10px">
+      <div class="eyebrow">Cómo se juega</div>
+      <h2 id="t-reglas">Tres rondas, una mesa</h2>
+    </div>
+    <div class="reglas">
+      <div class="regla">
+        <div class="num">2 · 4 · 6</div>
+        <h3>Vidas por ronda</h3>
+        <p>Cada ronda empieza con más vidas: 2, luego 4, luego 6. Gana la partida quien se lleve dos rondas.</p>
+      </div>
+      <div class="regla">
+        <div class="num">4–8</div>
+        <h3>Balas por recarga</h3>
+        <p>Al recargar se anuncia cuántas son reales y cuántas de fogueo, siempre al menos una de cada. Después se barajan y el orden queda oculto.</p>
+      </div>
+      <div class="regla">
+        <div class="num">+1</div>
+        <h3>Fogueo a ti mismo</h3>
+        <p>Si te disparas y es de fogueo, repites turno. Cualquier otro disparo cede el turno al rival. Cada recarga reparte dos objetos por jugador, hasta un máximo de ocho.</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="objetos" aria-labelledby="t-objetos">
+    <div style="display:grid;gap:10px">
+      <div class="eyebrow">Sobre el tapete</div>
+      <h2 id="t-objetos">Siete objetos</h2>
+    </div>
+    <div class="lista-obj" id="lista-obj"></div>
+  </section>
+
+  <section id="galeria" aria-labelledby="t-galeria">
+    <div style="display:grid;gap:10px">
+      <div class="eyebrow">Capturas de QA</div>
+      <h2 id="t-galeria">Desde la silla</h2>
+    </div>
+    <div class="galeria">
+      <figure>
+        <img src="assets/apuntar.jpg" alt="El jugador sostiene el arma sobre la mesa; texto en pantalla: Elige rival o tu marca en la mesa." width="960" height="540" loading="lazy">
+        <figcaption>Coger el arma: eliges al rival o tu marca en la mesa.</figcaption>
+      </figure>
+      <figure>
+        <img src="assets/fogueo.jpg" alt="El arma apunta al tanque rival; subtítulo: Jugador 1 dispara a jugador 1, fogueo, nadie pierde vida." width="960" height="540" loading="lazy">
+        <figcaption>Fogueo a uno mismo: nadie pierde vida y repites turno.</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <section id="tecnica" aria-labelledby="t-tecnica">
+    <div style="display:grid;gap:10px">
+      <div class="eyebrow">Bajo el capó</div>
+      <h2 id="t-tecnica">Cómo está hecho</h2>
+      <p class="muted">El estado de la partida es puro: la interfaz y los efectos visuales nunca deciden el resultado. El menú principal, <em>Semestre Final</em>, es un aula de instituto congelada a las 11:29.</p>
+    </div>
+    <div class="tecnica">
+      <div style="overflow-x:auto">
+        <table class="tabla">
+          <tbody>
+            <tr><td>MatchState</td><td>Reglas, cargador, objetos y rondas. Sin dependencias visuales.</td></tr>
+            <tr><td>GameScreen</td><td>Turnos, apuntado, robo con adrenalina, textos y pantalla de victoria.</td></tr>
+            <tr><td>TableView</td><td>Coloca en la mesa los modelos 3D de cada objeto y bala.</td></tr>
+            <tr><td>TableCameraRig</td><td>Cámara en primera persona y planos de disparo.</td></tr>
+            <tr><td>PlayerHitEffect</td><td>Fogonazo y sacudida al recibir una bala real.</td></tr>
+            <tr><td>GameAudio</td><td>Disparo real, disparo de fogueo, latidos y viento.</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <div style="overflow-x:auto">
+        <table class="tabla">
+          <tbody>
+            <tr><td>InstitutoClock</td><td>Hora congelada a las 11:29: fuente de verdad para relojes y luces.</td></tr>
+            <tr><td>FluorescentFlicker</td><td>Cinco modos de parpadeo por tubo: Steady, SlowDip, Partial, Burst y Dead.</td></tr>
+            <tr><td>AroHorario</td><td>Glifo de interacción: 12 marcas sin el «11» y una aguja a las 11:29. Es el aro de esta web.</td></tr>
+            <tr><td>MenuController</td><td>Navegación con teclado, ratón y mando por los folios del tablón.</td></tr>
+            <tr><td>Render</td><td>URP con Render Scale 0,6 y filtrado Nearest-Neighbor, SSAO y decals.</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Última Bala · proyecto de iuer0</span>
+    <a href="https://github.com/iuer0/joanramon-roulette" target="_blank" rel="noopener">github.com/iuer0/joanramon-roulette</a>
+  </div>
+</footer>
+
+<audio id="snd-real" src="assets/real.mp3" preload="auto"></audio>
+<audio id="snd-fogueo" src="assets/fogueo.mp3" preload="auto"></audio>
+<audio id="snd-latido" src="assets/latidos.mp3" preload="auto"></audio>
+
+<script>
+// ---- Reglas: traducción directa de MatchState.cs ----
+const ITEMS = ["Adrenalina", "Bebida", "Esposas", "Lupa", "Pildoras", "Telefono", "Porro"];
+const ITEM_INFO = {
+  Adrenalina: ["Adrenalina", "Roba un objeto del rival y úsalo al momento."],
+  Bebida: ["Bebida", "Expulsa la bala actual y la revela."],
+  Esposas: ["Esposas", "El rival pierde su próximo turno. Una vez por turno."],
+  Lupa: ["Lupa", "Revela en privado si la bala actual es real o de fogueo."],
+  Pildoras: ["Píldoras", "50 %: recuperas 2 vidas. 50 %: pierdes 1."],
+  Telefono: ["Teléfono", "Revela en privado una bala futura al azar."],
+  Porro: ["Cigarrillo", "Recupera 1 vida."]
+};
+const rnd = (min, max) => min + Math.floor(Math.random() * (max - min)); // como Random.Range(int, int)
+
+class MatchState {
+  constructor() {
+    this.players = [this.contestant(), this.contestant()];
+    this.magazine = [];
+  }
+  contestant() { return { health: 0, maxHealth: 0, roundWins: 0, items: [] }; }
+  get other() { return 1 - this.currentPlayer; }
+  get matchOver() { return this.winner >= 0; }
+  get canAct() { return !this.matchOver && !this.awaitingReload && !this.awaitingNextRound && this.magazine.length > 0; }
+
+  startMatch() {
+    this.round = 1; this.loadNumber = 0; this.winner = -1; this.currentPlayer = 0;
+    this.players.forEach(p => p.roundWins = 0);
+    this.beginRound();
+  }
+  beginRound() {
+    this.awaitingNextRound = false;
+    const hp = this.round === 1 ? 2 : this.round === 2 ? 4 : 6;
+    for (const p of this.players) { p.maxHealth = hp; p.health = hp; p.items = []; }
+    this.skipNext = [false, false];
+    this.currentPlayer = (this.round - 1) % 2;
+    this.cuffUsedThisTurn = false;
+    this.loadMagazine();
+    this.message = `RONDA ${this.round}: cada jugador empieza con ${hp} vidas.`;
+  }
+  loadMagazine() {
+    this.magazine = [];
+    const count = rnd(4, 9);
+    this.liveLoaded = rnd(1, count);
+    this.blankLoaded = count - this.liveLoaded;
+    for (let i = 0; i < this.liveLoaded; i++) this.magazine.push("Live");
+    for (let i = 0; i < this.blankLoaded; i++) this.magazine.push("Blank");
+    for (let i = this.magazine.length - 1; i > 0; i--) {
+      const j = rnd(0, i + 1);
+      [this.magazine[i], this.magazine[j]] = [this.magazine[j], this.magazine[i]];
+    }
+    this.loadNumber++;
+    this.awaitingReload = false;
+    for (const p of this.players)
+      for (let i = 0; i < 2 && p.items.length < 8; i++) p.items.push(ITEMS[rnd(0, 7)]);
+    this.message = `RECARGA: ${this.liveLoaded} reales y ${this.blankLoaded} de fogueo. Orden desconocido.`;
+  }
+  shoot(atSelf) {
+    if (!this.canAct) return false;
+    const target = atSelf ? this.currentPlayer : this.other;
+    const shell = this.magazine.shift();
+    this.lastShell = shell; this.lastTarget = target; this.lastDamage = shell === "Live";
+    if (this.lastDamage) this.players[target].health = Math.max(0, this.players[target].health - 1);
+    this.message = `Jugador ${this.currentPlayer + 1} dispara a jugador ${target + 1}: ` +
+      (this.lastDamage ? "¡BALA REAL! Pierde 1 vida." : "FOGUEO. Nadie pierde vida.");
+    if (this.players[target].health === 0) { this.endRound(this.currentPlayer === target ? this.other : this.currentPlayer); return true; }
+    if (!atSelf || this.lastDamage) this.passTurn();
+    if (this.magazine.length === 0) this.awaitingReload = true;
+    return true;
+  }
+  passTurn() {
+    const next = this.other;
+    if (this.skipNext[next]) {
+      this.skipNext[next] = false;
+      this.message += ` Las esposas impiden el turno del jugador ${next + 1}.`;
+    } else this.currentPlayer = next;
+    this.cuffUsedThisTurn = false;
+  }
+  canUse(kind) {
+    if (kind === "Adrenalina") return false;
+    if (kind === "Esposas" && this.cuffUsedThisTurn) return false;
+    if (kind === "Telefono" && this.magazine.length < 2) return false;
+    const me = this.players[this.currentPlayer];
+    if (kind === "Porro" && me.health >= me.maxHealth) return false;
+    return true;
+  }
+  useItem(owner, index) {
+    if (!this.canAct || index < 0 || index >= this.players[owner].items.length) return false;
+    const kind = this.players[owner].items[index];
+    if (!this.canUse(kind)) return false;
+    this.players[owner].items.splice(index, 1);
+    const me = this.players[this.currentPlayer];
+    switch (kind) {
+      case "Bebida": {
+        const ejected = this.magazine.shift();
+        this.message = `Jugador ${this.currentPlayer + 1} expulsa una bala: ` + (ejected === "Live" ? "REAL." : "FOGUEO.");
+        if (this.magazine.length === 0) this.awaitingReload = true;
+        break;
+      }
+      case "Esposas":
+        this.skipNext[this.other] = true; this.cuffUsedThisTurn = true;
+        this.message = `Jugador ${this.other + 1} perderá su próximo turno.`;
+        break;
+      case "Lupa":
+        this.message = "La bala actual es " + (this.magazine[0] === "Live" ? "REAL." : "DE FOGUEO.");
+        break;
+      case "Pildoras": {
+        const heal = Math.random() < .5;
+        me.health = heal ? Math.min(me.maxHealth, me.health + 2) : Math.max(0, me.health - 1);
+        this.message = heal ? "Las píldoras recuperan hasta 2 vidas." : "Las píldoras fallan: pierdes 1 vida.";
+        if (me.health === 0) this.endRound(this.other);
+        break;
+      }
+      case "Telefono": {
+        const future = rnd(1, this.magazine.length);
+        this.message = `Teléfono: la bala número ${future + 1} desde ahora es ` + (this.magazine[future] === "Live" ? "REAL." : "DE FOGUEO.");
+        break;
+      }
+      case "Porro":
+        me.health = Math.min(me.maxHealth, me.health + 1);
+        this.message = "El cigarrillo recupera 1 vida.";
+        break;
+    }
+    return true;
+  }
+  stealAndUse(index) {
+    if (!this.canAct || index < 0 || index >= this.players[this.other].items.length) return false;
+    if (!this.canUse(this.players[this.other].items[index])) return false;
+    const mine = this.players[this.currentPlayer].items;
+    const a = mine.indexOf("Adrenalina");
+    if (a < 0) return false;
+    mine.splice(a, 1);
+    const result = this.useItem(this.other, index);
+    this.message = "Adrenalina: " + this.message;
+    return result;
+  }
+  endRound(victor) {
+    this.players[victor].roundWins++;
+    this.awaitingReload = false;
+    if (this.players[victor].roundWins >= 2 || this.round === 3) {
+      this.winner = victor;
+      this.message += ` Jugador ${victor + 1} gana la partida.`;
+    } else {
+      this.awaitingNextRound = true;
+      this.message += ` Jugador ${victor + 1} gana la ronda ${this.round}.`;
+      this.round++;
+    }
+  }
+}
+
+// ---- Interfaz ----
+const $ = id => document.getElementById(id);
+const state = new MatchState();
+let aiming = false, stealing = false, privateClue = "", sound = false, history = [];
+let revealLoad = true; // muestra el reparto real/fogueo justo tras recargar
+
+function log(text) { history.unshift(text); if (history.length > 60) history.pop(); }
+
+function play(id) {
+  if (!sound) return;
+  const a = $(id); try { a.currentTime = 0; a.play().catch(() => {}); } catch (e) {}
+}
+
+function flash(cls) {
+  const m = $("mesa"); m.classList.remove(cls); void m.offsetWidth; m.classList.add(cls);
+}
+
+// Aro horario: 12 marcas sin la del 11
+(function drawRing() {
+  const g = $("marcas");
+  for (let h = 0; h < 12; h++) {
+    if (h === 11) continue;
+    const a = h / 12 * Math.PI * 2;
+    const r1 = 62, r2 = h % 3 === 0 ? 50 : 55;
+    const x = r => 75 + Math.sin(a) * r, y = r => 75 - Math.cos(a) * r;
+    const l = document.createElementNS("http://www.w3.org/2000/svg", "line");
+    l.setAttribute("class", "marca-h");
+    l.setAttribute("x1", x(r1)); l.setAttribute("y1", y(r1)); l.setAttribute("x2", x(r2)); l.setAttribute("y2", y(r2));
+    g.appendChild(l);
+  }
+})();
+
+function renderSide(i) {
+  const p = state.players[i];
+  const el = $("lado-" + i);
+  const isActive = state.currentPlayer === i && !state.matchOver && !state.awaitingNextRound;
+  el.classList.toggle("activo", isActive);
+  el.innerHTML = "";
+
+  const name = document.createElement("div");
+  name.className = "jugador";
+  name.innerHTML = `Jugador ${i + 1}<small>${"●".repeat(p.roundWins)}${"○".repeat(Math.max(0, 2 - p.roundWins))} rondas${state.skipNext[i] ? " · esposado" : ""}</small>`;
+
+  const items = document.createElement("div");
+  items.className = "objetos";
+  if (!p.items.length) items.innerHTML = '<span class="sin-objetos">Sin objetos</span>';
+  p.items.forEach((kind, idx) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "obj";
+    b.textContent = ITEM_INFO[kind][0];
+    b.title = ITEM_INFO[kind][1];
+    const mine = i === state.currentPlayer;
+    if (stealing && !mine) {
+      const ok = state.canUse(kind);
+      b.disabled = !ok;
+      if (ok) b.classList.add("robable");
+      b.onclick = () => onSteal(idx);
+    } else if (mine && state.canAct && !aiming && !stealing) {
+      b.disabled = false;
+      b.onclick = () => onItem(idx);
+    } else b.disabled = true;
+    items.appendChild(b);
+  });
+
+  const lives = document.createElement("div");
+  lives.className = "vidas";
+  lives.setAttribute("aria-label", `${p.health} de ${p.maxHealth} vidas`);
+  for (let v = 0; v < p.maxHealth; v++) {
+    const d = document.createElement("span");
+    d.className = "vida" + (v < p.health ? "" : " perdida");
+    lives.appendChild(d);
+  }
+  el.append(name, items, lives);
+}
+
+function button(label, onClick, cls = "") {
+  const b = document.createElement("button");
+  b.type = "button"; b.className = "btn " + cls; b.textContent = label; b.onclick = onClick;
+  return b;
+}
+
+function render() {
+  renderSide(0); renderSide(1);
+  $("marcador").innerHTML = `RONDA <b>${state.round}</b>/3 · RECARGA <b>${state.loadNumber}</b>`;
+
+  $("estado").textContent = state.matchOver ? `Gana jugador ${state.winner + 1}` :
+    state.awaitingNextRound ? "Fin de ronda" :
+    state.awaitingReload ? "Cargador vacío" :
+    aiming ? `Jugador ${state.currentPlayer + 1} apunta` :
+    `Turno de jugador ${state.currentPlayer + 1}`;
+
+  // Aguja: apunta al rival (arriba) o al jugador 1 (abajo); en reposo, 11:29
+  const ag = $("aguja");
+  const angle = state.matchOver || state.awaitingNextRound ? -32 : state.currentPlayer === 0 ? 180 : 0;
+  ag.style.transform = `rotate(${angle}deg)`;
+  $("aro-txt").textContent = state.matchOver || state.awaitingNextRound ? "11:29" : `J${state.currentPlayer + 1}`;
+
+  const c = $("cargador"); c.innerHTML = "";
+  if (revealLoad && state.canAct) {
+    const shells = [...Array(state.liveLoaded).fill("real"), ...Array(state.blankLoaded).fill("fogueo")];
+    shells.forEach(s => { const b = document.createElement("span"); b.className = "bala " + s; c.appendChild(b); });
+    c.insertAdjacentHTML("beforeend", `<span class="info">${state.liveLoaded} reales · ${state.blankLoaded} de fogueo</span>`);
+  } else {
+    state.magazine.forEach(() => { const b = document.createElement("span"); b.className = "bala"; c.appendChild(b); });
+    c.insertAdjacentHTML("beforeend", `<span class="info">${state.magazine.length} en la recámara · orden oculto</span>`);
+  }
+
+  const msg = $("mensaje");
+  msg.classList.toggle("privado", !!privateClue);
+  msg.innerHTML = privateClue ? `<span class="tag">Solo jugador ${state.currentPlayer + 1}</span>` : "";
+  msg.append(document.createTextNode(privateClue || state.message));
+
+  const acc = $("acciones"); acc.innerHTML = "";
+  if (state.matchOver) acc.append(button("Revancha", newMatch, "lleno"));
+  else if (state.awaitingNextRound) acc.append(button(`Empezar ronda ${state.round}`, nextRound, "lleno"));
+  else if (state.awaitingReload) acc.append(button("Recargar", reload, "lleno"));
+  else if (stealing) acc.append(button("Cancelar adrenalina", () => { stealing = false; state.message = "Adrenalina cancelada."; render(); }));
+  else if (aiming) acc.append(
+    button("Disparar al rival", () => shoot(false), "peligro lleno"),
+    button("Dispararte", () => shoot(true), "peligro"),
+    button("Dejar el arma", () => { aiming = false; state.message = "Dejas el arma sobre la mesa."; render(); })
+  );
+  else {
+    acc.append(button("Coger el arma", () => { aiming = true; revealLoad = false; privateClue = ""; state.message = "Elige: rival o tu marca en la mesa."; render(); }, "lleno"));
+    if (state.players[state.currentPlayer].items.includes("Adrenalina")) {
+      const hasTarget = state.players[state.other].items.some(k => state.canUse(k));
+      const b = button("Usar adrenalina", () => { stealing = true; privateClue = ""; state.message = "ADRENALINA: elige un objeto del rival."; render(); });
+      b.disabled = !hasTarget;
+      acc.append(b);
+    }
+  }
+
+  $("historial").innerHTML = history.map(h => `<li>${h.replace(/</g, "&lt;")}</li>`).join("");
+}
+
+function shoot(atSelf) {
+  aiming = false; privateClue = "";
+  if (!state.shoot(atSelf)) return;
+  log(state.message);
+  if (state.lastDamage) { play("snd-real"); flash("fogonazo"); flash("sacudida"); }
+  else play("snd-fogueo");
+  render();
+}
+
+function afterItem(kind) {
+  revealLoad = false;
+  if (kind === "Lupa" || kind === "Telefono") { privateClue = state.message; log(`Jugador ${state.currentPlayer + 1} usa ${ITEM_INFO[kind][0].toLowerCase()} (información privada).`); }
+  else { privateClue = ""; log(state.message); }
+  if (kind === "Pildoras" && state.message.includes("fallan")) flash("sacudida");
+}
+
+function onItem(idx) {
+  const kind = state.players[state.currentPlayer].items[idx];
+  if (!state.useItem(state.currentPlayer, idx)) { privateClue = ""; state.message = "Ahora no puedes usar ese objeto."; render(); return; }
+  afterItem(kind); render();
+}
+
+function onSteal(idx) {
+  const kind = state.players[state.other].items[idx];
+  stealing = false;
+  if (!state.stealAndUse(idx)) { state.message = "No puedes robar ese objeto ahora."; render(); return; }
+  afterItem(kind);
+  if (privateClue) privateClue = state.message;
+  render();
+}
+
+function reload() { state.loadMagazine(); revealLoad = true; privateClue = ""; log(state.message); play("snd-latido"); render(); }
+function nextRound() { state.beginRound(); revealLoad = true; privateClue = ""; log(state.message); render(); }
+function newMatch() { history = []; state.startMatch(); revealLoad = true; privateClue = ""; aiming = stealing = false; log(state.message); render(); }
+
+$("b-sonido").onclick = e => {
+  sound = !sound;
+  e.currentTarget.textContent = "Sonido: " + (sound ? "sí" : "no");
+  e.currentTarget.setAttribute("aria-pressed", String(sound));
+  if (sound) play("snd-latido");
+};
+
+// Lista de objetos
+$("lista-obj").innerHTML = ITEMS.map(k =>
+  `<div class="fila-obj"><b>${ITEM_INFO[k][0]}</b><span>${ITEM_INFO[k][1]}</span></div>`).join("");
+
+newMatch();
+</script>
