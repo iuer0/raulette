@@ -18,11 +18,16 @@ Lectura de las fotos (medidas aproximadas, **hay que medir el aula**):
 | Paredes | Gris claro con **zócalo burdeos** hasta ~0,9 m | Igual, con gotelé muy suave |
 | Suelo | **Terrazo** gris moteado continuo | Textura de terrazo sin juntas |
 | Techo | Losas grandes con juntas, regletas de un tubo en fila | Losas de 1,2 m y fila de 5 regletas |
-| Ventanas | Ventanal en una pared larga y ventana al fondo con persiana | Ventanal a la calle + ventana del fondo con persiana medio bajada |
-| Mobiliario | Mesas corridas de madera clara con ordenadores a ambos lados, sillas de oficina negras | Igual (6 puestos, casi todos los monitores apagados) |
-| Almacenamiento | **Taquillas azules** con cajas de cartón encima, armario rack negro, garrafas de agua | Igual (2 bloques de taquillas, rack, estantería de garrafas) |
-| Decoración | Tablón de corcho con carteles, canaleta blanca de enchufes, radiador, split de aire, señal de salida | Igual, con carteles inventados |
-| Mesa redonda central | Mesa redonda de reuniones | **Sustituida por la mesa de juego** (ver alternativas) |
+| Ventanas | Ventana en la pared larga **solo al fondo**, con radiador y ordenadores debajo, y ventana del fondo con persiana | Igual (z 8–10,8) |
+| Puertas | **Dos** en la pared de entrada: A a la derecha (abierta hacia dentro) y B a la izquierda (cerrada, con el split del aire encima); entre ellas, taquillas de 3 columnas | Igual. El jugador entra por la A |
+| Mobiliario | Mesa corrida de madera clara con ordenadores bajo el corcho, mesa gris con 2 monitores, mesita junto a las taquillas, sillas de oficina negras | Igual |
+| Almacenamiento | **Taquillas azules** de 5 filas (4 columnas en la pared derecha, 3 en la de entrada) con cajas encima, **archivador beige** con impresora, **armario rack** con cables naranjas | Igual |
+| Rincón del café | **Encimera** de madera con microondas, hervidor, termo y papelera azul; **estantería de garrafas** y garrafas sueltas; **fuente de agua** | Igual |
+| Arquitectura | **Pilar blanco** y **falso techo** (conducto) a lo largo de la pared del corcho | Igual |
+| Decoración | Tablón de corcho con carteles, canaleta blanca de enchufes, radiador, señal de salida | Igual, con carteles inventados |
+| Mesa redonda central | Mesa redonda blanca con pie de madera en cruz | **Se mantiene** en el centro; la mesa de juego va más al fondo |
+
+Planta corregida con 9 fotos nuevas del aula real (2026-10-22): puertas, ventanas y muebles en su sitio.
 
 **Eliminado o cambiado a propósito:** la persona del fondo de la panorámica, las marcas reales (cajas de tiendas online, logos de monitores, ropa de marca) y los nombres de los carteles. Se sustituyen por cajas lisas, monitores genéricos y textos inventados.
 
@@ -76,19 +81,18 @@ Se elige **A** porque cumple en orden las prioridades del encargo:
 ```
                  VENTANA DEL FONDO (persiana medio bajada)          reloj 11:29
    z=11 ┌──────────────[==========]──────────────┐
-        │ mesas corridas                F5 (apagado)        mesas+PCs   │
-        │ + PCs                                              (monitor   │
-        │                                                     encendido)│
-   z≈8  │ TABLÓN DE              F4 (parpadeo lento)        ║          │
-        │ CORCHO        ┌────┐   ← Jugador 2 (respaldo alto) ║ VENTANAL │  → acera · FAROLA · calle
-        │ (carteles)    │MESA│   F3 (principal, sombras)     ║ A LA     │     edificio de enfrente
-        │ archivadores  │    │                               ║ CALLE    │
-   z≈5  │               └────┘   ← Jugador 1                 ║          │
-        │ puesto (monitor encendido)   F2 (irregular)      TAQUILLAS   │
-        │ puesto                                            AZULES     │
-        │ RACK+cajas  TAQUILLAS   aire acond.   F1   [PUERTA] GARRAFAS  │
-   z=0  └─────────────────────────────────────────────────────────────┘
-        x=0 (pared del corcho)                          x=5,2 (pared de ventanas)
+        │ puesto                ← Jugador 2 (Raúl)        ║ VENTANA  │  → acera · FAROLA · calle
+        │ mesa corrida  ┌────┐                            ║ mesa+PCs │
+        │ + PCs         │MESA│   F3 (principal, sombras)  ║ radiador │
+   z≈8  │               └────┘   ← Jugador 1            MESA GRIS (2 monitores)
+        │ TABLÓN DE CORCHO                                TAQUILLAS 4×5 │
+        │ (sobre los PCs)    ( MESA REDONDA )             mesita+monitor│
+   z≈3  │ PILAR                                       GARRAFAS + cubo   │
+        │ FUENTE DE AGUA                               ENCIMERA         │
+        │ RACK (cables)                                (microondas,     │
+        │ ARCHIVADOR [PUERTA B] TAQUILLAS 3×5 [PUERTA A]  hervidor, termo)│
+   z=0  └──────────── aire acond. ──────────── salida ───┘ (A abierta hacia dentro)
+        x=0 (pared del corcho, falso techo arriba)        x=5,2
 ```
 
 - **Mesa de juego:** vieja mesa de reuniones de **madera oscura**, **1,3 × 1,05 m, casi cuadrada** (la de 1,8 m se veía muy estirada; proporción y cercanía tomadas de la referencia), con **reborde elevado de 4 cm** que enmarca la zona de juego y el centro más oscuro y gastado, altura **0,90 m** (más alta de lo normal: en el plano D el borde corta al jugador 2 por la cintura, el tablero domina y el rival queda "hundido"), tablero grueso con faldón y patas cuadradas. Superficie limpia para los objetos de la partida. (Con 2,0 m se veía demasiado larga desde la silla.)

@@ -35,9 +35,14 @@ namespace SemestreFinal.Editor
 
         // --- Aula (metros, aproximado a partir de las fotos) ---
         private const float W = 5.2f, L = 11f, H = 2.75f, ZocaloTop = 0.9f;
-        private const float WinZ0 = 4.5f, WinZ1 = 10.5f, WinY0 = 0.9f, WinY1 = 2.3f; // Ventanas de la pared larga.
+        private const float WinZ0 = 8.0f, WinZ1 = 10.8f, WinY0 = 0.9f, WinY1 = 2.3f; // Ventana de la pared larga: solo al fondo (fotos 2026-10-22).
         private const float FarWinX0 = 1.0f, FarWinX1 = 4.4f;                           // Ventana del fondo.
-        private const float DoorX0 = 3.6f, DoorX1 = 4.5f, DoorH = 2.1f;
+        // Puerta A (por la que entra el jugador): en la pared derecha, pegada a la esquina de la pared de entrada;
+        // abierta hacia dentro, la hoja queda contra la pared de entrada (panorámica del aula real).
+        // Puerta B: la única de la pared de entrada, cerrada, con el split del aire encima; a su derecha, taquillas de 3 columnas.
+        private const float DoorZ0 = 0.12f, DoorZ1 = 1.02f, DoorH = 2.1f;
+        private const float DoorBX0 = 0.8f, DoorBX1 = 1.7f;
+        private const float DoorMidZ = (DoorZ0 + DoorZ1) * 0.5f;
         private const float DeskDepth = 0.75f, DeskHeight = 0.75f;
         private const float LampX = 3.0f, LampY = H - 0.08f;
 
@@ -109,14 +114,33 @@ namespace SemestreFinal.Editor
 
             // Pared del corcho (izquierda) y pared de la puerta.
             Wall("Pared_Corcho", p, new Vector3(0f, 0f, 0f), new Vector3(0f, 0f, L), 0f, H, Vector3.left);
-            Wall("Pared_Puerta_A", p, new Vector3(0f, 0f, 0f), new Vector3(DoorX0, 0f, 0f), 0f, H, Vector3.back);
-            Wall("Pared_Puerta_Dintel", p, new Vector3(DoorX0, 0f, 0f), new Vector3(DoorX1, 0f, 0f), DoorH, H, Vector3.back);
-            Wall("Pared_Puerta_B", p, new Vector3(DoorX1, 0f, 0f), new Vector3(W, 0f, 0f), 0f, H, Vector3.back);
-            Box("Puerta", p, new Vector3((DoorX0 + DoorX1) * 0.5f, DoorH * 0.5f, -0.03f), new Vector3(DoorX1 - DoorX0, DoorH, 0.05f), Pal.Canaleta);
-            Box("Puerta_Manilla", p, new Vector3(DoorX1 - 0.12f, 1.0f, 0.01f), new Vector3(0.12f, 0.025f, 0.04f), Pal.MetalGris, collider: false);
+            Wall("Pared_Entrada_Esquina", p, new Vector3(0f, 0f, 0f), new Vector3(DoorBX0, 0f, 0f), 0f, H, Vector3.back);
+            Wall("Pared_Entrada_DintelB", p, new Vector3(DoorBX0, 0f, 0f), new Vector3(DoorBX1, 0f, 0f), DoorH, H, Vector3.back);
+            Wall("Pared_Entrada_Derecha", p, new Vector3(DoorBX1, 0f, 0f), new Vector3(W, 0f, 0f), 0f, H, Vector3.back);
+
+            // Puerta A, la de entrada (pared derecha): abierta hacia dentro, bisagra en la esquina, hoja contra la pared de entrada.
+            SideDoorFrame("PuertaA", p, DoorZ0, DoorZ1);
+            var leafA = Group("PuertaA_Hoja", p, new Vector3(W - 0.03f, 0f, DoorZ0 - 0.02f), Quaternion.Euler(0f, -85f, 0f));
+            Box("Hoja", leafA, new Vector3(0f, DoorH * 0.5f, (DoorZ1 - DoorZ0) * 0.5f), new Vector3(0.04f, DoorH - 0.02f, DoorZ1 - DoorZ0 - 0.02f), Pal.Canaleta);
+            Box("Manilla", leafA, new Vector3(0.035f, 1.0f, DoorZ1 - DoorZ0 - 0.1f), new Vector3(0.04f, 0.025f, 0.12f), Pal.MetalGris, collider: false);
+            // Pasillo oscuro al otro lado de la puerta abierta.
+            Box("Pasillo_Suelo", p, new Vector3(W + 1.0f, -0.05f, (DoorZ0 + DoorZ1) * 0.5f), new Vector3(2f, 0.1f, 3f), Pal.Terrazo);
+            Box("Pasillo_Pared", p, new Vector3(W + 2.05f, H * 0.5f, (DoorZ0 + DoorZ1) * 0.5f), new Vector3(0.1f, H, 3f), Pal.ParedAula);
+            Box("Pasillo_Techo", p, new Vector3(W + 1.0f, H + 0.05f, (DoorZ0 + DoorZ1) * 0.5f), new Vector3(2f, 0.1f, 3f), Pal.TechoAula);
+
+            // Puerta B: cerrada.
+            DoorFrame("PuertaB", p, DoorBX0, DoorBX1);
+            Box("PuertaB_Hoja", p, new Vector3((DoorBX0 + DoorBX1) * 0.5f, DoorH * 0.5f, -0.03f), new Vector3(DoorBX1 - DoorBX0, DoorH, 0.05f), Pal.Canaleta);
+            Box("PuertaB_Manilla", p, new Vector3(DoorBX1 - 0.12f, 1.0f, 0.01f), new Vector3(0.12f, 0.025f, 0.04f), Pal.MetalGris, collider: false);
+
+            // Falso techo (conducto) a lo largo de la pared del corcho, y pilar blanco tras la fuente de agua.
+            Box("Falso_Techo_Conducto", p, new Vector3(0.22f, H - 0.15f, L * 0.5f), new Vector3(0.44f, 0.3f, L), Pal.ParedAula);
+            Box("Pilar_Corcho", p, new Vector3(0.16f, H * 0.5f, 2.35f), new Vector3(0.32f, H, 0.4f), Pal.ParedAula);
 
             // Pared de ventanas (derecha): la calle y la farola.
-            Wall("Pared_Ventanas_A", p, new Vector3(W, 0f, 0f), new Vector3(W, 0f, WinZ0), 0f, H, Vector3.right);
+            Wall("Pared_Ventanas_Esquina", p, new Vector3(W, 0f, 0f), new Vector3(W, 0f, DoorZ0), 0f, H, Vector3.right);
+            Wall("Pared_Ventanas_DintelA", p, new Vector3(W, 0f, DoorZ0), new Vector3(W, 0f, DoorZ1), DoorH, H, Vector3.right);
+            Wall("Pared_Ventanas_A", p, new Vector3(W, 0f, DoorZ1), new Vector3(W, 0f, WinZ0), 0f, H, Vector3.right);
             Wall("Pared_Ventanas_Antepecho", p, new Vector3(W, 0f, WinZ0), new Vector3(W, 0f, WinZ1), 0f, WinY0, Vector3.right);
             Wall("Pared_Ventanas_Dintel", p, new Vector3(W, 0f, WinZ0), new Vector3(W, 0f, WinZ1), WinY1, H, Vector3.right);
             Wall("Pared_Ventanas_B", p, new Vector3(W, 0f, WinZ1), new Vector3(W, 0f, L), 0f, H, Vector3.right);
@@ -133,12 +157,30 @@ namespace SemestreFinal.Editor
 
             // Canaleta blanca de enchufes a la altura del zócalo (en las fotos recorre las paredes).
             Box("Canaleta_Corcho", p, new Vector3(0.025f, ZocaloTop + 0.06f, L * 0.5f), new Vector3(0.05f, 0.08f, L - 0.1f), Pal.Canaleta, collider: false);
-            Box("Canaleta_Ventanas", p, new Vector3(W - 0.025f, ZocaloTop + 0.06f, WinZ0 * 0.5f), new Vector3(0.05f, 0.08f, WinZ0 - 0.1f), Pal.Canaleta, collider: false);
+            Box("Canaleta_Ventanas", p, new Vector3(W - 0.025f, ZocaloTop + 0.06f, (DoorZ1 + WinZ0) * 0.5f), new Vector3(0.05f, 0.08f, WinZ0 - DoorZ1 - 0.1f), Pal.Canaleta, collider: false);
 
             // Radiadores bajo las ventanas.
-            foreach (float z0 in new[] { 5.0f, 8.2f })
+            foreach (float z0 in new[] { 8.3f, 9.6f })
                 for (int i = 0; i < 14; i++)
                     Box($"Radiador_{z0:0.0}_{i:00}", p, new Vector3(W - 0.07f, 0.48f, z0 + i * 0.07f), new Vector3(0.07f, 0.56f, 0.05f), Pal.Radiador);
+        }
+
+        /// <summary>Marco blanco de una puerta de la pared de entrada (z = 0).</summary>
+        private static void DoorFrame(string name, Transform p, float x0, float x1)
+        {
+            const float t = 0.06f;
+            Box($"{name}_Marco_Izq", p, new Vector3(x0 - t * 0.5f, DoorH * 0.5f, 0.01f), new Vector3(t, DoorH, 0.14f), Pal.Canaleta, collider: false);
+            Box($"{name}_Marco_Der", p, new Vector3(x1 + t * 0.5f, DoorH * 0.5f, 0.01f), new Vector3(t, DoorH, 0.14f), Pal.Canaleta, collider: false);
+            Box($"{name}_Marco_Sup", p, new Vector3((x0 + x1) * 0.5f, DoorH + t * 0.5f, 0.01f), new Vector3(x1 - x0 + t * 2f, t, 0.14f), Pal.Canaleta, collider: false);
+        }
+
+        /// <summary>Marco blanco de una puerta de la pared derecha (x = W).</summary>
+        private static void SideDoorFrame(string name, Transform p, float z0, float z1)
+        {
+            const float t = 0.06f;
+            Box($"{name}_Marco_Ini", p, new Vector3(W - 0.01f, DoorH * 0.5f, z0 - t * 0.5f), new Vector3(0.14f, DoorH, t), Pal.Canaleta, collider: false);
+            Box($"{name}_Marco_Fin", p, new Vector3(W - 0.01f, DoorH * 0.5f, z1 + t * 0.5f), new Vector3(0.14f, DoorH, t), Pal.Canaleta, collider: false);
+            Box($"{name}_Marco_Sup", p, new Vector3(W - 0.01f, DoorH + t * 0.5f, (z0 + z1) * 0.5f), new Vector3(0.14f, t, z1 - z0 + t * 2f), Pal.Canaleta, collider: false);
         }
 
         /// <summary>Pared entre dos puntos de su cara interior, con zócalo burdeos hasta 0,9 m (como en las fotos).</summary>
@@ -182,72 +224,159 @@ namespace SemestreFinal.Editor
 
         private static void BuildFurniture(Transform p)
         {
-            // Mesas corridas de trabajo (madera clara) a ambos lados.
-            DeskRun("Mesas_Corcho", p, new Vector3(0f, 0f, 1.3f), new Vector3(0f, 0f, 9.8f), Vector3.right);
-            DeskRun("Mesas_Ventanas", p, new Vector3(W, 0f, 4.7f), new Vector3(W, 0f, 10.3f), Vector3.left);
+            // Distribución de las fotos del aula real (2026-10-22), mirando desde la puerta A hacia la ventana:
+            // izquierda (x = 0): archivador, rack, fuente de agua, pilar, mesa corrida con ordenadores y corcho;
+            // derecha (x = W): encimera del microondas, garrafas, mesita, taquillas, mesa gris y, bajo la ventana, ordenadores;
+            // centro: mesa redonda. Sin personas ni objetos sueltos insignificantes.
 
-            // Puestos: monitor (casi todos apagados), teclado, torre y silla. Alguna silla separada de su sitio.
-            float[] leftZ = { 2.0f, 3.6f, 5.6f }; // Ningún puesto junto a la mesa de juego (z ≈ 7,4–9,2).
+            // --- Pared izquierda ---
+            FilingCabinet(p, new Vector3(0.3f, 0f, 0.33f));
+            ServerRack(p, new Vector3(0.33f, 0f, 1.12f));
+            WaterCooler(p, new Vector3(0.24f, 0f, 1.85f));
+            DeskRun("Mesas_Corcho", p, new Vector3(0f, 0f, 2.6f), new Vector3(0f, 0f, 10.9f), Vector3.right);
+            float[] leftZ = { 3.3f, 4.7f, 6.1f };
             for (int i = 0; i < leftZ.Length; i++)
                 Workstation($"Puesto_Corcho_{i}", p, new Vector3(0f, 0f, leftZ[i]), -90f, screenOn: i == 1, chairOffset: i == 2 ? 0.45f : 0f, chairYaw: i == 2 ? -60f : -90f);
-            float[] rightZ = { 5.6f, 7.5f, 9.3f };
-            for (int i = 0; i < rightZ.Length; i++)
-                Workstation($"Puesto_Ventanas_{i}", p, new Vector3(W, 0f, rightZ[i]), 90f, screenOn: i == 2, chairOffset: i == 0 ? 0.3f : 0f, chairYaw: i == 0 ? 120f : 90f);
+            // Pasado el corcho, hacia la ventana: dos ordenadores juntos (uno encendido) con una sola silla (foto del rack).
+            Workstation("Puesto_Corcho_3", p, new Vector3(0f, 0f, 7.15f), -90f, screenOn: true, chairOffset: 0f, chairYaw: -80f);
+            Workstation("Puesto_Corcho_4", p, new Vector3(0f, 0f, 7.85f), -90f, screenOn: false, chairOffset: 0f, chairYaw: -90f, chair: false);
+            Workstation("Puesto_Corcho_Fondo", p, new Vector3(0f, 0f, 10.2f), -90f, screenOn: false, chairOffset: 0.1f, chairYaw: -100f);
+            NoticeBoard(p);
+
+            // --- Pared derecha ---
+            KitchenCounter(p, DoorZ1 + 0.25f, 2.9f); // Justo después de la puerta A.
+            WaterRack(p, new Vector3(W - 0.3f, 0f, 3.4f));
+            Cylinder("Cubo_Negro", p, new Vector3(4.4f, 0.15f, 3.05f), new Vector3(0.3f, 0.15f, 0.3f), Pal.PlasticoNegro);
+            DeskRun("Mesa_Taquillas", p, new Vector3(W, 0f, 3.95f), new Vector3(W, 0f, 4.75f), Vector3.left);
+            Workstation("Puesto_Taquillas", p, new Vector3(W, 0f, 4.35f), 90f, screenOn: false, chairOffset: 0f, chairYaw: 110f);
+            Lockers("Taquillas_A", p, new Vector3(W - 0.25f, 0f, 5.7f), 90f, 4, 5);
+            Box("Cajas_Taquillas_1", p, new Vector3(W - 0.3f, 2.05f, 5.0f), new Vector3(0.42f, 0.3f, 0.55f), Pal.Carton);
+            Box("Cajas_Taquillas_2", p, new Vector3(W - 0.28f, 2.02f, 5.65f), new Vector3(0.38f, 0.24f, 0.45f), Pal.Carton);
+            Box("Cajas_Taquillas_3", p, new Vector3(W - 0.3f, 2.25f, 5.1f), new Vector3(0.36f, 0.18f, 0.4f), Pal.Carton)
+                .transform.localRotation = Quaternion.Euler(0f, 8f, 0f);
+            Box("Cajas_Taquillas_4", p, new Vector3(W - 0.3f, 2.0f, 6.25f), new Vector3(0.4f, 0.2f, 0.5f), Pal.Carton);
+            // Mesa gris con dos monitores y torre, junto a las taquillas.
+            DeskRun("Mesa_Gris", p, new Vector3(W, 0f, 6.75f), new Vector3(W, 0f, 7.95f), Vector3.left, Pal.MesaGris);
+            Workstation("Puesto_Gris_1", p, new Vector3(W, 0f, 7.1f), 90f, screenOn: false, chairOffset: 0.2f, chairYaw: 75f);
+            Workstation("Puesto_Gris_2", p, new Vector3(W, 0f, 7.65f), 90f, screenOn: false, chairOffset: 0f, chairYaw: 90f, chair: false);
+            // Bajo la ventana: mesa corrida con ordenadores.
+            DeskRun("Mesas_Ventana", p, new Vector3(W, 0f, 8.05f), new Vector3(W, 0f, 10.9f), Vector3.left);
+            Workstation("Puesto_Ventana_1", p, new Vector3(W, 0f, 8.7f), 90f, screenOn: false, chairOffset: 0f, chairYaw: 90f);
+            Workstation("Puesto_Ventana_2", p, new Vector3(W, 0f, 10.1f), 90f, screenOn: true, chairOffset: 0f, chairYaw: 90f);
+
+            // --- Pared de entrada: taquillas de 3 columnas entre las dos puertas ---
+            Lockers("Taquillas_B", p, new Vector3(2.65f, 0f, 0.25f), 180f, 3, 5);
+            Box("Cajas_TaquillasB_1", p, new Vector3(2.4f, 2.04f, 0.28f), new Vector3(0.5f, 0.28f, 0.4f), Pal.Carton);
+            Box("Cajas_TaquillasB_2", p, new Vector3(2.95f, 2.0f, 0.25f), new Vector3(0.35f, 0.2f, 0.35f), Pal.Carton)
+                .transform.localRotation = Quaternion.Euler(0f, -10f, 0f);
+
+            // --- Centro: mesa redonda blanca con pie de madera en cruz ---
+            RoundTable(p, new Vector3(2.3f, 0f, 4.9f));
+            OfficeChair("Silla_Redonda_1", p, new Vector3(2.15f, 0f, 4.15f), 10f, highBack: false);
+            OfficeChair("Silla_Redonda_2", p, new Vector3(1.6f, 0f, 5.55f), 140f, highBack: false);
 
             // Papeles, carpetas y tazas en las mesas de trabajo (uso diario, no abandono).
             Clutter(p);
 
-            // Taquillas azules (pared de ventanas, antes del ventanal) con cajas encima.
-            Lockers("Taquillas_A", p, new Vector3(W - 0.25f, 0f, 2.5f), 90f, 4);
-            Lockers("Taquillas_B", p, new Vector3(1.85f, 0f, 0.25f), 180f, 2);
-            Box("Cajas_Taquillas_1", p, new Vector3(W - 0.3f, 2.05f, 1.95f), new Vector3(0.42f, 0.3f, 0.55f), Pal.Carton);
-            Box("Cajas_Taquillas_2", p, new Vector3(W - 0.28f, 2.02f, 2.55f), new Vector3(0.38f, 0.24f, 0.45f), Pal.Carton);
-            Box("Cajas_Taquillas_3", p, new Vector3(W - 0.3f, 2.25f, 2.0f), new Vector3(0.36f, 0.18f, 0.4f), Pal.Carton)
-                .transform.localRotation = Quaternion.Euler(0f, 8f, 0f);
-
-            // Armario rack negro junto a la puerta, con cajas de cartón encima (foto 1).
-            Box("Armario_Rack", p, new Vector3(0.33f, 1.0f, 0.55f), new Vector3(0.62f, 2.0f, 0.7f), Pal.PlasticoNegro);
-            Box("Armario_Rack_Puerta", p, new Vector3(0.645f, 1.0f, 0.55f), new Vector3(0.01f, 1.85f, 0.6f), Pal.VentanaOscura, collider: false);
-            Box("Cajas_Rack_1", p, new Vector3(0.33f, 2.15f, 0.55f), new Vector3(0.55f, 0.3f, 0.65f), Pal.Carton);
-            Box("Cajas_Rack_2", p, new Vector3(0.35f, 2.38f, 0.5f), new Vector3(0.5f, 0.16f, 0.55f), Pal.Carton)
-                .transform.localRotation = Quaternion.Euler(0f, -6f, 0f);
-
-            // Garrafas de agua en su estantería (foto 1), junto a la puerta.
-            WaterRack(p, new Vector3(W - 0.3f, 0f, 0.95f));
-
-            // Tablón de corcho con carteles inventados (sin logos ni nombres reales).
-            NoticeBoard(p);
-
-            // Split del aire acondicionado y señal de salida sobre la puerta.
-            Box("AireAcondicionado", p, new Vector3(2.9f, 2.42f, 0.12f), new Vector3(0.85f, 0.28f, 0.2f), Pal.Canaleta);
-            Box("Senal_Salida", p, new Vector3((DoorX0 + DoorX1) * 0.5f, 2.32f, 0.04f), new Vector3(0.36f, 0.15f, 0.06f), Pal.SenalSalida, isStatic: false);
-            var exit = Group("Senal_Salida_Texto", p, new Vector3((DoorX0 + DoorX1) * 0.5f, 2.32f, 0.075f), Quaternion.Euler(0f, 180f, 0f));
+            // Split del aire acondicionado sobre la puerta B y señal de salida sobre la puerta A.
+            Box("AireAcondicionado", p, new Vector3((DoorBX0 + DoorBX1) * 0.5f, 2.42f, 0.12f), new Vector3(0.85f, 0.28f, 0.2f), Pal.Canaleta);
+            Box("Senal_Salida", p, new Vector3(W - 0.04f, 2.32f, DoorMidZ), new Vector3(0.06f, 0.15f, 0.36f), Pal.SenalSalida, isStatic: false);
+            var exit = Group("Senal_Salida_Texto", p, new Vector3(W - 0.075f, 2.32f, DoorMidZ), Quaternion.Euler(0f, 90f, 0f));
             Text("Texto", exit, Vector3.zero, "SALIDA", new Vector2(0.3f, 0.1f), Hex("#E8F5EC"));
-            Box("LuzEmergencia", p, new Vector3(DoorX1 + 0.35f, 2.35f, 0.04f), new Vector3(0.3f, 0.09f, 0.07f), Pal.LuzEmergencia);
+            Box("LuzEmergencia", p, new Vector3(W - 0.04f, 2.35f, DoorZ1 + 0.4f), new Vector3(0.07f, 0.09f, 0.3f), Pal.LuzEmergencia);
 
             // Reloj de pared del instituto: el mismo de siempre, sin el 11 y parado a las 11:29.
             WallClock(p, new Vector3((FarWinX1 + W) * 0.5f, 2.15f, L - 0.02f));
+        }
 
-            // Papelera junto a la mesa de juego.
-            Cylinder("Papelera", p, new Vector3(3.55f, 0.18f, 4.4f), new Vector3(0.28f, 0.18f, 0.28f), Pal.PlasticoNegro);
+        /// <summary>Archivador metálico beige de 4 cajones en la esquina, con impresora y monitor encima (frente hacia +Z).</summary>
+        private static void FilingCabinet(Transform p, Vector3 basePos)
+        {
+            var root = Group("Archivador", p, basePos, Quaternion.identity);
+            Box("Cuerpo", root, new Vector3(0f, 0.52f, 0f), new Vector3(0.48f, 1.04f, 0.62f), Pal.Archivador);
+            for (int i = 0; i < 4; i++)
+            {
+                float y = 0.14f + i * 0.255f;
+                Box($"Cajon_{i}", root, new Vector3(0f, y, 0.312f), new Vector3(0.44f, 0.23f, 0.01f), Pal.Archivador, collider: false);
+                Box($"Tirador_{i}", root, new Vector3(0f, y + 0.07f, 0.322f), new Vector3(0.14f, 0.02f, 0.02f), Pal.MetalGris, collider: false);
+            }
+            Box("Impresora", root, new Vector3(0.02f, 1.17f, -0.04f), new Vector3(0.44f, 0.26f, 0.42f), Pal.PlasticoNegro);
+            Box("Impresora_Bandeja", root, new Vector3(0.02f, 1.21f, 0.2f), new Vector3(0.36f, 0.02f, 0.12f), Pal.PlasticoNegro, collider: false);
+        }
+
+        /// <summary>Armario rack de red, negro, puerta de cristal oscuro con la maraña de cables detrás; cajas encima. Frente hacia +X.</summary>
+        private static void ServerRack(Transform p, Vector3 basePos)
+        {
+            var root = Group("Armario_Rack", p, basePos, Quaternion.identity);
+            Box("Cuerpo", root, new Vector3(0f, 1.0f, 0f), new Vector3(0.62f, 2.0f, 0.7f), Pal.PlasticoNegro);
+            Box("Puerta_Cristal", root, new Vector3(0.315f, 1.0f, 0f), new Vector3(0.01f, 1.85f, 0.6f), Pal.Cristal, collider: false);
+            // Paneles de conexiones y cables naranjas y amarillos (lo que se ve tras el cristal en las fotos).
+            for (int i = 0; i < 7; i++)
+            {
+                float y = 0.55f + i * 0.17f;
+                Box($"Panel_{i}", root, new Vector3(0.25f, y, 0f), new Vector3(0.03f, 0.05f, 0.5f), Pal.MetalGris, collider: false);
+                Box($"Cables_{i}", root, new Vector3(0.28f, y - 0.05f, (i % 2 == 0 ? 0.04f : -0.05f)), new Vector3(0.03f, 0.07f, 0.4f),
+                    i % 3 == 1 ? Pal.CableAmarillo : Pal.CableNaranja, collider: false);
+            }
+            Box("SAI", root, new Vector3(0.2f, 0.18f, 0f), new Vector3(0.2f, 0.22f, 0.45f), Pal.PlasticoNegro, collider: false);
+            Box("SAI_Led", root, new Vector3(0.305f, 0.24f, 0.12f), new Vector3(0.005f, 0.015f, 0.015f), Pal.LedRojo, collider: false, isStatic: false);
+            Box("Cajas_1", root, new Vector3(0f, 2.13f, 0f), new Vector3(0.55f, 0.26f, 0.65f), Pal.Carton);
+            Box("Cajas_2", root, new Vector3(0.02f, 2.33f, -0.05f), new Vector3(0.5f, 0.12f, 0.55f), Pal.Carton)
+                .transform.localRotation = Quaternion.Euler(0f, -6f, 0f);
+        }
+
+        /// <summary>Fuente de agua con garrafa azul boca abajo.</summary>
+        private static void WaterCooler(Transform p, Vector3 basePos)
+        {
+            var root = Group("Fuente_Agua", p, basePos, Quaternion.identity);
+            Box("Cuerpo", root, new Vector3(0f, 0.5f, 0f), new Vector3(0.3f, 1.0f, 0.3f), Pal.Canaleta);
+            Box("Panel_Azul", root, new Vector3(0.152f, 0.62f, 0f), new Vector3(0.005f, 0.22f, 0.12f), Pal.PapeleraAzul, collider: false);
+            Box("Grifos", root, new Vector3(0.16f, 0.82f, 0f), new Vector3(0.04f, 0.04f, 0.16f), Pal.MetalGris, collider: false);
+            Cylinder("Garrafa", root, new Vector3(0f, 1.2f, 0f), new Vector3(0.26f, 0.2f, 0.26f), Pal.Garrafa);
+        }
+
+        /// <summary>Encimera de madera (mesa) en la pared derecha con microondas, hervidor, termo y papelera azul debajo.</summary>
+        private static void KitchenCounter(Transform p, float z0, float z1)
+        {
+            DeskRun("Encimera", p, new Vector3(W, 0f, z0), new Vector3(W, 0f, z1), Vector3.left, Pal.Encimera, depth: 0.6f);
+            float top = DeskHeight;
+            var micro = Group("Microondas", p, new Vector3(W - 0.3f, top, 2.25f), Quaternion.Euler(0f, -90f, 0f)); // Frente hacia -X.
+            Box("Cuerpo", micro, new Vector3(0f, 0.14f, 0f), new Vector3(0.48f, 0.28f, 0.36f), Pal.Canaleta);
+            Box("Cristal", micro, new Vector3(-0.05f, 0.14f, 0.181f), new Vector3(0.3f, 0.18f, 0.005f), Pal.PantallaApagada, collider: false);
+            Box("Mandos", micro, new Vector3(0.17f, 0.14f, 0.181f), new Vector3(0.1f, 0.22f, 0.005f), Pal.MetalGris, collider: false);
+            Cylinder("Hervidor", p, new Vector3(W - 0.3f, top + 0.11f, 2.68f), new Vector3(0.16f, 0.11f, 0.16f), Pal.Canaleta);
+            Cylinder("Termo", p, new Vector3(W - 0.25f, top + 0.15f, 1.85f), new Vector3(0.13f, 0.15f, 0.13f), Pal.PlasticoNegro);
+            Cylinder("Rollo_Papel", p, new Vector3(W - 0.25f, top + 0.12f, 1.55f), new Vector3(0.12f, 0.12f, 0.12f), Pal.Papel);
+            Cylinder("Papelera_Azul", p, new Vector3(W - 0.3f, 0.3f, 1.6f), new Vector3(0.4f, 0.3f, 0.4f), Pal.PapeleraAzul);
+            OfficeChair("Silla_Encimera", p, new Vector3(4.4f, 0f, 2.6f), 70f, highBack: true);
+        }
+
+        /// <summary>Mesa redonda de reuniones: tablero blanco y pie de dos tablas de madera en cruz.</summary>
+        private static void RoundTable(Transform p, Vector3 basePos)
+        {
+            var root = Group("Mesa_Redonda", p, basePos, Quaternion.Euler(0f, 30f, 0f));
+            Cylinder("Tablero", root, new Vector3(0f, 0.735f, 0f), new Vector3(0.95f, 0.015f, 0.95f), Pal.Canaleta);
+            Cylinder("Canto", root, new Vector3(0f, 0.715f, 0f), new Vector3(0.96f, 0.008f, 0.96f), Pal.MesaTrabajo);
+            Box("Pie_1", root, new Vector3(0f, 0.36f, 0f), new Vector3(0.62f, 0.72f, 0.03f), Pal.MesaTrabajo);
+            Box("Pie_2", root, new Vector3(0f, 0.36f, 0f), new Vector3(0.03f, 0.72f, 0.62f), Pal.MesaTrabajo);
         }
 
         /// <summary>Mesa corrida pegada a una pared. <paramref name="inward"/> apunta de la pared hacia la sala.</summary>
-        private static void DeskRun(string name, Transform p, Vector3 wallA, Vector3 wallB, Vector3 inward)
+        private static void DeskRun(string name, Transform p, Vector3 wallA, Vector3 wallB, Vector3 inward, Material top = null, float depth = DeskDepth)
         {
             float length = Vector3.Distance(wallA, wallB);
-            var center = (wallA + wallB) * 0.5f + inward * (DeskDepth * 0.5f);
-            Box($"{name}_Tablero", p, center + Vector3.up * (DeskHeight - 0.015f), new Vector3(DeskDepth, 0.03f, length), Pal.MesaTrabajo);
-            Box($"{name}_Faldon", p, center - inward * (DeskDepth * 0.45f) + Vector3.up * (DeskHeight - 0.25f), new Vector3(0.02f, 0.4f, length), Pal.MetalGris);
+            var center = (wallA + wallB) * 0.5f + inward * (depth * 0.5f);
+            Box($"{name}_Tablero", p, center + Vector3.up * (DeskHeight - 0.015f), new Vector3(depth, 0.03f, length), top ?? Pal.MesaTrabajo);
+            Box($"{name}_Faldon", p, center - inward * (depth * 0.45f) + Vector3.up * (DeskHeight - 0.25f), new Vector3(0.02f, 0.4f, length), Pal.MetalGris);
             int panels = Mathf.Max(2, Mathf.RoundToInt(length / 1.6f) + 1);
             for (int i = 0; i < panels; i++)
             {
                 float z = Mathf.Lerp(wallA.z + 0.02f, wallB.z - 0.02f, i / (float)(panels - 1));
-                Box($"{name}_Pata_{i}", p, new Vector3(center.x, (DeskHeight - 0.03f) * 0.5f, z), new Vector3(DeskDepth - 0.06f, DeskHeight - 0.03f, 0.03f), Pal.MetalGris);
+                Box($"{name}_Pata_{i}", p, new Vector3(center.x, (DeskHeight - 0.03f) * 0.5f, z), new Vector3(depth - 0.06f, DeskHeight - 0.03f, 0.03f), Pal.MetalGris);
             }
         }
 
-        private static void Workstation(string name, Transform p, Vector3 wallPoint, float yaw, bool screenOn, float chairOffset, float chairYaw)
+        private static void Workstation(string name, Transform p, Vector3 wallPoint, float yaw, bool screenOn, float chairOffset, float chairYaw, bool chair = true)
         {
             var inward = Quaternion.Euler(0f, yaw, 0f) * Vector3.back; // Del monitor hacia la persona sentada.
             var monitorPos = wallPoint + inward * 0.3f + Vector3.up * DeskHeight;
@@ -267,6 +396,7 @@ namespace SemestreFinal.Editor
             Box("Teclado", root, new Vector3(0f, 0.012f, -0.27f), new Vector3(0.44f, 0.02f, 0.15f), Pal.PlasticoNegro, collider: false);
             Box("Torre_PC", root, new Vector3(0.45f, 0.2f, 0.12f), new Vector3(0.18f, 0.4f, 0.4f), Pal.PlasticoNegro);
 
+            if (!chair) return;
             var chairPos = wallPoint + inward * (1.1f + chairOffset) + Quaternion.Euler(0f, yaw, 0f) * Vector3.right * (chairOffset * 0.5f);
             OfficeChair($"{name}_Silla", p, new Vector3(chairPos.x, 0f, chairPos.z), chairYaw, highBack: false); // Mirando a la mesa.
         }
@@ -277,8 +407,8 @@ namespace SemestreFinal.Editor
             float top = DeskHeight + 0.001f;
             Box("Folios_1", p, new Vector3(0.45f, top, 2.75f), folio, Pal.Papel, collider: false, isStatic: false).transform.localRotation = Quaternion.Euler(0f, 12f, 0f);
             Box("Folios_2", p, new Vector3(0.5f, top + 0.003f, 2.85f), folio, Pal.Papel, collider: false, isStatic: false).transform.localRotation = Quaternion.Euler(0f, -20f, 0f);
-            Box("Folios_3", p, new Vector3(W - 0.45f, top, 6.6f), folio, Pal.Papel, collider: false, isStatic: false).transform.localRotation = Quaternion.Euler(0f, 70f, 0f);
-            Box("Folios_4", p, new Vector3(0.4f, top, 7.4f), folio, Pal.Papel, collider: false, isStatic: false).transform.localRotation = Quaternion.Euler(0f, 4f, 0f);
+            Box("Folios_3", p, new Vector3(W - 0.45f, top, 7.35f), folio, Pal.Papel, collider: false, isStatic: false).transform.localRotation = Quaternion.Euler(0f, 70f, 0f);
+            Box("Folios_4", p, new Vector3(0.4f, top, 8.6f), folio, Pal.Papel, collider: false, isStatic: false).transform.localRotation = Quaternion.Euler(0f, 4f, 0f);
 
             // Carpetas archivadoras de pie y una pila tumbada.
             Material[] binders = { Pal.PapeleraAzul, Pal.SillaNegra, Pal.PapeleraAmarilla, Pal.ChinchetaRoja, Pal.PapeleraAzul };
@@ -292,19 +422,19 @@ namespace SemestreFinal.Editor
                 Cylinder($"Taza_{pos.z:0.0}", p, new Vector3(pos.x, DeskHeight + 0.05f, pos.z), new Vector3(0.08f, 0.05f, 0.08f), Pal.Canaleta);
         }
 
-        private static void Lockers(string name, Transform p, Vector3 basePos, float yaw, int columns)
+        private static void Lockers(string name, Transform p, Vector3 basePos, float yaw, int columns, int rows = 4)
         {
             const float colWidth = 0.45f, height = 1.9f, depth = 0.5f;
             var root = Group(name, p, basePos, Quaternion.Euler(0f, yaw, 0f));
-            float width = columns * colWidth;
+            float width = columns * colWidth, rowHeight = (height - 0.1f) / rows;
             // Frente hacia -Z local (hacia la sala).
             Box("Cuerpo", root, new Vector3(0f, height * 0.5f, 0f), new Vector3(width, height, depth), Pal.TaquillaMarco);
             for (int c = 0; c < columns; c++)
-                for (int r = 0; r < 4; r++)
+                for (int r = 0; r < rows; r++)
                 {
-                    float x = -width * 0.5f + colWidth * (c + 0.5f), y = 0.1f + 0.45f * (r + 0.5f);
-                    Box($"Puerta_{c}{r}", root, new Vector3(x, y, -depth * 0.5f - 0.006f), new Vector3(colWidth - 0.04f, 0.41f, 0.01f), Pal.TaquillaAzul, collider: false);
-                    Box($"Etiqueta_{c}{r}", root, new Vector3(x, y + 0.13f, -depth * 0.5f - 0.012f), new Vector3(0.08f, 0.03f, 0.003f), Pal.Papel, collider: false);
+                    float x = -width * 0.5f + colWidth * (c + 0.5f), y = 0.1f + rowHeight * (r + 0.5f);
+                    Box($"Puerta_{c}{r}", root, new Vector3(x, y, -depth * 0.5f - 0.006f), new Vector3(colWidth - 0.04f, rowHeight - 0.04f, 0.01f), Pal.TaquillaAzul, collider: false);
+                    Box($"Etiqueta_{c}{r}", root, new Vector3(x, y + rowHeight * 0.3f, -depth * 0.5f - 0.012f), new Vector3(0.08f, 0.03f, 0.003f), Pal.Papel, collider: false);
                     Box($"Cerradura_{c}{r}", root, new Vector3(x + 0.14f, y, -depth * 0.5f - 0.012f), new Vector3(0.03f, 0.05f, 0.006f), Pal.MetalGris, collider: false);
                 }
         }
@@ -320,14 +450,15 @@ namespace SemestreFinal.Editor
                 for (int i = 0; i < 3; i++)
                     Cylinder($"Garrafa_{y:0.00}_{i}", root, new Vector3(-0.3f + i * 0.3f, y + 0.23f, 0f), new Vector3(0.26f, 0.21f, 0.26f), Pal.Garrafa);
             }
-            Cylinder("Garrafa_Suelo_1", root, new Vector3(0.75f, 0.22f, -0.15f), new Vector3(0.26f, 0.21f, 0.26f), Pal.Garrafa);
-            Cylinder("Garrafa_Suelo_2", root, new Vector3(0.85f, 0.22f, 0.2f), new Vector3(0.26f, 0.21f, 0.26f), Pal.Garrafa);
+            // Garrafas sueltas en el suelo, delante de la estantería (−Z local = hacia la sala).
+            Cylinder("Garrafa_Suelo_1", root, new Vector3(-0.2f, 0.22f, -0.42f), new Vector3(0.26f, 0.21f, 0.26f), Pal.Garrafa);
+            Cylinder("Garrafa_Suelo_2", root, new Vector3(0.12f, 0.22f, -0.48f), new Vector3(0.26f, 0.21f, 0.26f), Pal.Garrafa);
         }
 
         private static void NoticeBoard(Transform p)
         {
             // Plano de la pared del corcho: +X hacia la sala. Los carteles miran hacia +X (yaw -90: +Z local = -X).
-            var board = Group("Tablon_Corcho", p, new Vector3(0.02f, 1.62f, 7.0f), Quaternion.Euler(0f, -90f, 0f));
+            var board = Group("Tablon_Corcho", p, new Vector3(0.02f, 1.62f, 5.2f), Quaternion.Euler(0f, -90f, 0f)); // Sobre los ordenadores, pasado el pilar.
             Box("Corcho", board, Vector3.zero, new Vector3(3.6f, 1.0f, 0.02f), Pal.Corcho);
             Box("Marco_Sup", board, new Vector3(0f, 0.51f, -0.005f), new Vector3(3.64f, 0.03f, 0.03f), Pal.MesaTrabajo);
             Box("Marco_Inf", board, new Vector3(0f, -0.51f, -0.005f), new Vector3(3.64f, 0.03f, 0.03f), Pal.MesaTrabajo);
@@ -599,8 +730,8 @@ namespace SemestreFinal.Editor
             Fluorescent("F4_Centro_ParpadeoLento", p, new Vector3(LampX, LampY, 6.0f), FluorescentFlicker.Mode.SlowDip, 444, 1.1f, LightShadows.Soft);
             Fluorescent("F5_Fondo_Apagado", p, new Vector3(LampX, LampY, 10.3f), FluorescentFlicker.Mode.Dead, 555, 1.2f, LightShadows.None);
 
-            PointLight("Senal_Salida_Luz", p, new Vector3((DoorX0 + DoorX1) * 0.5f, 2.2f, 0.3f), Hex("#3BD16F"), 0.45f, 2.2f, LightShadows.None, LightmapBakeType.Mixed);
-            PointLight("LuzEmergencia_Luz", p, new Vector3(DoorX1 + 0.35f, 2.2f, 0.3f), Hex("#EDEDE6"), 0.3f, 2.5f, LightShadows.None, LightmapBakeType.Baked);
+            PointLight("Senal_Salida_Luz", p, new Vector3(W - 0.3f, 2.2f, DoorMidZ), Hex("#3BD16F"), 0.45f, 2.2f, LightShadows.None, LightmapBakeType.Mixed);
+            PointLight("LuzEmergencia_Luz", p, new Vector3(W - 0.3f, 2.2f, DoorZ1 + 0.4f), Hex("#EDEDE6"), 0.3f, 2.5f, LightShadows.None, LightmapBakeType.Baked);
         }
 
         // =====================================================================
@@ -728,7 +859,8 @@ namespace SemestreFinal.Editor
             var chair = GameObject.Find("Silla_Jugador1").transform;
             var tableLook = t + new Vector3(0f, TableHeight, 0.15f);
 
-            var camera = Marker(p, "Camara_Jugador1_Intro", new Vector3((DoorX0 + DoorX1) * 0.5f, 1.65f, 0.45f), t + new Vector3(0.3f, 1.3f, 0f), 60f);
+            // Empieza en el umbral de la puerta A (pared derecha), ya mirando hacia el fondo del aula.
+            var camera = Marker(p, "Camara_Jugador1_Intro", new Vector3(W - 0.55f, 1.65f, DoorMidZ + 0.1f), t + new Vector3(0.3f, 1.3f, 0f), 60f);
             camera.enabled = true;
             camera.gameObject.tag = "MainCamera";
             camera.gameObject.AddComponent<AudioListener>();
