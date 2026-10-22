@@ -1,3 +1,6 @@
+// Semestre Final · Diseñado y dirigido por Isaac | MasterMind: idea, dirección artística, decisiones de diseño
+// y contenido original (fotografías, modelo de Raúl, animaciones y sonidos elegidos por él). Implementado con
+// asistencia de IA (Claude) siguiendo sus indicaciones. Autoría completa: Docs/AUTORIA.md.
 using System.IO;
 using System.Linq;
 using SemestreFinal.Core;
@@ -238,7 +241,9 @@ namespace SemestreFinal.Editor
             for (int i = 0; i < leftZ.Length; i++)
                 Workstation($"Puesto_Corcho_{i}", p, new Vector3(0f, 0f, leftZ[i]), -90f, screenOn: i == 1, chairOffset: i == 2 ? 0.45f : 0f, chairYaw: i == 2 ? -60f : -90f);
             // Pasado el corcho, hacia la ventana: dos ordenadores juntos (uno encendido) con una sola silla (foto del rack).
-            Workstation("Puesto_Corcho_3", p, new Vector3(0f, 0f, 7.15f), -90f, screenOn: true, chairOffset: 0f, chairYaw: -80f);
+            // Easter egg: pegatina "MM" de inventario en la torre del ordenador encendido, junto a la mesa de juego.
+            Workstation("Puesto_Corcho_3", p, new Vector3(0f, 0f, 7.15f), -90f, screenOn: true, chairOffset: 0f, chairYaw: -80f,
+                sticker: "<b>MM</b>\n<size=55%>INV. 1129</size>");
             Workstation("Puesto_Corcho_4", p, new Vector3(0f, 0f, 7.85f), -90f, screenOn: false, chairOffset: 0f, chairYaw: -90f, chair: false);
             Workstation("Puesto_Corcho_Fondo", p, new Vector3(0f, 0f, 10.2f), -90f, screenOn: false, chairOffset: 0.1f, chairYaw: -100f);
             NoticeBoard(p);
@@ -249,7 +254,8 @@ namespace SemestreFinal.Editor
             Cylinder("Cubo_Negro", p, new Vector3(4.4f, 0.15f, 3.05f), new Vector3(0.3f, 0.15f, 0.3f), Pal.PlasticoNegro);
             DeskRun("Mesa_Taquillas", p, new Vector3(W, 0f, 3.95f), new Vector3(W, 0f, 4.75f), Vector3.left);
             Workstation("Puesto_Taquillas", p, new Vector3(W, 0f, 4.35f), 90f, screenOn: false, chairOffset: 0f, chairYaw: 110f);
-            Lockers("Taquillas_A", p, new Vector3(W - 0.25f, 0f, 5.7f), 90f, 4, 5);
+            // Easter egg: entre las etiquetas en blanco, una taquilla tiene dueño.
+            Lockers("Taquillas_A", p, new Vector3(W - 0.25f, 0f, 5.7f), 90f, 4, 5, new Vector2Int(2, 2), "MasterMind");
             Box("Cajas_Taquillas_1", p, new Vector3(W - 0.3f, 2.05f, 5.0f), new Vector3(0.42f, 0.3f, 0.55f), Pal.Carton);
             Box("Cajas_Taquillas_2", p, new Vector3(W - 0.28f, 2.02f, 5.65f), new Vector3(0.38f, 0.24f, 0.45f), Pal.Carton);
             Box("Cajas_Taquillas_3", p, new Vector3(W - 0.3f, 2.25f, 5.1f), new Vector3(0.36f, 0.18f, 0.4f), Pal.Carton)
@@ -376,7 +382,8 @@ namespace SemestreFinal.Editor
             }
         }
 
-        private static void Workstation(string name, Transform p, Vector3 wallPoint, float yaw, bool screenOn, float chairOffset, float chairYaw, bool chair = true)
+        private static void Workstation(string name, Transform p, Vector3 wallPoint, float yaw, bool screenOn, float chairOffset, float chairYaw,
+            bool chair = true, string sticker = null)
         {
             var inward = Quaternion.Euler(0f, yaw, 0f) * Vector3.back; // Del monitor hacia la persona sentada.
             var monitorPos = wallPoint + inward * 0.3f + Vector3.up * DeskHeight;
@@ -395,6 +402,11 @@ namespace SemestreFinal.Editor
             }
             Box("Teclado", root, new Vector3(0f, 0.012f, -0.27f), new Vector3(0.44f, 0.02f, 0.15f), Pal.PlasticoNegro, collider: false);
             Box("Torre_PC", root, new Vector3(0.45f, 0.2f, 0.12f), new Vector3(0.18f, 0.4f, 0.4f), Pal.PlasticoNegro);
+            if (sticker != null) // Pegatina de inventario en el frontal de la torre (como las del aula real).
+            {
+                Box("Pegatina", root, new Vector3(0.45f, 0.3f, -0.0815f), new Vector3(0.1f, 0.045f, 0.002f), Pal.Papel, collider: false);
+                Text("Pegatina_Texto", root, new Vector3(0.45f, 0.3f, -0.083f), sticker, new Vector2(0.09f, 0.038f), Ink);
+            }
 
             if (!chair) return;
             var chairPos = wallPoint + inward * (1.1f + chairOffset) + Quaternion.Euler(0f, yaw, 0f) * Vector3.right * (chairOffset * 0.5f);
@@ -422,7 +434,8 @@ namespace SemestreFinal.Editor
                 Cylinder($"Taza_{pos.z:0.0}", p, new Vector3(pos.x, DeskHeight + 0.05f, pos.z), new Vector3(0.08f, 0.05f, 0.08f), Pal.Canaleta);
         }
 
-        private static void Lockers(string name, Transform p, Vector3 basePos, float yaw, int columns, int rows = 4)
+        private static void Lockers(string name, Transform p, Vector3 basePos, float yaw, int columns, int rows = 4,
+            Vector2Int? signedLabel = null, string signature = null)
         {
             const float colWidth = 0.45f, height = 1.9f, depth = 0.5f;
             var root = Group(name, p, basePos, Quaternion.Euler(0f, yaw, 0f));
@@ -435,6 +448,9 @@ namespace SemestreFinal.Editor
                     float x = -width * 0.5f + colWidth * (c + 0.5f), y = 0.1f + rowHeight * (r + 0.5f);
                     Box($"Puerta_{c}{r}", root, new Vector3(x, y, -depth * 0.5f - 0.006f), new Vector3(colWidth - 0.04f, rowHeight - 0.04f, 0.01f), Pal.TaquillaAzul, collider: false);
                     Box($"Etiqueta_{c}{r}", root, new Vector3(x, y + rowHeight * 0.3f, -depth * 0.5f - 0.012f), new Vector3(0.08f, 0.03f, 0.003f), Pal.Papel, collider: false);
+                    if (signedLabel == new Vector2Int(c, r)) // Una etiqueta con nombre entre todas las blancas.
+                        Text($"Etiqueta_{c}{r}_Nombre", root, new Vector3(x, y + rowHeight * 0.3f, -depth * 0.5f - 0.0145f), signature,
+                            new Vector2(0.072f, 0.022f), Ink);
                     Box($"Cerradura_{c}{r}", root, new Vector3(x + 0.14f, y, -depth * 0.5f - 0.012f), new Vector3(0.03f, 0.05f, 0.006f), Pal.MetalGris, collider: false);
                 }
         }

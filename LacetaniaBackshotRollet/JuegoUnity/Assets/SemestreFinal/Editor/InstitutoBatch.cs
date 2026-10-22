@@ -1,3 +1,6 @@
+// Semestre Final · Diseñado y dirigido por Isaac | MasterMind: idea, dirección artística, decisiones de diseño
+// y contenido original (fotografías, modelo de Raúl, animaciones y sonidos elegidos por él). Implementado con
+// asistencia de IA (Claude) siguiendo sus indicaciones. Autoría completa: Docs/AUTORIA.md.
 using System;
 using System.IO;
 using System.Linq;
@@ -137,11 +140,12 @@ namespace SemestreFinal.Editor
 
             switch (step)
             {
-                case 0: Shoot($"{tag}_1_tablon"); controller.Confirm(controller.Selected); break;
-                case 1: Shoot($"{tag}_2_jugar"); controller.ReturnHome(); break;
-                case 2: controller.Select(1, instant: true); break; // AJUSTES es la segunda opción.
-                case 3: Shoot($"{tag}_3_tablon_ajustes"); controller.Confirm(controller.Selected); break;
-                default: Shoot($"{tag}_4_ajustes"); Finish(); return;
+                // JUGAR ya no se confirma aquí: carga la escena del aula (PlayLauncher) y se acabarían las capturas.
+                case 0: Shoot($"{tag}_1_tablon"); controller.Select(1, instant: true); break; // AJUSTES es la segunda opción.
+                case 1: Shoot($"{tag}_3_tablon_ajustes"); controller.Confirm(controller.Selected); break;
+                case 2: Shoot($"{tag}_4_ajustes"); controller.ReturnHome(); break;
+                case 3: controller.Select(2, instant: true); controller.Confirm(controller.Selected); break; // CRÉDITOS.
+                default: Shoot($"{tag}_5_creditos"); Finish(); return;
             }
             step++;
             stepFrame = Time.frameCount;

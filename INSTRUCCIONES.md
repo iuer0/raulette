@@ -2,6 +2,8 @@
 
 Para el equipo y para cualquier asistente de IA que trabaje con estos archivos. Léelo antes de tocar nada.
 
+*Menú, escena de inicio, Raúl y dirección artística: **Designed and directed by Isaac | MasterMind**. Autoría completa en [`Docs/AUTORIA.md`](Docs/AUTORIA.md).*
+
 ## Novedades de la v10
 
 - **Menú y partida unidos:** JUGAR → fundido a negro → aula de profesores (escena de llegada) → cámara de juego.
@@ -15,6 +17,7 @@ Para el equipo y para cualquier asistente de IA que trabaje con estos archivos. 
 |---|---|
 | `Assets/SemestreFinal/` + `Assets/SemestreFinal.meta` | Todo el código y los assets de Unity: menú, aula de profesores, Raúl animado, sonidos. Va dentro de `Assets/` del proyecto |
 | `Docs/escenario-aula-profesores.md` | Diseño del aula de profesores (planta, luces, cámaras, llegada, Raúl, cámara de juego) |
+| `Docs/AUTORIA.md` | Registro central de autoría y contribuciones del equipo |
 | `Blender/Personaje/Raul_final.blend` | Modelo final de Raúl (Blender 5.2) con rig Rigify y todas las texturas empaquetadas |
 | `Blender/Personaje/Raul_para_Mixamo_v2.fbx` | Malla sola de Raúl (1,80 m, texturas incrustadas) para subir a Mixamo |
 | `Blender/Vista_Jugador/` | Modelo del aula (OBJ) y `Vista_Jugador_Raul.blend`: el aula con la cámara exacta del jugador sentado, para animar a Raúl. Ver su `LEEME.md` |
@@ -97,9 +100,13 @@ Si faltan los FBX de Mixamo, el aula usa el modelo fijo `Raul_Sentado.fbx` (sin 
 
 **Es la cara de una persona real** y la camiseta lleva un estampado con la letra de una canción: para publicar el juego, pedid permiso a la persona y cambiad el estampado por un diseño propio. El audio del aplauso viene de un vídeo: comprobad que se puede usar o sustituidlo.
 
+## Autoría
+
+- **Isaac | MasterMind**: dirección artística e identidad visual, menú principal, escena de inicio, Raúl (fotografías, Blender, Mixamo) e integración con el juego. Detalle y pruebas en [`Docs/AUTORIA.md`](Docs/AUTORIA.md).
+- Las atribuciones también están en los propios recursos: cabecera de los scripts de `SemestreFinal`, metadatos de Unity (**Semestre Final ▸ Autoría ▸ Mostrar**) y `Blender/Personaje/AUTORIA.md`.
+- Dentro del juego hay unos pocos detalles de autor escondidos, como la lista de clase de CRÉDITOS. Son decorativos: no afectan a nada y cualquiera puede cambiarlos en los builders.
+
 ## Pendiente
 
 - Importar las animaciones de Raúl con la pistola (las está haciendo un compañero en Blender con `Blender/Vista_Jugador/Vista_Jugador_Raul.blend`).
-- Conectar `onFinished` del aula con la lógica de la partida (turnos, pistola…).
-- Medir el aula de profesores real y ajustar las constantes de `AulaProfesoresBuilder.cs`.
 - La coleta de Raúl.

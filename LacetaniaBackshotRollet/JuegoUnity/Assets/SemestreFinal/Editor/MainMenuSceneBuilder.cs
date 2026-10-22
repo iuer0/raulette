@@ -1,3 +1,6 @@
+// Semestre Final · Diseñado y dirigido por Isaac | MasterMind: idea, dirección artística, decisiones de diseño
+// y contenido original (fotografías, modelo de Raúl, animaciones y sonidos elegidos por él). Implementado con
+// asistencia de IA (Claude) siguiendo sus indicaciones. Autoría completa: Docs/AUTORIA.md.
 using System.Linq;
 using SemestreFinal.Core;
 using SemestreFinal.Interaction;
@@ -364,6 +367,10 @@ namespace SemestreFinal.Editor
                 $"Volumen      ———————{magnet}———\nBrillo          ———{magnet}———————\n" +
                 $"Parpadeo intenso:   SÍ  /  <u>NO</u>\nSensibilidad  ————{magnet}——————",
                 new Vector2(1.3f, 0.85f), MarkerBlack, TextAlignmentOptions.Left);
+
+            // Easter egg: firma a lápiz, pequeña, en la esquina inferior derecha de la pizarra.
+            Text("Firma_Lapiz", root, new Vector3(0.56f, 0.9f, -0.017f), "<i>ISAAC WAS HERE</i>", new Vector2(0.24f, 0.035f),
+                new Color(0.42f, 0.42f, 0.44f, 0.85f), TextAlignmentOptions.Right);
         }
 
         /// <summary>Reloj de pared: 11 marcas (falta la de las "11") y agujas puestas por <see cref="FrozenClock"/>.</summary>
@@ -504,8 +511,10 @@ namespace SemestreFinal.Editor
             var boardFront = Quaternion.Euler(0f, WhiteboardYaw, 0f) * Vector3.back;
             var toWhiteboard = Destination("Destino_Pizarra", destinations,
                 new Vector3(boardCenter.x, 1.62f, boardCenter.z) + boardFront * 1.15f, boardCenter);
-            var toCredits = Destination("Destino_ListaClase", destinations, new Vector3(-1.45f, 1.6f, 1.9f),
-                tablon.TransformPoint(new Vector3(0.32f, 0.2f, 0f)));
+            // CRÉDITOS mira a la "lista de clase" del equipo, a la derecha de los folios del menú.
+            // Casi de frente y a ~0,75 m del folio, para que la lista se lea.
+            var toCredits = Destination("Destino_ListaClase", destinations, new Vector3(-1.6f, 1.56f, 3.05f),
+                tablon.TransformPoint(new Vector3(CreditsSheet.x, CreditsSheet.y, 0f)));
             var toExit = Destination("Destino_Salida", destinations, HomePosition, new Vector3(6.5f, 2.3f, MaxZ));
 
             // Sin "Partida privada": el juego es contra un bot (y, si da tiempo, modo historia).
@@ -640,9 +649,25 @@ namespace SemestreFinal.Editor
                 "sonará a las 11:30.\nPermanezcan en sus sitios.</size>",
                 TextAlignmentOptions.TopLeft);
 
+            // Firma discreta del autor del menú en el post-it de versión.
             Notice(tablon, "PostIt_Version", new Vector2(0.47f, -0.52f), new Vector2(0.12f, 0.12f), 6f, Pal.PostIt,
-                $"v{Application.version}\n<size=60%>proyecto escolar</size>", TextAlignmentOptions.Center);
+                $"v{Application.version}\n<size=60%>proyecto escolar</size>\n<size=45%>— MM</size>", TextAlignmentOptions.Center);
+
+            // Créditos del equipo: la "lista de clase" a la que mira la opción CRÉDITOS (registro completo en Docs/AUTORIA.md).
+            Notice(tablon, "Lista_Clase_Creditos", CreditsSheet, new Vector2(0.4f, 0.56f), -1.4f, Pal.Papel,
+                "<nobr><b>LISTA DE CLASE · 2º B</b></nobr>\n<size=65%>SEMESTRE FINAL</size>\n\n" +
+                "<size=78%>1. <b>Isaac | MasterMind</b>\n<size=80%>    dirección artística, menú,\n    escena de inicio, Raúl</size>\n" +
+                "2. Aymen  <size=80%>· base del juego</size>\n" +
+                "3. César  <size=80%>· sonidos y web</size>\n" +
+                "4. Marc  <size=80%>· animaciones de juego</size>\n" +
+                "5. Manel  <size=80%>· modelado 3D</size>\n" +
+                "6. Bernat  <size=80%>· organización</size></size>\n\n" +
+                "<size=50%>Raúl: base CC0 \"Lowpoly Human Rigged\" (Blend Swap)\nAnimaciones de la llegada: Mixamo</size>",
+                TextAlignmentOptions.TopLeft);
         }
+
+        /// <summary>Posición del folio de créditos en el tablón (local: x hacia el fondo de la sala, y hacia arriba).</summary>
+        private static readonly Vector2 CreditsSheet = new Vector2(0.86f, 0.06f);
 
         private static void Notice(Transform tablon, string name, Vector2 position, Vector2 size, float roll, Material material,
             string content, TextAlignmentOptions alignment)
