@@ -2,7 +2,7 @@
  "version": 1,
  "at": "2026-10-20T10:55:11.534Z",
  "seed": 1930461855,
- "redraws": 0,
+ "redraws": 3,
  "input": {
   "brief": "Última Bala: videojuego de clase en Unity, ruleta por turnos con una pistola y balas reales y de fogueo en una mesa verde bajo una lámpara en una sala negra; web-museo cinematográfica del proceso",
   "sector": "culture",
@@ -104,44 +104,41 @@
   ]
  },
  "type": {
-  "id": "tiktok-sans-wide",
-  "name": "TikTok Sans",
-  "class": "extended-heavy",
+  "id": "bodoni-jost",
+  "name": "Bodoni Moda / Jost",
+  "class": "serif-display",
   "display": {
-   "family": "TikTok Sans",
+   "family": "Bodoni Moda",
    "source": "google",
    "weights": [
-    800
+    500
    ],
-   "italic": false,
-   "settings": "weight 800 at font-stretch 150% (load the wdth axis and use its widest setting) · tracking -0.01em · leading 1.0 · uppercase",
-   "css": "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link href=\"https://fonts.googleapis.com/css2?family=TikTok+Sans:wdth,wght@75..150,300..900&display=swap\" rel=\"stylesheet\">"
+   "italic": true,
+   "settings": "weight 500 with optical sizing on · tracking -0.02em · leading 0.95 · uppercase or sentence case; italic for a whole line, never for one word",
+   "css": "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link href=\"https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,500;1,500&family=Jost:wght@400;500&display=swap\" rel=\"stylesheet\">"
   },
   "text": {
-   "family": "TikTok Sans",
+   "family": "Jost",
    "source": "google",
    "weights": [
     400,
     500
    ],
    "italic": false,
-   "settings": "normal width · 400 for body, 500 for emphasis · leading 1.45 · tracking 0",
-   "css": "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link href=\"https://fonts.googleapis.com/css2?family=TikTok+Sans:wdth,wght@75..150,300..900&display=swap\" rel=\"stylesheet\">"
+   "settings": "400 for body, 500 for emphasis · leading 1.6 · tracking 0.01em",
+   "css": "<link rel=\"preconnect\" href=\"https://fonts.googleapis.com\">\n<link rel=\"preconnect\" href=\"https://fonts.gstatic.com\" crossorigin>\n<link href=\"https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,500;1,500&family=Jost:wght@400;500&display=swap\" rel=\"stylesheet\">"
   },
   "standsInFor": [
-   "Herokid Wide",
-   "At Aero",
-   "Wintyr"
+   "TT Ramillas",
+   "Freight Big"
   ],
-  "note": "One variable grotesk stretched wide and bold for the headline and the closing statement, then returned to normal width for reading. Suits personal portfolios, apps and tech brands that want width without a second family.",
+  "note": "A true didone with hairline serifs and vertical stress over a light geometric sans, the classic fashion-magazine pairing. Suits luxury property, jewellery, fragrance and fashion.",
   "seenIn": [
-   "aww-haoqi-design",
-   "opl-tara",
-   "aww-produx-design",
-   "opl-proooof"
+   "aww-sobha-privy-collection",
+   "opl-april-leihuanani-evangelista"
   ],
   "links": [
-   "https://fonts.googleapis.com/css2?family=TikTok+Sans:wdth,wght@75..150,300..900&display=swap"
+   "https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,wght@0,500;1,500&family=Jost:wght@400;500&display=swap"
   ],
   "scale": {
    "step-small": "clamp(0.8125rem, 0.79rem + 0.1vw, 0.875rem)",
