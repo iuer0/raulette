@@ -9,6 +9,9 @@ EditorBuildSettings:
     path: Assets/SemestreFinal/Scenes/MainMenu.unity
     guid: 09479018f02139841b3857a4e449c99b
   - enabled: 1
+    path: Assets/SemestreFinal/Scenes/AulaProfesores.unity
+    guid: e62d58b0acd395e4daa43786bf9db827
+  - enabled: 1
     path: Assets/Juego/Scenes/Juego.unity
     guid: 8923173574b47a043a21f8d9976e7b8b
   m_configObjects: {}

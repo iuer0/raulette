@@ -63,7 +63,8 @@ namespace Lacetania.Roulette
         }
         private void OnConfirmed(MenuOption option)
         {
-            if (option.OptionKind == MenuOption.Kind.Play || option.OptionKind == MenuOption.Kind.PrivateMatch)
+            // JUGAR lo gestiona PlayLauncher (menú): aula de profesores (llegada) y, al sentarse, la escena Juego.
+            if (option.OptionKind == MenuOption.Kind.PrivateMatch)
                 SceneManager.LoadScene("Juego");
             else if (option.OptionKind == MenuOption.Kind.Settings || option.OptionKind == MenuOption.Kind.Credits)
                 page = option.OptionKind;

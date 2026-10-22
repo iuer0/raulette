@@ -27,6 +27,7 @@ namespace Lacetania.Editor
             EditorBuildSettings.scenes = new[]
             {
                 new EditorBuildSettingsScene("Assets/SemestreFinal/Scenes/MainMenu.unity", true),
+                new EditorBuildSettingsScene("Assets/SemestreFinal/Scenes/AulaProfesores.unity", true), // Llegada antes de la partida.
                 new EditorBuildSettingsScene("Assets/Juego/Scenes/Juego.unity", true)
             };
             AssetDatabase.SaveAssets();
@@ -62,14 +63,15 @@ namespace Lacetania.Editor
             if (bridge == null) bridge = controller.gameObject.AddComponent<MenuConnection>();
             bridge.controller = controller;
             bridge.menuMusic = FindClip("End of the Road");
-            // La posición anterior (3, 1.62, 3.6) dejaba el pilar A delante de la pizarra.
+            // El menú v10 ya coloca la pizarra y su cámara lejos del pilar A: se usa su destino tal cual.
             var settingsView = GameObject.Find("Destino_Pizarra");
             if (settingsView == null) throw new Exception("Falta el destino de cámara de ajustes.");
-            settingsView.transform.position = new Vector3(3.8f, 1.62f, 4.2f);
-            settingsView.transform.LookAt(new Vector3(4.6f, 1.35f, 5.6f));
+            var board = GameObject.Find("Pizarra_Tablero");
+            if (board == null) throw new Exception("Falta la pizarra de ajustes.");
             var settingsLamp = GameObject.Find("Luz_pizarra_ajustes");
             if (settingsLamp == null) settingsLamp = new GameObject("Luz_pizarra_ajustes");
-            settingsLamp.transform.position = new Vector3(4.1f, 1.9f, 4.85f);
+            // A medio camino entre la cámara y la pizarra, algo por encima (como antes, pero siguiendo a la pizarra).
+            settingsLamp.transform.position = Vector3.Lerp(board.transform.position, settingsView.transform.position, .5f) + Vector3.up * .4f;
             var boardLight = settingsLamp.GetComponent<Light>();
             if (boardLight == null) boardLight = settingsLamp.AddComponent<Light>();
             boardLight.type = LightType.Point;
