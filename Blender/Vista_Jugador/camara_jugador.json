@@ -1,0 +1,13 @@
+{
+  "nota": "Coordenadas OBJ (Unity con X invertida, Y arriba). Medidas en metros.",
+  "camara_posicion": [-2.6, 1.42, 7.27],
+  "camara_adelante": [0, -0.40326, 0.91509],
+  "camara_arriba": [0, 0.91509, 0.40326],
+  "fov_vertical": 60,
+  "resolucion": [1280, 720],
+  "mirar_max_lados": 55,
+  "mirar_max_abajo": 35,
+  "mirar_max_arriba": 15,
+  "raul_posicion": [-2.6, 0, 9.43],
+  "raul_adelante": [0, 0, -1]
+}
