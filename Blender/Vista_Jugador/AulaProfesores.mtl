@@ -1,0 +1,128 @@
+newmtl M_Bordillo
+Kd 0.467 0.459 0.435
+
+newmtl M_PapeleraAmarilla
+Kd 0.659 0.573 0.18
+
+newmtl M_Garrafa
+Kd 0.243 0.435 0.69
+d 0.5
+
+newmtl M_Tinta
+Kd 0.102 0.102 0.11
+
+newmtl M_PlasticoNegro
+Kd 0.078 0.078 0.086
+
+newmtl M_Radiador
+Kd 0.741 0.737 0.714
+
+newmtl M_Papel
+Kd 0.851 0.831 0.776
+
+newmtl M_VentanaVecinoLuz
+Kd 0.227 0.18 0.125
+
+newmtl M_Fachada
+Kd 0.373 0.353 0.325
+
+newmtl M_VentanaOscura
+Kd 0.071 0.078 0.09
+
+newmtl M_PantallaApagada
+Kd 0.047 0.055 0.063
+
+newmtl M_Hojas
+Kd 0.176 0.227 0.165
+
+newmtl M_VentanaMarco
+Kd 0.227 0.235 0.247
+
+newmtl M_TaquillaAzul
+Kd 0.18 0.31 0.561
+
+newmtl M_Canaleta
+Kd 0.839 0.839 0.824
+
+newmtl M_MetalGris
+Kd 0.467 0.471 0.478
+
+newmtl M_SillaNegra
+Kd 0.122 0.122 0.133
+
+newmtl M_MaderaGastada
+Kd 0.271 0.196 0.122
+
+newmtl M_PantallaEncendida
+Kd 0.102 0.141 0.188
+
+newmtl M_MaderaOscura
+Kd 0.341 0.243 0.169
+
+newmtl M_Acera
+Kd 0.478 0.467 0.439
+
+newmtl M_ZocaloBurdeos
+Kd 0.431 0.165 0.18
+
+newmtl M_Terrazo
+Kd 0.663 0.659 0.639
+
+newmtl M_TuboApagado
+Kd 0.706 0.729 0.71
+
+newmtl M_SenalSalida
+Kd 0.18 0.604 0.345
+
+newmtl M_ParedAula
+Kd 0.741 0.729 0.698
+
+newmtl M_MesaTrabajo
+Kd 0.761 0.635 0.478
+
+newmtl M_Persiana
+Kd 0.784 0.776 0.745
+
+newmtl M_PostIt
+Kd 0.788 0.722 0.376
+
+newmtl M_Carton
+Kd 0.525 0.412 0.29
+
+newmtl M_TuboFluorescente
+Kd 0.902 0.941 0.91
+
+newmtl M_Asfalto
+Kd 0.227 0.227 0.235
+
+newmtl M_FarolaLuz
+Kd 0.949 0.769 0.541
+
+newmtl M_PapeleraAzul
+Kd 0.184 0.298 0.525
+
+newmtl M_Tronco
+Kd 0.231 0.188 0.153
+
+newmtl M_LuzEmergencia
+Kd 0.91 0.91 0.886
+
+newmtl M_TechoAula
+Kd 0.706 0.702 0.682
+
+newmtl M_TaquillaMarco
+Kd 0.769 0.776 0.776
+
+newmtl M_EsferaReloj
+Kd 0.847 0.839 0.808
+
+newmtl M_Corcho
+Kd 0.612 0.478 0.322
+
+newmtl M_Cristal
+Kd 0.624 0.69 0.71
+d 0.18
+
+newmtl M_ChinchetaRoja
+Kd 0.549 0.18 0.165
+

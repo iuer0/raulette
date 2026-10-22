@@ -4,7 +4,8 @@ namespace SemestreFinal.Menu
 {
     /// <summary>
     /// "Cabeza" del jugador en el menú: cámara a la altura de los ojos que gira o da unos pasos
-    /// hacia el destino físico de cada opción, con una respiración mínima para sentir presencia.
+    /// hacia el destino físico de cada opción, con movimiento de cámara en mano (respiración, deriva,
+    /// pulso, pasos y parada) para sentir que alguien la sujeta.
     /// </summary>
     /// <remarks>
     /// Jerarquía esperada: este componente en un objeto raíz ("PlayerHead") y la cámara como hijo
@@ -17,17 +18,42 @@ namespace SemestreFinal.Menu
         [SerializeField] private Transform swayTarget;
         [SerializeField, Min(0.05f)] private float blendDuration = 1.0f;
 
-        [Header("Respiración (casi imperceptible)")]
-        [SerializeField] private float swayPositionAmplitude = 0.005f;
-        [SerializeField] private float swayRotationAmplitude = 0.2f;
-        [SerializeField] private float swayFrequency = 0.25f;
+        [Header("Cámara en mano")]
+        [Tooltip("Multiplicador global. 0 = cámara fija (opción de accesibilidad en Ajustes).")]
+        [SerializeField, Range(0f, 2f)] private float handheld = 1f;
+        [Tooltip("Subida y bajada del pecho (m) y respiraciones por segundo (~13 por minuto).")]
+        [SerializeField] private float breathAmplitude = 0.006f;
+        [SerializeField] private float breathRate = 0.22f;
+        [Tooltip("Deriva lenta de la mano: cabeceo, giro y alabeo (grados).")]
+        [SerializeField] private Vector3 driftAngles = new Vector3(0.5f, 0.65f, 0.35f);
+        [SerializeField] private float driftPosition = 0.007f;
+        [SerializeField] private float driftFrequency = 0.17f;
+        [Tooltip("Temblor fino del pulso (grados). Muy pequeño: se nota, no se ve.")]
+        [SerializeField] private float tremorAngle = 0.035f;
+        [SerializeField] private float tremorFrequency = 6.5f;
+
+        [Header("Pasos y parada")]
+        [SerializeField] private float stepLength = 0.7f;
+        [SerializeField] private float stepBob = 0.01f;
+        [SerializeField] private float stepRoll = 0.3f;
+        [Tooltip("Cabeceo al detenerse en un destino, como quien frena con la cámara en la mano.")]
+        [SerializeField] private float settleAngle = 0.5f;
 
         public bool IsBlending { get; private set; }
 
+        /// <summary>Intensidad de la cámara en mano (0 = fija). Para enlazarlo con Ajustes.</summary>
+        public float Handheld { get => handheld; set => handheld = Mathf.Clamp(value, 0f, 2f); }
+
         private Pose home, from, to;
         private float blendT = 1f;
+        private Vector3 lastPosition;
+        private float stepPhase, walking, settle;
 
-        private void Awake() => home = new Pose(transform.position, transform.rotation);
+        private void Awake()
+        {
+            home = new Pose(transform.position, transform.rotation);
+            lastPosition = transform.position;
+        }
 
         public void BlendTo(Transform target)
         {
@@ -55,18 +81,50 @@ namespace SemestreFinal.Menu
                 transform.SetPositionAndRotation(
                     Vector3.Lerp(from.position, to.position, e),
                     Quaternion.Slerp(from.rotation, to.rotation, e));
-                if (blendT >= 1f) IsBlending = false;
+                if (blendT >= 1f)
+                {
+                    IsBlending = false;
+                    settle = 1f;
+                }
             }
 
-            if (swayTarget != null)
-            {
-                float t = Time.unscaledTime * swayFrequency;
-                float nx = Mathf.PerlinNoise(t, 0.31f) - 0.5f;
-                float ny = Mathf.PerlinNoise(0.73f, t) - 0.5f;
-                float nr = Mathf.PerlinNoise(t * 0.7f, 5.1f) - 0.5f;
-                swayTarget.localPosition = new Vector3(nx, ny, 0f) * (2f * swayPositionAmplitude);
-                swayTarget.localRotation = Quaternion.Euler(ny * 2f * swayRotationAmplitude, nr * 2f * swayRotationAmplitude, 0f);
-            }
+            if (swayTarget != null) ApplyHandheld(dt);
         }
+
+        private void ApplyHandheld(float dt)
+        {
+            float time = Time.unscaledTime;
+
+            // Pasos: el balanceo depende de la distancia recorrida, no del tiempo; girar sobre el sitio no "camina".
+            float moved = Vector3.Distance(transform.position, lastPosition);
+            lastPosition = transform.position;
+            stepPhase += moved / stepLength * Mathf.PI;
+            float speed = dt > 0f ? moved / dt : 0f;
+            walking = Mathf.Lerp(walking, Mathf.Clamp01(speed / 0.6f), 1f - Mathf.Exp(-8f * dt));
+
+            settle = Mathf.MoveTowards(settle, 0f, dt * 1.2f);
+            float settleWave = settle * settle * Mathf.Sin((1f - settle) * Mathf.PI * 3f);
+
+            float breath = Mathf.Sin(time * breathRate * 2f * Mathf.PI);
+            float df = time * driftFrequency;
+
+            var position = new Vector3(Fbm(df, 0.31f), Fbm(df, 0.73f), 0f) * driftPosition
+                           + Vector3.up * (breath * breathAmplitude + Mathf.Sin(stepPhase * 2f) * stepBob * walking);
+
+            var angles = new Vector3(
+                Fbm(df, 2.1f) * driftAngles.x - breath * 0.08f + settleWave * settleAngle,
+                Fbm(df, 4.7f) * driftAngles.y,
+                Fbm(df, 7.3f) * driftAngles.z + Mathf.Sin(stepPhase) * stepRoll * walking);
+
+            float tf = time * tremorFrequency;
+            angles += new Vector3(Mathf.PerlinNoise(tf, 11.1f) - 0.5f, Mathf.PerlinNoise(13.7f, tf) - 0.5f, 0f) * (2f * tremorAngle);
+
+            swayTarget.localPosition = position * handheld;
+            swayTarget.localRotation = Quaternion.Euler(angles * handheld);
+        }
+
+        /// <summary>Ruido suave en [-1, 1] con dos octavas: deriva orgánica, sin periodos visibles.</summary>
+        private static float Fbm(float t, float seed) =>
+            ((Mathf.PerlinNoise(t, seed) - 0.5f) * 2f + (Mathf.PerlinNoise(t * 2.3f, seed + 17f) - 0.5f)) / 1.5f;
     }
 }

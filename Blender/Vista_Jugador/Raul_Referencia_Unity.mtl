@@ -1,0 +1,23 @@
+newmtl M_Raul_Cara
+Kd 1 1 1
+map_Kd -s 1 1 1 T_Raul_Cara.jpg
+
+newmtl M_Raul_Piel
+Kd 0.769 0.612 0.522
+
+newmtl M_Raul_CamisetaEstampado
+Kd 1 1 1
+map_Kd -s 1 1 1 T_Raul_Camiseta.png
+
+newmtl M_Raul_Munequera
+Kd 0.055 0.055 0.063
+
+newmtl M_Raul_Vaqueros
+Kd 0.243 0.353 0.486
+
+newmtl M_Raul_Zapatillas
+Kd 0.086 0.086 0.094
+
+newmtl M_Raul_Suela
+Kd 0.361 0.361 0.353
+
