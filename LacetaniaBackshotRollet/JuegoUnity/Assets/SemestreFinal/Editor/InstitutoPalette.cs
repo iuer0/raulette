@@ -71,6 +71,11 @@ namespace SemestreFinal.Editor
         public static Material Maniqui => Lit("M_Maniqui_Placeholder", "#6F6E6A", 0.2f);
         public static Material PantallaApagada => Lit("M_PantallaApagada", "#0C0E10", 0.85f);
         public static Material Garrafa => Glass("M_Garrafa", "#3E6FB0", 0.5f);
+        public static Material Archivador => Lit("M_Archivador", "#CBC3AE", 0.35f, 0.2f);
+        public static Material Encimera => Lit("M_Encimera", "#B9824E", 0.3f, detail: InstitutoTextures.Madera);
+        public static Material MesaGris => Lit("M_MesaGris", "#B3B4B2", 0.3f);
+        public static Material CableNaranja => Lit("M_CableNaranja", "#B5652A", 0.3f);
+        public static Material CableAmarillo => Lit("M_CableAmarillo", "#B59A2E", 0.3f);
 
         // --- Exterior nocturno ---
         public static Material Asfalto => Lit("M_Asfalto", "#3A3A3C", 0.3f, detail: InstitutoTextures.Terrazo);
