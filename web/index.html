@@ -2,40 +2,38 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Última Bala</title>
 <meta name="claude:viewport-fit-sides" content="cover">
-<meta name="description" content="Museo del proceso de Última Bala, videojuego de clase hecho en Unity 6.">
+<meta name="description" content="Museo del proceso de Última Bala, videojuego de clase hecho en Unity.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=TikTok+Sans:wdth,wght@75..150,300..900&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bodoni+Moda:ital,opsz,wght@0,6..96,500;1,6..96,500&family=Jost:wght@400;500&display=swap">
 <link rel="stylesheet" href="scenes/stage.css">
 <script>document.documentElement.classList.add('js')</script>
 <style>
-/* Dirección: la sala oscura (seed 1930461855). Un solo campo negro verdoso de arriba abajo y,
-   dentro, cosas iluminadas como piezas de museo. El anillo de la portada es el aro horario del juego:
-   once marcos en las horas y un hueco donde iría el 11. Acento: el rojo de la bala real. */
+/* Dirección: la sala oscura (seed 1930461855), tipo redibujado: Bodoni Moda + Jost.
+   Un solo campo casi negro de arriba abajo; las piezas aparecen iluminadas como en un museo.
+   El anillo de la portada es el aro horario del juego: once marcos y un hueco donde iría el 11.
+   Acento: el rojo de la bala real, una vez por pantalla como mucho. */
 :root {
-  --bg: #0b0e0c;
-  --surface: #141a16;
-  --surface-2: #1c2520;
-  --ink: #e4e8e3;
-  --muted: #a9b0a7;
+  --bg: #070807;
+  --surface: #0f1311;
+  --surface-2: #161c18;
+  --ink: #e8e9e4;
+  --muted: #9aa29a;
   --accent: #c41f2c;
   --accent-ink: #ffffff;
-  --blank: #3f76a3;
   --brass: #c9a96b;
-  --felt: #1b2a20;
-  --paper: #dfe4de;
-  --paper-ink: #0b0e0c;
-  --paper-muted: #4a514b;
+  --real: #4a0c12;
+  --blank: #0d2436;
 
   --ground: var(--bg);
-  --font-display: "TikTok Sans", "Arial Black", "Helvetica Neue", Arial, sans-serif;
-  --font-text: "TikTok Sans", "Helvetica Neue", Arial, sans-serif;
+  --font-display: "Bodoni Moda", "Didot", "Bodoni 72", Georgia, serif;
+  --font-text: "Jost", "Futura", "Helvetica Neue", Arial, sans-serif;
 
   --step-small: clamp(0.875rem, 0.84rem + 0.1vw, 0.9375rem);
   --step-body: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
   --step-lead: clamp(1.375rem, 1.1rem + 1vw, 2.125rem);
-  --step-head: clamp(2rem, 1.3rem + 3.2vw, 4rem);
-  --step-hero: clamp(3.25rem, 5.4vw, 5rem);
+  --step-head: clamp(2.5rem, 1.2rem + 4vw, 5rem);
+  --step-hero: clamp(4rem, 8vw, 7.5rem);
 
   --margin: clamp(16px, 2.2vw, 32px);
   --gap-section: clamp(120px, 14vw, 200px);
@@ -50,104 +48,93 @@
 }
 * { box-sizing: border-box; }
 html { overflow-x: clip; background: var(--bg); }
-body {
-  margin: 0; background: var(--bg); color: var(--ink);
-  font: 400 var(--step-body)/1.55 var(--font-text);
-  -webkit-font-smoothing: antialiased; overflow-x: clip;
-}
+body { margin: 0; background: var(--bg); color: var(--ink); font: 400 var(--step-body)/1.55 var(--font-text); -webkit-font-smoothing: antialiased; overflow-x: clip; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 60; background: var(--bg); }
 img, video { display: block; max-width: 100%; height: auto; }
 a { color: inherit; }
 ::selection { background: var(--accent); color: var(--accent-ink); }
 :focus-visible { outline: 3px solid var(--brass); outline-offset: 3px; }
-h1, h2, h3 { margin: 0; font-family: var(--font-display); font-weight: 800; font-stretch: 150%; text-transform: uppercase; letter-spacing: -0.01em; line-height: 1; text-wrap: balance; }
+h1, h2 { margin: 0; font-family: var(--font-display); font-weight: 500; font-optical-sizing: auto; letter-spacing: -0.02em; line-height: .95; text-wrap: balance; }
+h3 { margin: 0; font: 500 var(--step-body)/1.25 var(--font-text); }
 p { margin: 0; }
 .wrap { padding-left: max(var(--margin), env(safe-area-inset-left, 0px)); padding-right: max(var(--margin), env(safe-area-inset-right, 0px)); }
 .tab { font-variant-numeric: tabular-nums; }
 .vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 
-.button {
-  display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 26px;
-  border: 0; border-radius: 0; background: var(--ink); color: var(--bg);
-  font: 500 var(--step-body)/1 var(--font-text); text-decoration: none; cursor: pointer;
-  transition: transform var(--t-press) var(--ease-out), background-color var(--t-hover) ease;
-}
+.button { display: inline-flex; align-items: center; justify-content: center; min-height: 52px; padding: 0 26px; border: 0; border-radius: 0; background: var(--ink); color: var(--bg); font: 500 var(--step-body)/1 var(--font-text); text-decoration: none; cursor: pointer; transition: transform var(--t-press) var(--ease-out), background-color var(--t-hover) ease; }
 .button:active { transform: scale(0.97); }
-.button.red { background: var(--accent); color: var(--accent-ink); }
-.button:disabled { opacity: .4; cursor: not-allowed; transform: none; }
-.link { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: .22em; text-decoration-thickness: .07em; transition: text-decoration-color var(--t-hover) ease, color var(--t-hover) ease; }
-@media (hover: hover) and (pointer: fine) {
-  .button:hover:not(:disabled) { background: #ffffff; }
-  .button.red:hover:not(:disabled) { background: #a51824; }
-  .link:hover { text-decoration-color: currentColor; }
-}
+.link { text-decoration: underline; text-decoration-color: transparent; text-underline-offset: .22em; text-decoration-thickness: .07em; transition: text-decoration-color var(--t-hover) ease; }
+@media (hover: hover) and (pointer: fine) { .button:hover { background: #fff; } .link:hover { text-decoration-color: currentColor; } }
+
+/* Idioma */
+.lang { display: inline-flex; gap: 2px; }
+.lang button { min-width: 40px; min-height: 36px; border: 0; border-radius: 0; background: transparent; color: var(--muted); font: 500 14px/1 var(--font-text); letter-spacing: .04em; cursor: pointer; transition: color var(--t-hover) ease, background-color var(--t-hover) ease; }
+.lang button[aria-pressed="true"] { background: var(--ink); color: var(--bg); }
+@media (hover: hover) and (pointer: fine) { .lang button:hover:not([aria-pressed="true"]) { color: var(--ink); } }
+
+/* Barra fija: aparece al dejar la portada */
+.bar { position: fixed; z-index: 40; top: env(safe-area-inset-top, 0px); left: 0; right: 0; height: 56px; display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 16px; background: var(--bg); transform: translateY(-100%); visibility: hidden; transition: transform 300ms var(--ease-out), visibility 0s linear 300ms; }
+.bar.on { transform: none; visibility: visible; transition: transform 300ms var(--ease-out), visibility 0s; }
+.bar b { font: 500 22px/1 var(--font-display); }
+.bar__room { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; color: var(--muted); text-align: center; }
+.bar .lang { justify-self: end; }
 
 /* ---------- Portada: el anillo ---------- */
-.top { position: absolute; z-index: 5; inset: 0 0 auto 0; display: flex; justify-content: space-between; align-items: baseline; gap: 16px; padding-top: calc(28px + env(safe-area-inset-top, 0px)); font-size: 15px; }
-.top b { font: 800 15px/1 var(--font-display); font-stretch: 150%; text-transform: uppercase; letter-spacing: .01em; }
-.top nav { display: flex; gap: 24px; }
-.hero { position: relative; z-index: 2; height: 100svh; min-height: 640px; overflow: clip; background: var(--bg); }
+.top { position: absolute; z-index: 5; inset: 0 0 auto 0; display: flex; justify-content: space-between; align-items: center; gap: 16px; padding-top: calc(22px + env(safe-area-inset-top, 0px)); font-size: 15px; }
+.top b { font: 500 22px/1 var(--font-display); }
+.top nav { display: flex; gap: 24px; align-items: center; }
+.hero { position: relative; z-index: 2; height: 100svh; min-height: 660px; overflow: clip; background: var(--bg); }
 main { position: relative; z-index: 2; background: var(--bg); }
 .ring { position: absolute; inset: 0; --rx: 39vw; --ry: 34.4svh; will-change: transform; }
-.frame {
-  position: absolute; left: calc(50% + var(--rx) * sin(var(--a))); top: calc(50% - var(--ry) * cos(var(--a)));
-  width: calc(7vw + 3.5vw * (1 - cos(var(--a))) / 2); aspect-ratio: var(--ar, 4 / 3);
-  transform: translate(-50%, -50%) rotate(var(--r)); display: block; background: var(--surface);
-  transition: opacity 300ms var(--ease-out), filter 300ms var(--ease-out), transform 400ms var(--ease-out);
-}
+.frame { position: absolute; left: calc(50% + var(--rx) * sin(var(--a))); top: calc(50% - var(--ry) * cos(var(--a))); width: calc(7vw + 3.5vw * (1 - cos(var(--a))) / 2); aspect-ratio: var(--ar, 4 / 3); transform: translate(-50%, -50%) rotate(var(--r)); display: block; background: var(--surface); transition: opacity 300ms var(--ease-out), transform 400ms var(--ease-out); }
 .frame img { width: 100%; height: 100%; object-fit: cover; }
-.ring.focus .frame { opacity: .45; }
+.ring.focus .frame { opacity: .4; }
 .ring.focus .frame.on { opacity: 1; transform: translate(-50%, -50%) rotate(var(--r)) scale(1.08); }
-.core { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(600px, 80vw); display: grid; justify-items: center; text-align: center; gap: 24px; z-index: 2; }
-.core h1 { font-size: var(--step-hero); line-height: .95; }
-.core h1 .l { display: block; overflow: hidden; padding-bottom: .06em; margin-bottom: -.06em; }
+.core { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); width: min(620px, 80vw); display: grid; justify-items: center; text-align: center; gap: 22px; z-index: 2; }
+.core h1 { font-size: var(--step-hero); line-height: .9; }
+.core h1 .l { display: block; overflow: hidden; padding: .16em 0 .1em; margin: -.16em 0 -.1em; }
 .core h1 .l > span { display: block; }
-.core p { max-width: 40ch; min-height: 3.1em; color: var(--ink); }
-.hero__note { position: absolute; left: 50%; bottom: 24px; transform: translateX(-50%); font-size: var(--step-small); color: var(--muted); white-space: nowrap; }
+.core p { max-width: 42ch; min-height: 3.1em; }
+.hero__note { position: absolute; left: 50%; bottom: 22px; transform: translateX(-50%); font-size: var(--step-small); color: var(--muted); white-space: nowrap; }
 
 /* ---------- La idea ---------- */
 .idea { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--margin); padding-block: 160px; padding-left: 5vw; padding-right: 5vw; }
 .idea__text { grid-column: 7 / 13; padding-top: 6vh; display: grid; gap: 28px; }
 .idea__text h2 { font-size: var(--step-head); }
-.idea__text p { font-size: clamp(1.375rem, 0.9rem + 1.1vw, 2.125rem); line-height: 1.25; text-indent: 3em; }
+.idea__text p { font-size: clamp(1.25rem, .9rem + .9vw, 1.875rem); line-height: 1.3; text-indent: 3em; }
 .idea__pic { grid-column: 1 / 4; grid-row: 1; align-self: end; margin: 0 0 -12vh; }
-.idea__pic img { width: 100%; aspect-ratio: 1; object-fit: cover; filter: brightness(.9) contrast(1.05); }
+.idea__pic img { width: 100%; aspect-ratio: 1; object-fit: cover; }
 .idea__note { grid-column: 1 / 3; grid-row: 2; margin-top: calc(12vh + 96px); font-size: var(--step-small); color: var(--muted); max-width: 22ch; }
 
 /* ---------- Escena: la mesa en 3D ---------- */
 .mesa3d .scene-stage { background: var(--bg); }
-.mesa3d__poster { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.mesa3d__poster { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; transition: opacity 900ms var(--ease-out); }
 .mesa3d canvas { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; transition: opacity 900ms var(--ease-out); }
 .mesa3d.gl canvas { opacity: 1; }
-.mesa3d__poster { transition: opacity 900ms var(--ease-out); }
 .mesa3d.gl .mesa3d__poster { opacity: 0; }
-.mesa3d__head { position: absolute; z-index: 2; top: clamp(20px, 5svh, 52px); left: 0; padding: 12px max(var(--margin), env(safe-area-inset-left, 0px)) 14px; background: rgba(11, 14, 12, .82); }
+.mesa3d__head { position: absolute; z-index: 2; top: clamp(20px, 5svh, 52px); left: 0; padding: 12px max(var(--margin), env(safe-area-inset-left, 0px)) 16px; background: rgba(7, 8, 7, .84); transition: opacity 400ms var(--ease-out), transform 600ms var(--ease-out); }
 .mesa3d__head h2 { font-size: var(--step-head); }
-.mesa3d__head { transition: opacity 400ms var(--ease-out), transform 600ms var(--ease-out); }
-.mesa3d.is-live[data-beat="2"] .mesa3d__head, .mesa3d.is-live[data-beat="3"] .mesa3d__head { opacity: 0; transform: translateY(-12px); }
+.mesa3d.is-live[data-beat="2"] .mesa3d__head, .mesa3d.is-live[data-beat="3"] .mesa3d__head, .mesa3d.is-live[data-beat="4"] .mesa3d__head { opacity: 0; transform: translateY(-12px); }
+.mesa3d__load { margin-top: 8px; font-size: var(--step-small); color: var(--muted); transition: opacity 400ms ease; }
+.mesa3d__load:empty { display: none; }
+.mesa3d.loaded .mesa3d__load { opacity: 0; }
+.mesa3d__flash { position: absolute; inset: 0; z-index: 1; background: #f4f4f2; opacity: 0; pointer-events: none; }
+.mesa3d__flash.go { animation: muzzle 420ms var(--ease-out); }
+@keyframes muzzle { 0% { opacity: .75; } 100% { opacity: 0; } }
 .beats { list-style: none; margin: 0; padding: 0; }
-.mesa3d.is-live .beats { position: absolute; z-index: 2; left: 0; bottom: 0; width: min(640px, 100%); }
-.mesa3d.is-live .beats li {
-  position: absolute; left: 0; bottom: 0; width: 100%;
-  padding: 28px max(var(--margin), env(safe-area-inset-left, 0px)) 32px;
-  background: rgba(11, 14, 12, .82); font-size: var(--step-lead); line-height: 1.2;
-  opacity: 0; visibility: hidden; transform: translateY(16px); transition: opacity 160ms ease, transform 160ms ease, visibility 0s linear 160ms;
-}
-.mesa3d.is-live[data-beat="0"] .beats li:nth-child(1),
-.mesa3d.is-live[data-beat="1"] .beats li:nth-child(2),
-.mesa3d.is-live[data-beat="2"] .beats li:nth-child(3),
-.mesa3d.is-live[data-beat="3"] .beats li:nth-child(4),
-.mesa3d.is-live:not([data-beat]) .beats li:nth-child(1) { opacity: 1; visibility: visible; transform: none; transition: opacity 420ms var(--ease-out) 140ms, transform 620ms var(--ease-out) 140ms, visibility 0s; }
+.mesa3d.is-live .beats { position: absolute; z-index: 2; left: 0; bottom: 0; width: min(660px, 100%); }
+.mesa3d.is-live .beats li { position: absolute; left: 0; bottom: 0; width: 100%; padding: 26px max(var(--margin), env(safe-area-inset-left, 0px)) 30px; background: rgba(7, 8, 7, .84); font: 500 var(--step-lead)/1.15 var(--font-display); opacity: 0; visibility: hidden; transform: translateY(16px); transition: opacity 160ms ease, transform 160ms ease, visibility 0s linear 160ms; }
+.mesa3d.is-live[data-beat="0"] .beats li:nth-child(1), .mesa3d.is-live[data-beat="1"] .beats li:nth-child(2), .mesa3d.is-live[data-beat="2"] .beats li:nth-child(3), .mesa3d.is-live[data-beat="3"] .beats li:nth-child(4), .mesa3d.is-live[data-beat="4"] .beats li:nth-child(5), .mesa3d.is-live:not([data-beat]) .beats li:nth-child(1) { opacity: 1; visibility: visible; transform: none; transition: opacity 420ms var(--ease-out) 140ms, transform 620ms var(--ease-out) 140ms, visibility 0s; }
 .mesa3d.is-live .mesa3d__poster { position: absolute; inset: 0; height: 100%; }
 .mesa3d.is-rest { padding-block: var(--gap-section) 0; }
 .mesa3d.is-rest .scene-stage, html:not(.js) .mesa3d .scene-stage { display: grid; gap: 32px; }
-.mesa3d.is-rest .mesa3d__head, html:not(.js) .mesa3d__head { position: static; }
-.mesa3d.is-rest .beats, html:not(.js) .beats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 32px; font-size: var(--step-lead); line-height: 1.25; }
-.mesa3d.is-rest canvas { display: none; }
+.mesa3d.is-rest .mesa3d__head, html:not(.js) .mesa3d__head { position: static; background: none; }
+.mesa3d.is-rest .beats, html:not(.js) .beats { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px 32px; font: 500 var(--step-lead)/1.2 var(--font-display); }
+.mesa3d.is-rest canvas, .mesa3d.is-rest .mesa3d__load, .mesa3d.is-rest .mesa3d__flash { display: none; }
 
-/* ---------- Diez días: fila de momentos ---------- */
+/* ---------- Dos semanas: fila de momentos ---------- */
 .days { padding-block: var(--gap-section) 0; }
-.days__top { display: flex; justify-content: space-between; align-items: end; gap: 16px; }
+.days__top { display: flex; justify-content: flex-start; align-items: end; gap: 40px; }
 .days__top h2 { font-size: var(--step-head); }
 .days__nav { display: flex; gap: 8px; }
 .days__nav button { width: 48px; height: 48px; border: 0; border-radius: 0; background: var(--ink); color: var(--bg); font: 500 22px/1 var(--font-text); cursor: pointer; transition: transform var(--t-press) var(--ease-out), opacity 200ms ease; }
@@ -155,50 +142,88 @@ main { position: relative; z-index: 2; background: var(--bg); }
 .days__nav button:disabled { opacity: .3; cursor: default; }
 .days__bar { margin-top: 24px; height: 6px; }
 .days__bar > span { display: block; height: 100%; background: var(--surface-2); overflow: hidden; }
-.days__bar > span > span { display: block; height: 100%; background: var(--ink); transform-origin: 0 50%; transform: scaleX(.14); transition: transform 200ms linear; }
-.days__row {
-  display: flex; gap: 32px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none;
-  margin-top: 40px; padding-left: max(var(--margin), env(safe-area-inset-left, 0px)); padding-right: max(var(--margin), env(safe-area-inset-right, 0px));
-  scroll-padding-left: max(var(--margin), env(safe-area-inset-left, 0px));
-}
+.days__bar > span > span { display: block; height: 100%; background: var(--ink); transform-origin: 0 50%; transform: scaleX(.12); transition: transform 200ms linear; }
+.days__row { display: flex; gap: 32px; overflow-x: auto; scroll-snap-type: x mandatory; scrollbar-width: none; margin-top: 40px; padding-left: max(var(--margin), env(safe-area-inset-left, 0px)); padding-right: max(var(--margin), env(safe-area-inset-right, 0px)); scroll-padding-left: max(var(--margin), env(safe-area-inset-left, 0px)); }
 .days__row::-webkit-scrollbar { display: none; }
 .moment { flex: none; width: 300px; scroll-snap-align: start; display: flex; flex-direction: column; }
-.moment h3 { font: 600 var(--step-body)/1.25 var(--font-text); font-stretch: 100%; text-transform: none; letter-spacing: 0; }
-.moment p { margin-top: 8px; font-size: var(--step-body); color: var(--muted); }
+.moment p { margin-top: 8px; color: var(--muted); }
 .moment figure { margin: var(--gap, 100px) 0 0; overflow: clip; background: var(--surface); }
 .moment img { width: 100%; aspect-ratio: 4 / 5; object-fit: cover; transition: transform 700ms var(--ease-soft); }
 @media (hover: hover) and (pointer: fine) { .moment:hover img { transform: scale(1.04); } }
 
-/* ---------- Real o fogueo: un control, a lo grande ---------- */
-.shot { position: relative; margin-top: var(--gap-section); min-height: 92svh; overflow: clip; background: var(--accent); color: #fff; transition: background-color 500ms var(--ease-out); }
+/* ---------- La evolución ---------- */
+.evo { padding-block: var(--gap-section) 0; }
+.evo__head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--margin); align-items: end; margin-bottom: 72px; }
+.evo__head h2 { font-size: var(--step-head); }
+.evo__head p { color: var(--muted); max-width: 44ch; }
+.line { display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 9fr); gap: var(--margin); padding-block: 48px; }
+.line + .line { margin-top: 24px; }
+.line__head h3 { font: 500 clamp(1.75rem, 1rem + 2vw, 3rem)/1 var(--font-display); }
+.line__head p { margin-top: 12px; font-size: var(--step-small); color: var(--muted); }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 20px; }
+.step { display: grid; align-content: start; gap: 14px; }
+.step figure { margin: 0; aspect-ratio: 4 / 3; overflow: clip; background: var(--surface); }
+.step img { width: 100%; height: 100%; object-fit: cover; }
+.step .ghost { width: 100%; height: 100%; display: grid; place-items: center; padding: 20px; text-align: center; font: 500 italic clamp(1.125rem, .9rem + .5vw, 1.5rem)/1.2 var(--font-display); color: var(--muted); background: var(--surface); }
+.step p { font-size: var(--step-body); }
+
+/* ---------- Raül aprende a disparar ---------- */
+.anim { padding-block: var(--gap-section) 0; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 var(--margin); align-items: start; }
+.anim__head { grid-column: 1 / -1; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--margin); align-items: end; margin-bottom: 56px; }
+.anim__head h2 { font-size: var(--step-head); }
+.anim__head p { color: var(--muted); max-width: 46ch; }
+.anim__pair { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 0 var(--margin); align-items: start; }
+.anim__film { grid-column: 1 / 8; position: sticky; top: 14vh; margin: 0; }
+.anim__film video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--surface); }
+.anim__film figcaption { margin-top: 12px; font-size: var(--step-small); color: var(--muted); }
+.versions { grid-column: 9 / 13; list-style: none; margin: 0; padding: 4vh 0 16vh; display: grid; gap: 22px; }
+.versions li { display: grid; grid-template-columns: 3.2ch minmax(0, 1fr); gap: 14px; color: var(--muted); transition: color 300ms ease; }
+.versions li b { font: 500 var(--step-small)/1.6 var(--font-text); color: var(--brass); }
+.versions li.on { color: var(--ink); }
+.anim__facts { grid-column: 1 / -1; margin-top: 96px; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--margin); }
+.anim__facts div { display: grid; gap: 6px; }
+.anim__facts b { font: 500 clamp(2rem, 1.2rem + 2.2vw, 3.5rem)/1 var(--font-display); }
+.anim__facts span { color: var(--muted); font-size: var(--step-small); }
+.scrub { grid-column: 1 / -1; margin-top: 120px; display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--margin); align-items: center; }
+.scrub__view { position: relative; aspect-ratio: 16 / 9; background: #3a3a3a; overflow: clip; }
+.scrub__view img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0; transition: opacity 120ms linear; }
+.scrub__view img.on { opacity: 1; }
+.scrub__ctl { display: grid; gap: 18px; }
+.scrub__ctl h3 { font: 500 clamp(1.75rem, 1rem + 2vw, 3rem)/1 var(--font-display); }
+.scrub__ctl p { color: var(--muted); }
+.scrub__ctl output { font: 500 var(--step-lead)/1 var(--font-display); }
+.scrub input[type="range"] { width: 100%; accent-color: var(--accent); height: 32px; cursor: pointer; }
+.hands { grid-column: 1 / -1; margin-top: 40px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.hands figure { margin: 0; }
+.hands img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+.hands figcaption { margin-top: 8px; font-size: var(--step-small); color: var(--muted); }
+.anim__second { grid-column: 1 / -1; margin-top: 120px; display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: var(--margin); align-items: center; }
+.anim__second h3 { font: 500 clamp(1.75rem, 1rem + 2vw, 3rem)/1.05 var(--font-display); }
+.anim__second p { margin-top: 16px; color: var(--muted); max-width: 40ch; }
+.anim__second video { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; background: var(--surface); }
+
+/* ---------- Real o fogueo ---------- */
+.shot { position: relative; margin-top: var(--gap-section); min-height: 92svh; overflow: clip; background: var(--real); color: #fff; transition: background-color 500ms var(--ease-out); }
 .shot[data-mode="fogueo"] { background: var(--blank); }
-.shot__head { position: relative; z-index: 2; padding-top: 48px; display: grid; gap: 14px; max-width: 46ch; }
-.shot__head h2 { font-size: clamp(1.75rem, 2.6vw, 2.5rem); }
-.shot__head p { font-size: 17px; }
-.switch {
-  position: absolute; right: -9vw; bottom: 12svh; z-index: 1;
-  font-size: clamp(56px, 7.8vw, 128px);
-  display: grid; grid-template-columns: 1fr 1fr; width: 9.4em; height: 3.4em;
-  padding: .28em; border: 0; border-radius: 0; background: #0b0e0c; cursor: pointer; color: #fff;
-}
-.switch__knob { position: absolute; top: .28em; left: .28em; width: calc(50% - .28em); height: calc(100% - .56em); background: #fff; transition: transform 520ms cubic-bezier(.34, 1.3, .64, 1); }
+.shot__head { position: relative; z-index: 2; padding-top: 56px; display: grid; gap: 16px; max-width: 46ch; }
+.shot__head h2 { font-size: clamp(2.25rem, 3.4vw, 3.5rem); }
+.switch { position: absolute; right: -9vw; bottom: 12svh; z-index: 1; font-size: clamp(56px, 7.8vw, 128px); display: grid; grid-template-columns: 1fr 1fr; width: 9.4em; height: 3.4em; padding: .28em; border: 0; border-radius: 0; background: #050605; cursor: pointer; color: #fff; }
+.switch .switch__knob { position: absolute; top: .28em; left: .28em; width: calc(50% - .28em); height: calc(100% - .56em); background: var(--ink); transition: transform 520ms cubic-bezier(.34, 1.3, .64, 1); }
 .shot[data-mode="fogueo"] .switch__knob { transform: translateX(100%); }
-.switch span:not(.switch__knob) { position: relative; z-index: 1; display: grid; place-items: center; font: 800 .5em/1 var(--font-display); font-stretch: 150%; text-transform: uppercase; transition: color 300ms var(--ease-out); }
-.switch span:first-of-type { color: #0b0e0c; }
-.shot[data-mode="fogueo"] .switch span:first-of-type { color: #fff; }
-.shot[data-mode="fogueo"] .switch span:last-of-type { color: #0b0e0c; }
-.switch:active .switch__knob { transform: scale(.98); }
-.shot[data-mode="fogueo"] .switch:active .switch__knob { transform: translateX(100%) scale(.98); }
+.switch span:not(.switch__knob) { position: relative; z-index: 1; display: grid; place-items: center; font: 500 .52em/1 var(--font-display); transition: color 300ms var(--ease-out); }
+.switch span:nth-child(2) { color: #050605; }
+.shot[data-mode="fogueo"] .switch span:nth-child(2) { color: #fff; }
+.shot[data-mode="fogueo"] .switch span:nth-child(3) { color: #050605; }
 .shot__hint { position: absolute; left: max(var(--margin), env(safe-area-inset-left, 0px)); bottom: 32px; z-index: 2; font-size: var(--step-small); }
 
-/* ---------- El taller: una tabla a un solo tamaño ---------- */
+/* ---------- El taller ---------- */
 .lineup { margin-top: var(--gap-section); }
 .lineup h2 { font-size: var(--step-head); margin-bottom: 24px; }
 .lineup__table { width: 100%; border-collapse: collapse; font-size: clamp(20px, 2.1vw, 30px); line-height: 1.5; }
-.lineup__table th { text-align: left; font-weight: 400; color: #ef5a62; padding: 72px 0 20px; position: sticky; top: 0; background: var(--bg); z-index: 1; }
+.lineup__table th { text-align: left; font: 500 italic 1em/1.5 var(--font-display); color: #ef5a62; padding: 72px 0 20px; position: sticky; top: 56px; background: var(--bg); z-index: 1; }
 .lineup__table td { padding: 0; vertical-align: baseline; }
 .lineup__table td:nth-child(1) { width: 33%; }
-.lineup__table td:nth-child(2) { width: 18%; color: var(--muted); }
+.lineup__table td:nth-child(2) { width: 16%; color: var(--muted); }
 .lineup__table td:nth-child(3) { width: 15%; text-align: right; padding-right: 3%; }
 .lineup__table td:nth-child(4) { color: var(--muted); }
 .lineup__table tr.row td { transition: color 200ms ease; }
@@ -207,119 +232,66 @@ main { position: relative; z-index: 2; background: var(--bg); }
 /* ---------- Las cifras ---------- */
 .figures { padding-block: 18vh; display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); column-gap: var(--margin); }
 .figures__list { grid-column: 2 / 8; }
-.figures__list h2 { font-size: clamp(1.5rem, 1.2rem + .8vw, 1.75rem); margin: 0 0 56px 196px; }
+.figures__list h2 { font-size: clamp(2rem, 1.4rem + 1.6vw, 3rem); margin: 0 0 56px 196px; }
 .figures dl { margin: 0; display: grid; gap: 28px; }
 .figures dl div { display: grid; grid-template-columns: 172px minmax(0, 1fr); column-gap: 24px; align-items: baseline; }
-.figures dt { text-align: right; font: 500 clamp(1.75rem, 1.5rem + .5vw, 2rem)/1 var(--font-text); font-variant-numeric: tabular-nums; }
+.figures dt { text-align: right; font: 500 clamp(1.75rem, 1.5rem + .6vw, 2.25rem)/1 var(--font-display); font-variant-numeric: lining-nums tabular-nums; }
 .figures dd { margin: 0; color: var(--muted); max-width: 40ch; }
 .figures__pic { grid-column: 9 / 12; margin: 80px 0 0; }
 .figures__pic img { width: 100%; aspect-ratio: 1; object-fit: cover; }
 
-/* ---------- De cerca: tablero ---------- */
+/* ---------- De cerca ---------- */
 .board { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); grid-auto-rows: 104px; gap: 8px; padding: 0 10px; }
 .tile { position: relative; overflow: clip; background: var(--surface); }
 .tile > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
 .tile__cap { position: absolute; left: 20px; bottom: 18px; right: 20px; z-index: 1; display: grid; gap: 2px; }
-.tile__cap b { font-weight: 500; font-size: 18px; }
+.tile__cap b { font-weight: 500; font-size: var(--step-body); }
 .tile__cap span { font-size: 15px; color: var(--muted); }
-.tile.has-scrim .tile__cap { padding: 12px 14px; left: 10px; bottom: 10px; right: auto; background: rgba(11, 14, 12, .82); }
-.t-head { grid-column: 1 / 7; grid-row: 1 / 3; background: var(--felt); padding: 28px; }
-.t-head h2 { font-size: clamp(2.25rem, 4vw, 3.75rem); }
+.tile.has-scrim .tile__cap { padding: 12px 14px; left: 10px; bottom: 10px; right: auto; background: rgba(7, 8, 7, .84); }
+.t-head { grid-column: 1 / 7; grid-row: 1 / 3; background: var(--surface-2); padding: 28px; }
+.t-head h2 { font-size: clamp(2.5rem, 4.4vw, 4.25rem); }
 .t-arma { grid-column: 7 / 13; grid-row: 1 / 5; }
-.t-real { grid-column: 1 / 4; grid-row: 3 / 5; background: #2a1215; }
-.t-fogueo { grid-column: 4 / 7; grid-row: 3 / 5; background: #132230; }
+.t-real { grid-column: 1 / 4; grid-row: 3 / 5; background: #1d0a0c; }
+.t-fogueo { grid-column: 4 / 7; grid-row: 3 / 5; background: #0b1823; }
 .t-balas { grid-column: 1 / 4; grid-row: 5 / 9; }
 .t-aro { grid-column: 4 / 7; grid-row: 5 / 7; background: var(--surface-2); }
-.t-tubos { grid-column: 4 / 7; grid-row: 7 / 9; background: #101511; }
-.t-tanque { grid-column: 7 / 13; grid-row: 5 / 9; }
+.t-tubos { grid-column: 4 / 7; grid-row: 7 / 9; background: #0c100d; }
+.t-raul { grid-column: 7 / 13; grid-row: 5 / 9; }
 .t-aro svg { position: absolute; right: -18%; top: -26%; width: 92%; height: auto; color: var(--brass); }
 .t-tubos canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
 .wave { position: absolute; left: -6%; right: -30%; top: 12%; height: 52%; display: block; }
-.wave img { width: 100%; height: 100%; object-fit: fill; }
+.wave img { width: 100%; height: 100%; object-fit: fill; opacity: .9; }
 .play { position: absolute; z-index: 2; top: 16px; right: 16px; width: 52px; height: 52px; border: 0; border-radius: 0; background: var(--ink); color: var(--bg); cursor: pointer; display: grid; place-items: center; transition: transform var(--t-press) var(--ease-out); }
 .play:active { transform: scale(.94); }
 .play svg { width: 18px; height: 18px; }
 
-/* ---------- La mesa jugable ---------- */
-.table { padding-block: var(--gap-section) 0; }
-.table__head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: var(--margin); align-items: end; margin-bottom: 48px; }
-.table__head h2 { font-size: var(--step-head); }
-.table__head > div { display: grid; gap: 20px; }
-.rules { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
-.rules b { font-weight: 500; }
-.game { display: grid; gap: 18px; padding: clamp(16px, 2.5vw, 32px); background: var(--felt); }
-.game.flash { animation: flash 520ms var(--ease-out); }
-.game.shake { animation: shake 360ms var(--ease-out); }
-@keyframes flash { 0% { background: #6b141b; } }
-@keyframes shake { 20% { transform: translateX(-6px); } 45% { transform: translateX(5px); } 70% { transform: translateX(-2px); } }
-.side { display: grid; grid-template-columns: 10rem minmax(0, 1fr) auto; gap: 16px; align-items: center; padding: 14px 16px; transition: background-color 300ms var(--ease-out); }
-.side.active { background: #263a2d; }
-.side__name { font: 800 1.25rem/1 var(--font-display); font-stretch: 150%; text-transform: uppercase; }
-.side__name small { display: block; margin-top: 6px; font: 400 var(--step-small)/1.3 var(--font-text); font-stretch: 100%; text-transform: none; color: var(--muted); }
-.lives { display: flex; gap: 6px; }
-.life { width: 12px; height: 26px; background: var(--brass); transition: opacity 300ms var(--ease-out), transform 300ms var(--ease-out); }
-.life.off { opacity: .18; transform: scaleY(.6); }
-.items { display: flex; flex-wrap: wrap; gap: 8px; min-width: 0; }
-.item { display: inline-flex; align-items: center; gap: 8px; padding: 9px 12px; border: 0; background: #2f4637; color: var(--ink); cursor: pointer; font: 500 var(--step-small)/1 var(--font-text); transition: transform var(--t-press) var(--ease-out), background-color var(--t-hover) ease; animation: item-in 360ms var(--ease-out) both; }
-@keyframes item-in { from { opacity: 0; transform: translateY(6px) scale(.96); } }
-.item:active:not(:disabled) { transform: scale(.96); }
-.item:disabled { opacity: .5; cursor: default; }
-.item.steal { background: var(--accent); }
-@media (hover: hover) and (pointer: fine) { .item:hover:not(:disabled) { background: #3b5745; } }
-.empty { font-size: var(--step-small); color: var(--muted); }
-.center { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 28px; align-items: center; padding: 8px 16px; }
-.center svg { width: clamp(120px, 12vw, 160px); height: auto; color: var(--brass); }
-.center .needle { transition: transform 700ms var(--ease-in-out); transform-origin: 50px 50px; }
-.panel { display: grid; gap: 14px; min-width: 0; }
-.state { font: 800 clamp(1.5rem, 2.6vw, 2.25rem)/1 var(--font-display); font-stretch: 150%; text-transform: uppercase; }
-.score { color: var(--muted); }
-.score b { color: var(--ink); font-weight: 500; }
-.mag { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; min-height: 30px; }
-.shell { width: 12px; height: 30px; border-radius: 6px 6px 2px 2px; background: #3a4d40; animation: shell-in 420ms var(--ease-out) both; }
-.shell.live { background: var(--accent); }
-.shell.blank { background: #6fa9d4; }
-@keyframes shell-in { from { opacity: 0; transform: translateY(-10px); } }
-.mag .note { margin-left: 10px; font-size: var(--step-small); color: var(--muted); }
-.msg { min-height: 3.1em; }
-.msg em { font-style: normal; font-weight: 500; color: #8cc0e6; margin-right: 8px; }
-.actions { display: flex; flex-wrap: wrap; gap: 10px; }
-.actions .button.ghost { background: #2f4637; color: var(--ink); }
-@media (hover: hover) and (pointer: fine) { .actions .button.ghost:hover { background: #3b5745; } }
-.game__foot { display: flex; justify-content: space-between; align-items: start; gap: 12px; flex-wrap: wrap; font-size: var(--step-small); color: var(--muted); }
-.game__foot summary { cursor: pointer; color: var(--ink); font-weight: 500; }
-.game__foot ol { margin: 10px 0 0; padding-left: 22px; max-height: 180px; overflow: auto; }
-.toggle { background: none; border: 0; color: var(--ink); font: 500 var(--step-small)/1 var(--font-text); padding: 10px 0; cursor: pointer; text-decoration: underline; text-underline-offset: .2em; }
-
-/* ---------- El equipo: panel ---------- */
-.team { margin: var(--gap-section) 20px 0; position: relative; z-index: 2; min-height: 110svh; overflow: clip; background: var(--surface); display: grid; grid-template-columns: minmax(0, 63fr) minmax(0, 37fr); }
+/* ---------- El equipo ---------- */
+.team { margin: var(--gap-section) 20px 0; min-height: 110svh; overflow: clip; background: var(--surface); display: grid; grid-template-columns: minmax(0, 63fr) minmax(0, 37fr); }
 .team__left { padding: 56px; display: flex; flex-direction: column; gap: 48px; }
-.team__left h2 { font-size: clamp(2.25rem, 4vw, 4rem); line-height: .98; }
+.team__left h2 { font-size: clamp(2.5rem, 4.6vw, 4.5rem); line-height: .98; }
 .team__shape { width: 38vw; aspect-ratio: 1; margin-top: auto; margin-bottom: -8vw; clip-path: circle(50%); background: var(--bg); }
 .team__shape video { width: 100%; height: 100%; object-fit: cover; }
 .team__right { padding: 56px 56px 56px 0; display: flex; flex-direction: column; gap: 64px; }
 .team__block { max-width: 320px; display: grid; gap: 12px; }
-.team__block h3 { font: 500 22px/1.2 var(--font-text); font-stretch: 100%; text-transform: none; letter-spacing: 0; }
-.team__block p { font-size: var(--step-body); color: var(--muted); }
+.team__block h3 { font: 500 24px/1.2 var(--font-display); }
+.team__block p { color: var(--muted); }
 .team__block p b { color: var(--ink); font-weight: 500; }
-.team__right .button { align-self: flex-start; }
 
-/* ---------- Pie: telón ---------- */
-.foot { position: sticky; bottom: 0; z-index: 1; min-height: 100svh; background: var(--paper); color: var(--paper-ink); display: grid; grid-template-rows: auto 1fr auto; padding-top: 40px; padding-bottom: 20px; }
+/* ---------- Pie ---------- */
+.foot { position: relative; z-index: 2; min-height: 76svh; background: var(--bg); display: grid; grid-template-rows: auto 1fr auto; padding-top: 120px; padding-bottom: 20px; }
 .foot__cols { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--margin); font-size: 15px; }
-.foot__cols ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; align-content: start; color: var(--paper-muted); }
-.foot__cols li:first-child { color: var(--paper-ink); font-weight: 500; }
-.foot__cols a { color: var(--paper-ink); }
+.foot__cols ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; align-content: start; color: var(--muted); }
+.foot__cols li:first-child { color: var(--ink); font-weight: 500; }
 .foot__mark { width: 100%; height: auto; display: block; }
-.foot__mark text { font-family: var(--font-display); font-weight: 800; font-stretch: 150%; fill: var(--paper-ink); }
-.foot__legal { margin-top: 20px; font-size: 13px; color: var(--paper-muted); }
-.spacer { height: var(--gap-section); position: relative; z-index: 2; background: var(--bg); }
+.foot__mark text { font-family: var(--font-display); font-weight: 500; fill: var(--ink); }
+.foot__legal { margin-top: 20px; display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; font-size: var(--step-small); color: var(--muted); }
 
 /* ---------- Movimiento ---------- */
 @media (prefers-reduced-motion: no-preference) {
-  .js .frame { opacity: 0; transform: translate(-50%, -50%) rotate(var(--r)) scale(.92); animation: frame-in 900ms var(--ease-expo) forwards; animation-delay: calc(300ms + var(--i) * 70ms); }
-  .js .ring.focus .frame { animation: none; opacity: .45; transform: translate(-50%, -50%) rotate(var(--r)); }
+  .js .frame { opacity: 0; transform: translate(-50%, -50%) rotate(var(--r)) scale(.92); animation: frame-in 900ms var(--ease-expo) forwards; animation-delay: calc(250ms + var(--i) * 70ms); }
+  .js .ring.focus .frame { animation: none; opacity: .4; transform: translate(-50%, -50%) rotate(var(--r)); }
   .js .ring.focus .frame.on { opacity: 1; transform: translate(-50%, -50%) rotate(var(--r)) scale(1.08); }
-  .js .core h1 .l > span { transform: translateY(105%); animation: line-up 900ms var(--ease-expo) forwards; animation-delay: calc(150ms + var(--li) * 110ms); }
+  .js .core h1 .l > span { transform: translateY(105%); animation: line-up 1000ms var(--ease-expo) forwards; animation-delay: calc(120ms + var(--li) * 110ms); }
   .js .core [data-load] { opacity: 0; transform: translateY(12px); animation: rise 500ms var(--ease-out) forwards; animation-delay: 420ms; }
   .js [data-reveal] { opacity: 0; transform: translateY(24px); transition: opacity 600ms var(--ease-out), transform 900ms var(--ease-out); transition-delay: calc(var(--i, 0) * 80ms); }
   .js [data-reveal].in { opacity: 1; transform: none; }
@@ -329,85 +301,76 @@ main { position: relative; z-index: 2; background: var(--bg); }
 @keyframes frame-in { to { opacity: 1; transform: translate(-50%, -50%) rotate(var(--r)); } }
 @keyframes line-up { to { transform: none; } }
 @keyframes rise { to { opacity: 1; transform: none; } }
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; }
-}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: 1ms !important; animation-delay: 0ms !important; transition-duration: 1ms !important; } }
 
 @media (max-width: 900px) {
   .team { margin-inline: 10px; display: flex; flex-direction: column; min-height: 0; }
   .team__left { padding: 32px 20px 0; gap: 32px; }
-  .team__left h2 { font-size: 7vw; }
+  .team__left h2 { font-size: 9vw; }
   .team__right { padding: 32px 20px 0; gap: 32px; }
-  .team__right .button { width: 100%; }
-  .team__shape { order: 3; width: 86vw; margin: 32px auto -21vw; }
+  .team__shape { width: 86vw; margin: 8px auto 0; }
+  .team__right { padding-bottom: 56px; }
+  .foot { min-height: 0; grid-template-rows: auto 96px auto; }
+  .anim__film { grid-column: 1 / -1; position: relative; top: 0; }
+  .versions { grid-column: 1 / -1; margin-top: 40px; padding-bottom: 0; }
+  .anim__facts { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; }
+  .scrub, .anim__second { grid-template-columns: minmax(0, 1fr); }
+  .line { grid-template-columns: minmax(0, 1fr); }
+  .figures { grid-template-columns: minmax(0, 1fr); padding-block: 12vh; }
+  .figures__list { grid-column: 1; }
+  .figures__pic { grid-column: 1; width: 56%; justify-self: end; margin-top: 40px; }
 }
-
-/* ---------- Teléfono ---------- */
 @media (max-width: 767px) {
-  .top nav { gap: 16px; }
-  .top nav a:not(:last-child) { display: none; }
+  .top nav a { display: none; }
+  .bar { grid-template-columns: auto 1fr auto; }
+  .bar__room { text-align: left; }
   .ring { --rx: 66vw; --ry: 66vw; }
   .frame { width: calc(64px + 24px * (1 - cos(var(--a))) / 2); }
   .core { width: calc(100vw - 56px); gap: 16px; }
-  .core h1 { font-size: 10.5vw; }
-  .core p { font-size: 16px; }
+  .core h1 { font-size: 17vw; }
+  .core p { font-size: 18px; }
   .core .button { width: 100%; }
   .hero__note { display: none; }
-
   .idea { grid-template-columns: repeat(10, minmax(0, 1fr)); padding: 96px 20px; row-gap: 32px; }
   .idea__text { grid-column: 1 / -1; padding-top: 0; }
-  .idea__text p { font-size: 22px; text-indent: 0; }
+  .idea__text p { font-size: 21px; text-indent: 0; }
   .idea__pic { grid-column: 4 / -1; grid-row: 2; margin: 0; }
   .idea__pic img { aspect-ratio: 4 / 5; }
   .idea__note { grid-column: 1 / 4; grid-row: 2; align-self: end; margin: 0; }
-
-  .mesa3d.is-live .beats li { font-size: 1.25rem; padding: 20px 16px 24px; }
+  .mesa3d.is-live .beats li { font-size: 1.375rem; padding: 20px 16px 24px; }
   .mesa3d.is-rest .beats { grid-template-columns: minmax(0, 1fr); }
-
   .days__nav { display: none; }
   .days__row { gap: 16px; }
   .moment { width: 72vw; }
   .moment figure { margin-top: calc(var(--gap, 100px) * .4); }
-
+  .evo__head, .anim__head { grid-template-columns: minmax(0, 1fr); }
+  .steps { grid-auto-flow: row; grid-auto-columns: auto; }
+  .hands { grid-template-columns: minmax(0, 1fr); }
   .shot { min-height: 86svh; }
-  .shot__head h2 { font-size: 26px; }
   .shot__head p { font-size: 16px; }
   .switch { font-size: 14vw; right: auto; left: -6vw; bottom: 18svh; }
-
   .lineup__table, .lineup__table tbody, .lineup__table tr, .lineup__table td, .lineup__table th { display: block; width: auto !important; }
   .lineup__table thead { display: none; }
-  .lineup__table th { padding: 48px 0 12px; font-size: 22px; }
+  .lineup__table th { padding: 48px 0 12px; font-size: 24px; }
   .lineup__table tr.row { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 12px; padding-bottom: 18px; }
   .lineup__table tr.row td:nth-child(1) { grid-column: 1 / -1; font-size: 22px; }
   .lineup__table tr.row td:nth-child(2) { font-size: 14px; }
   .lineup__table tr.row td:nth-child(3) { font-size: 14px; text-align: right; padding-right: 0; }
   .lineup__table tr.row td:nth-child(4) { grid-column: 1 / -1; font-size: 15px; }
-
-  .figures { grid-template-columns: minmax(0, 1fr); padding-block: 12vh; }
-  .figures__list { grid-column: 1; }
-  .figures__list h2 { margin-left: 112px; font-size: 22px; }
+  .figures__list h2 { margin-left: 112px; font-size: 28px; }
   .figures dl div { grid-template-columns: 88px minmax(0, 1fr); }
-  .figures dt { font-size: 24px; }
-  .figures dt.long { font-size: 17px; }
-  .figures__pic { grid-column: 1; width: 56%; justify-self: end; margin-top: 40px; }
-
+  .figures dt { font-size: 26px; }
+  .figures dt.long { font-size: 18px; }
   .board { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: 28vw; gap: 6px; padding: 0 6px; }
   .t-head { grid-column: 1 / -1; grid-row: auto / span 2; }
-  .t-head h2 { font-size: 9vw; }
-  .t-arma, .t-tanque, .t-balas { grid-column: 1 / -1; grid-row: auto / span 3; }
+  .t-head h2 { font-size: 11vw; }
+  .t-arma, .t-raul, .t-balas { grid-column: 1 / -1; grid-row: auto / span 3; }
   .t-real, .t-fogueo, .t-aro, .t-tubos { grid-column: auto / span 1; grid-row: auto / span 2; }
   .tile__cap { left: 12px; bottom: 12px; }
   .tile__cap b { font-size: 16px; }
   .tile__cap span { font-size: 14px; }
-
-  .table__head { grid-template-columns: minmax(0, 1fr); }
-  .side { grid-template-columns: minmax(0, 1fr) auto; }
-  .side .items { grid-column: 1 / -1; grid-row: 2; }
-  .center { grid-template-columns: minmax(0, 1fr); justify-items: center; padding: 0; }
-  .panel { width: 100%; }
-
-
   .foot__cols { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 32px; }
+  .foot { min-height: 0; grid-template-rows: auto 96px auto; padding-top: 96px; }
 }
 </style>
 
@@ -422,189 +385,256 @@ main { position: relative; z-index: 2; background: var(--bg); }
   </symbol>
 </svg>
 
+<div class="bar wrap" id="bar">
+  <b>Última Bala</b>
+  <span class="bar__room" id="bar-room"></span>
+  <div class="lang" role="group" aria-label="Idioma"><button type="button" data-lang="es">ES</button><button type="button" data-lang="ca">CA</button></div>
+</div>
+
 <header class="hero" id="inicio">
   <div class="top wrap">
     <b>Última Bala</b>
-    <nav aria-label="Salas"><a class="link" href="#mesa3d">La mesa en 3D</a><a class="link" href="#taller">El taller</a><a class="link" href="#jugar">Jugar</a></nav>
+    <nav aria-label="Salas"><a class="link" href="#mesa3d" data-t="nav1">La mesa en 3D</a><a class="link" href="#evolucion" data-t="nav2">La evolución</a><a class="link" href="#animacion" data-t="nav3">Raül</a>
+      <div class="lang" role="group" aria-label="Idioma"><button type="button" data-lang="es">ES</button><button type="button" data-lang="ca">CA</button></div></nav>
   </div>
   <div class="ring" id="ring">
-    <a class="frame" href="#mesa3d" style="--a:0deg;--r:0deg;--i:0" data-label="El rival: un tanque T-34-85, render"><img src="v2/ring-tanque.webp" alt="Render del tanque T-34-85 al fondo de la mesa." width="800" height="600" fetchpriority="high"></a>
-    <a class="frame" href="#idea" style="--a:30deg;--r:17.7deg;--i:1;--ar:3/4" data-label="La referencia: Buckshot Roulette"><img src="v2/ring-ref.webp" alt="Captura de Buckshot Roulette: la escopeta sobre la mesa de tiza." width="600" height="800"></a>
-    <a class="frame" href="#dias" style="--a:60deg;--r:30deg;--i:2" data-label="El menú: todos los relojes a las 11:29"><img src="v2/ring-reloj.webp" alt="Captura del menú: una pantalla marca la hora 11:29." width="360" height="270"></a>
-    <a class="frame" href="#cerca" style="--a:90deg;--r:30deg;--i:3" data-label="La pistola Luger, render"><img src="v2/ring-arma.webp" alt="Render de la pistola Luger sobre el tapete." width="800" height="600"></a>
-    <a class="frame" href="#real" style="--a:120deg;--r:-30deg;--i:4;--ar:3/4" data-label="Balas reales y de fogueo, render"><img src="v2/ring-balas.webp" alt="Render de balas rojas y azules frente al tanque." width="600" height="800"></a>
-    <a class="frame" href="#taller" style="--a:150deg;--r:-17.7deg;--i:5;--ar:3/4" data-label="Píldoras: +2 vidas o −1 vida"><img src="v2/ring-pildoras.webp" alt="Render del bote de píldoras con cápsulas rojas y blancas." width="600" height="800"></a>
-    <a class="frame" href="#jugar" style="--a:180deg;--r:0deg;--i:6" data-label="La versión final, 15 de octubre"><img src="v2/ring-juego.webp" alt="Captura del juego final: la mesa vista desde la silla del jugador." width="800" height="600"></a>
-    <a class="frame" href="#taller" style="--a:210deg;--r:17.7deg;--i:7" data-label="Esposas: el rival pierde un turno"><img src="v2/ring-esposas.webp" alt="Render de las esposas sobre el tapete." width="800" height="600"></a>
-    <a class="frame" href="#cifras" style="--a:240deg;--r:30deg;--i:8" data-label="Prueba de QA: un disparo de fogueo"><img src="v2/ring-fogueo.webp" alt="Fotograma de prueba: disparo de fogueo apuntando al tanque." width="480" height="360"></a>
-    <a class="frame" href="#taller" style="--a:270deg;--r:-30deg;--i:9" data-label="Lupa: revela la bala actual"><img src="v2/ring-lupa.webp" alt="Render de la lupa sobre el tapete." width="800" height="600"></a>
-    <a class="frame" href="#mesa3d" style="--a:300deg;--r:-30deg;--i:10" data-label="La mesa completa, render"><img src="v2/ring-mesa.webp" alt="Render de la mesa entera bajo la lámpara." width="800" height="600"></a>
+    <a class="frame" href="#mesa3d" style="--a:0deg;--r:0deg;--i:0;--ar:16/9" data-t-lab="r0"><img src="v3/raul-mesa.webp" alt="Render de Raül sentado al otro lado de la mesa." data-t-alt="ra0" width="1600" height="900" fetchpriority="high"></a>
+    <a class="frame" href="#idea" style="--a:30deg;--r:17.7deg;--i:1;--ar:3/4" data-t-lab="r1"><img src="v2/ring-ref.webp" alt="Captura de Buckshot Roulette: la escopeta sobre la mesa de tiza." data-t-alt="ra1" width="600" height="800"></a>
+    <a class="frame" href="#dias" style="--a:60deg;--r:30deg;--i:2" data-t-lab="r2"><img src="v2/ring-reloj.webp" alt="Captura del menú: una pantalla marca la hora 11:29." data-t-alt="ra2" width="360" height="270"></a>
+    <a class="frame" href="#evolucion" style="--a:90deg;--r:30deg;--i:3;--ar:5/4" data-t-lab="r3"><img src="v3/luger-desmontada.webp" alt="Render de la Luger con el cargador suelto." data-t-alt="ra3" width="1350" height="1080"></a>
+    <a class="frame" href="#real" style="--a:120deg;--r:-30deg;--i:4;--ar:3/4" data-t-lab="r4"><img src="v2/ring-balas.webp" alt="Render de balas rojas y azules." data-t-alt="ra4" width="600" height="800"></a>
+    <a class="frame" href="#mesa3d" style="--a:150deg;--r:-17.7deg;--i:5;--ar:4/5" data-t-lab="r5"><img src="v3/raul-apunta-v.webp" alt="Render de Raül apuntando con la pistola." data-t-alt="ra5" width="1080" height="1350"></a>
+    <a class="frame" href="#dias" style="--a:180deg;--r:0deg;--i:6" data-t-lab="r6"><img src="v2/ring-juego.webp" alt="Captura del juego: la mesa vista desde la silla del jugador." data-t-alt="ra6" width="800" height="600"></a>
+    <a class="frame" href="#evolucion" style="--a:210deg;--r:17.7deg;--i:7;--ar:16/9" data-t-lab="r7"><img src="v3/proto-paneles.webp" alt="Captura del primer prototipo en paneles 2D." data-t-alt="ra7" width="480" height="270"></a>
+    <a class="frame" href="#evolucion" style="--a:240deg;--r:30deg;--i:8" data-t-lab="r8"><img src="v2/ring-tanque.webp" alt="Render del tanque T-34-85." data-t-alt="ra8" width="800" height="600"></a>
+    <a class="frame" href="#taller" style="--a:270deg;--r:-30deg;--i:9" data-t-lab="r9"><img src="v2/ring-lupa.webp" alt="Render de la lupa sobre el tapete." data-t-alt="ra9" width="800" height="600"></a>
+    <a class="frame" href="#animacion" style="--a:300deg;--r:-30deg;--i:10;--ar:4/5" data-t-lab="r10"><img src="v3/raul-sien.webp" alt="Render de Raül con la pistola en la sien." data-t-alt="ra10" width="1080" height="1350"></a>
   </div>
   <div class="core">
     <h1><span class="l"><span style="--li:0">Última</span></span><span class="l"><span style="--li:1">Bala</span></span></h1>
-    <p id="core-text" data-load aria-live="polite">Videojuego de clase hecho en Unity 6 en diez días de octubre de 2026. Este es su museo.</p>
-    <a class="button" href="#jugar" data-load>Jugar en la mesa</a>
+    <p id="core-text" data-load data-t="hero" aria-live="polite">Un videojuego de clase hecho en Unity entre el 6 y el 22 de octubre de 2026. Este es el museo de cómo se hizo.</p>
+    <a class="button" href="#idea" data-load data-t="enter">Entrar al museo</a>
   </div>
-  <p class="hero__note">Once marcos, como el aro horario del juego: falta el de las 11.</p>
+  <p class="hero__note" data-t="note">Once marcos, como el aro horario del juego: falta el de las 11.</p>
 </header>
 
 <main>
-  <section class="idea" id="idea" aria-labelledby="t-idea">
+  <section class="idea" id="idea" data-room="room1" aria-labelledby="t-idea">
     <div class="idea__text">
-      <h2 id="t-idea" data-reveal>La idea</h2>
-      <p data-reveal style="--i:1">Todo empezó viendo partidas de Buckshot Roulette. Nos quedamos con lo esencial: una mesa bajo una lámpara, una pistola y un cargador del que se sabe cuántas balas son reales, pero no en qué orden. Le pusimos un tanque como rival, siete objetos con reglas propias y un menú en un aula congelada a las 11:29.</p>
+      <h2 id="t-idea" data-reveal data-t="idea-h">La idea</h2>
+      <p data-reveal style="--i:1" data-t="idea-p">Todo empezó viendo partidas de Buckshot Roulette. Nos quedamos con lo esencial: una mesa bajo una lámpara, una pistola y un cargador del que se sabe cuántas balas son reales, pero no en qué orden. Al otro lado sentamos a un profesor del instituto, Raül, y el menú lo llevamos a un aula congelada a las 11:29.</p>
     </div>
-    <figure class="idea__pic shutter"><img src="v2/ring-ref.webp" alt="Captura de Buckshot Roulette: la escopeta sobre la mesa gastada." width="600" height="800" loading="lazy"></figure>
-    <p class="idea__note">Buckshot Roulette, de Mike Klubnika. La referencia de la que salió todo; la captura es solo para la clase.</p>
+    <figure class="idea__pic shutter"><img src="v2/ring-ref.webp" alt="Captura de Buckshot Roulette: la escopeta sobre la mesa gastada." data-t-alt="ra1" width="600" height="800" loading="lazy"></figure>
+    <p class="idea__note" data-t="idea-n">Buckshot Roulette, de Mike Klubnika. La referencia de la que salió todo; la captura es solo para la clase.</p>
   </section>
 
-  <section class="scene mesa3d" id="mesa3d" data-scene="mesa3d" aria-labelledby="t-mesa3d">
+  <section class="scene mesa3d" id="mesa3d" data-scene="mesa3d" data-room="room2" aria-labelledby="t-mesa3d">
     <div class="scene-stage">
-      <img class="mesa3d__poster" src="v2/poster-escena.webp" alt="Render de la mesa desde la silla del jugador, con el tanque al fondo." width="1600" height="900" loading="lazy">
-      <div class="mesa3d__head"><h2 id="t-mesa3d">La mesa en 3D</h2></div>
+      <img class="mesa3d__poster" src="v3/raul-mesa.webp" alt="Render de la mesa desde la silla del jugador, con Raül al otro lado." data-t-alt="ra0" width="1600" height="900" loading="lazy">
+      <div class="mesa3d__flash" id="flash" aria-hidden="true"></div>
+      <div class="mesa3d__head"><h2 id="t-mesa3d" data-t="m3d-h">La mesa en 3D</h2><p class="mesa3d__load" id="m3d-load" aria-live="polite"></p></div>
       <ol class="beats">
-        <li>Una lámpara sobre una mesa verde. En la sala no se ve nada más.</li>
-        <li>Dos jugadores, uno a cada lado, y una cruz para dispararse a uno mismo.</li>
-        <li>Una pistola Luger y un cargador de cuatro a ocho balas.</li>
-        <li>Al otro lado, el rival: un tanque T-34-85.</li>
+        <li data-t="b0">Una lámpara sobre una mesa verde. En la sala no se ve nada más.</li>
+        <li data-t="b1">Al otro lado se sienta el rival: el profesor Raül.</li>
+        <li data-t="b2">Coge la pistola y apunta a los ojos del jugador.</li>
+        <li data-t="b3">Fotograma 55: dispara.</li>
+        <li data-t="b4">Y la deja sobre la mesa. ¿Era real o de fogueo?</li>
       </ol>
     </div>
   </section>
 
-  <section class="days" id="dias" aria-labelledby="t-dias">
+  <section class="days" id="dias" data-room="room3" aria-labelledby="t-dias">
     <div class="days__top wrap">
-      <h2 id="t-dias">Diez días</h2>
-      <div class="days__nav"><button type="button" id="d-prev" aria-label="Momento anterior">←</button><button type="button" id="d-next" aria-label="Momento siguiente">→</button></div>
+      <h2 id="t-dias" data-t="days-h">Dos semanas</h2>
+      <div class="days__nav"><button type="button" id="d-prev" aria-label="Anterior" data-t-label="prev">←</button><button type="button" id="d-next" aria-label="Siguiente" data-t-label="next">→</button></div>
     </div>
     <div class="days__bar wrap" aria-hidden="true"><span><span id="d-bar"></span></span></div>
-    <div class="days__row" id="d-row" tabindex="0" aria-label="Momentos del proyecto, de izquierda a derecha">
-      <article class="moment" style="--gap:96px"><h3>Primero, mirar</h3><p>Partidas de Buckshot Roulette como referencia: la mesa, la escopeta y las casillas de objetos.</p><figure><img src="v2/ring-ref.webp" alt="Captura de Buckshot Roulette." width="600" height="800" loading="lazy"></figure></article>
-      <article class="moment" style="--gap:132px"><h3>Después, el menú</h3><p>Semestre Final: un aula con folios en el tablón y todos los relojes parados a las 11:29.</p><figure><img src="v2/dia-menu.webp" alt="Captura del menú: folios de jugar, ajustes y créditos en un tablón." width="216" height="270" loading="lazy"></figure></article>
-      <article class="moment" style="--gap:84px"><h3>6 de octubre, montar</h3><p>Proyecto en Unity 6, la mesa, los objetos físicos y la primera compilación. 31 registros.</p><figure><img src="v2/dia-montar.webp" alt="Render de la mesa vista desde arriba con todos los objetos." width="720" height="900" loading="lazy"></figure></article>
-      <article class="moment" style="--gap:140px"><h3>8 de octubre, armar</h3><p>La pistola con su cargador, luz para cada modelo y una cámara cinemática. 17 registros.</p><figure><img src="v2/dia-armar.webp" alt="Render de la pistola vista desde arriba." width="720" height="900" loading="lazy"></figure></article>
-      <article class="moment" style="--gap:104px"><h3>13 de octubre, disparar</h3><p>Disparo sincronizado con el audio, fogonazo y efectos de impacto. 6 registros.</p><figure><img src="v2/dia-disparar.webp" alt="Render de balas reales y de fogueo frente al tanque." width="720" height="900" loading="lazy"></figure></article>
-      <article class="moment" style="--gap:120px"><h3>15 de octubre, pulir</h3><p>Auditoría de modelos, poses del rival y pantalla de victoria. 29 registros.</p><figure><img src="v2/dia-pulir.webp" alt="Render del tanque bajo la lámpara." width="720" height="900" loading="lazy"></figure></article>
-      <article class="moment" style="--gap:90px"><h3>Y por último, la entrega</h3><p>UltimaBala.exe para Windows: dos jugadores en el mismo ordenador.</p><figure><img src="v2/dia-entrega.webp" alt="Captura del juego final desde la silla del jugador." width="576" height="720" loading="lazy"></figure></article>
+    <div class="days__row" id="d-row" tabindex="0" aria-labelledby="t-dias">
+      <article class="moment" style="--gap:96px"><h3 data-t="d1h">Primero, mirar</h3><p data-t="d1p">Partidas de Buckshot Roulette como referencia: la mesa, la escopeta y las casillas de objetos.</p><figure><img src="v2/ring-ref.webp" alt="Captura de Buckshot Roulette." data-t-alt="ra1" width="600" height="800" loading="lazy"></figure></article>
+      <article class="moment" style="--gap:132px"><h3 data-t="d2h">Un prototipo en 2D</h3><p data-t="d2p">Paneles con la foto de una pistola: las reglas funcionaron antes que la mesa.</p><figure><img src="v3/proto-paneles.webp" alt="Captura del prototipo en paneles 2D." data-t-alt="ra7" width="480" height="270" loading="lazy"></figure></article>
+      <article class="moment" style="--gap:84px"><h3 data-t="d3h">6 de octubre, montar</h3><p data-t="d3p">Proyecto en Unity 6, la mesa, los objetos físicos y la primera compilación. 31 registros.</p><figure><img src="v2/dia-montar.webp" alt="Render de la mesa vista desde arriba." data-t-alt="rdm" width="720" height="900" loading="lazy"></figure></article>
+      <article class="moment" style="--gap:140px"><h3 data-t="d4h">8 de octubre, armar y el menú</h3><p data-t="d4p">La pistola con su cargador, la cámara cinemática y el menú principal v1. 17 registros.</p><figure><img src="v2/dia-menu.webp" alt="Captura del menú: folios en un tablón." data-t-alt="rdme" width="216" height="270" loading="lazy"></figure></article>
+      <article class="moment" style="--gap:104px"><h3 data-t="d5h">13 de octubre, disparar</h3><p data-t="d5p">Disparo sincronizado con el audio, fogonazo y efectos de impacto. 6 registros.</p><figure><img src="v2/dia-disparar.webp" alt="Render de balas reales y de fogueo." data-t-alt="rdd" width="720" height="900" loading="lazy"></figure></article>
+      <article class="moment" style="--gap:120px"><h3 data-t="d6h">15 de octubre, pulir</h3><p data-t="d6p">Auditoría de modelos, pantalla de victoria y el ejecutable para Windows. 29 registros.</p><figure><img src="v2/dia-entrega.webp" alt="Captura del juego desde la silla del jugador." data-t-alt="ra6" width="576" height="720" loading="lazy"></figure></article>
+      <article class="moment" style="--gap:90px"><h3 data-t="d7h">20 de octubre, llega Raül</h3><p data-t="d7p">El modelo de Blender del profesor sustituye al rival provisional.</p><figure><img src="v3/prev-jugador_001.webp" alt="Vista previa de Blender: Raül sentado con la pistola en la mesa." data-t-alt="rp1" width="640" height="360" loading="lazy"></figure></article>
+      <article class="moment" style="--gap:124px"><h3 data-t="d8h">22 de octubre, Raül dispara</h3><p data-t="d8p">Dos animaciones: disparar al jugador y dispararse a sí mismo.</p><figure><img src="v3/prev-jugador_055.webp" alt="Vista previa de Blender: Raül disparando." data-t-alt="rp55" width="640" height="360" loading="lazy"></figure></article>
     </div>
   </section>
 
-  <section class="shot wrap" id="real" data-mode="real" aria-labelledby="t-real">
+  <section class="evo wrap" id="evolucion" data-room="room4" aria-labelledby="t-evo">
+    <div class="evo__head">
+      <h2 id="t-evo" data-reveal data-t="evo-h">La evolución</h2>
+      <p data-reveal style="--i:1" data-t="evo-p">Ningún modelo llegó a la mesa a la primera. Así cambiaron las tres piezas principales, de la primera versión a la última.</p>
+    </div>
+    <article class="line">
+      <div class="line__head"><h3 data-t="l1h">El rival</h3><p data-t="l1s">Cuatro versiones</p></div>
+      <ol class="steps">
+        <li class="step" data-reveal><figure class="shutter"><img src="v3/proto-paneles.webp" alt="Prototipo en paneles 2D." data-t-alt="ra7" width="480" height="270" loading="lazy"></figure><p data-t="l1a">Prototipo: un panel con la foto de una pistola y nadie al otro lado.</p></li>
+        <li class="step" data-reveal style="--i:1"><figure class="shutter"><img src="v2/ring-tanque.webp" alt="Render del tanque T-34-85." data-t-alt="ra8" width="800" height="600" loading="lazy"></figure><p data-t="l1b">Primera mesa 3D: un tanque T-34-85 como rival provisional.</p></li>
+        <li class="step" data-reveal style="--i:2"><figure><span class="ghost" data-t="l1g">Sin imagen en el museo</span></figure><p data-t="l1c">Después, un personaje de broma de los compañeros, también provisional.</p></li>
+        <li class="step" data-reveal style="--i:3"><figure class="shutter"><img src="v3/raul-mesa.webp" alt="Render de Raül sentado a la mesa." data-t-alt="ra0" width="1600" height="900" loading="lazy"></figure><p data-t="l1d">El definitivo: el profesor Raül, con un rig de 661 huesos.</p></li>
+      </ol>
+    </article>
+    <article class="line">
+      <div class="line__head"><h3 data-t="l2h">La pistola</h3><p data-t="l2s">Tres versiones</p></div>
+      <ol class="steps">
+        <li class="step" data-reveal><figure class="shutter"><img src="v3/luger-desmontada.webp" alt="La Luger con el cargador suelto." data-t-alt="ra3" width="1350" height="1080" loading="lazy"></figure><p data-t="l2a">La Luger P08 llegó medio desmontada: tres piezas sueltas de más.</p></li>
+        <li class="step" data-reveal style="--i:1"><figure class="shutter"><img src="v3/luger-montada.webp" alt="La Luger montada." data-t-alt="rlm" width="1350" height="1080" loading="lazy"></figure><p data-t="l2b">Montada sin Circle.004, Circle.005 ni Cube.002, y agrandada a 24,5 cm.</p></li>
+        <li class="step" data-reveal style="--i:2"><figure class="shutter"><img src="v3/prev-ma_esquerra_048.webp" alt="Primer plano de Blender: la mano de Raül en la pistola." data-t-alt="rhand" width="640" height="360" loading="lazy"></figure><p data-t="l2c">En la mano de Raül: el índice, a 0,1 cm del gatillo.</p></li>
+      </ol>
+    </article>
+    <article class="line">
+      <div class="line__head"><h3 data-t="l3h">Los objetos</h3><p data-t="l3s">Siete, más las balas</p></div>
+      <ol class="steps">
+        <li class="step" data-reveal><figure class="shutter"><img src="v2/ring-esposas.webp" alt="Render de las esposas." data-t-alt="resp" width="800" height="600" loading="lazy"></figure><p data-t="l3a">Las esposas en .glb no entraban en Unity: un marcador hizo su papel.</p></li>
+        <li class="step" data-reveal style="--i:1"><figure class="shutter"><img src="v2/ring-pildoras.webp" alt="Render del bote de píldoras." data-t-alt="rpil" width="600" height="800" loading="lazy"></figure><p data-t="l3b">Píldoras, lupa, teléfono y adrenalina: modelos descargados y ajustados a la mesa.</p></li>
+        <li class="step" data-reveal style="--i:2"><figure class="shutter"><img src="v2/ring-balas.webp" alt="Render de balas rojas y azules." data-t-alt="ra4" width="600" height="800" loading="lazy"></figure><p data-t="l3c">Las balas: rojas las reales, azules las de fogueo.</p></li>
+      </ol>
+    </article>
+  </section>
+
+  <section class="anim wrap" id="animacion" data-room="room5" aria-labelledby="t-anim">
+    <div class="anim__head">
+      <h2 id="t-anim" data-reveal data-t="an-h">Raül aprende a disparar</h2>
+      <p data-reveal style="--i:1" data-t="an-p">La animación la genera un script de Blender: se sienta, coge la pistola, apunta, tiembla, dispara y la deja. Hicieron falta diez versiones para que la mano agarrara bien el arma.</p>
+    </div>
+    <div class="anim__pair">
+    <figure class="anim__film"><video id="v-lado" src="v3/raul-lado.mp4" poster="v3/raul-lado-poster.webp" muted loop playsinline preload="none" aria-label="Raül dispara visto de lado, en bucle." data-t-label="vlado"></video><figcaption data-t="an-c">La versión 10, en la sala oscura de esta web.</figcaption></figure>
+    <ol class="versions" id="versions">
+      <li><b>v1</b><span data-t="v1">Los dedos se doblaban hacia atrás.</span></li>
+      <li><b>v2</b><span data-t="v2">La pistola salía a trozos: se quitaron tres piezas sueltas.</span></li>
+      <li><b>v3</b><span data-t="v3">La pistola quedaba encima del puño.</span></li>
+      <li><b>v4</b><span data-t="v4">Pistola más grande y un calibrado que cuenta vértices dentro del arma.</span></li>
+      <li><b>v5</b><span data-t="v5">El pulgar atravesaba el arma por el otro lado.</span></li>
+      <li><b>v6</b><span data-t="v6">Pulgar bien, pero la mano baja y el índice a 3,7 cm del gatillo.</span></li>
+      <li><b>v7</b><span data-t="v7">El índice llega al gatillo: a 0,1 cm.</span></li>
+      <li><b>v8</b><span data-t="v8">El pulgar se «dislocaba»: las falanges copiaban el giro en cascada.</span></li>
+      <li><b>v9</b><span data-t="v9">Agarre real: el pulgar rodea la empuñadura por detrás.</span></li>
+      <li><b>v10</b><span data-t="v10">Transición suave del pulgar con curvas de cuaterniones.</span></li>
+    </ol>
+    </div>
+    <div class="anim__facts">
+      <div data-reveal><b class="tab">104</b><span data-t="f1">fotogramas a 30 por segundo</span></div>
+      <div data-reveal style="--i:1"><b class="tab">55</b><span data-t="f2">el fotograma del disparo</span></div>
+      <div data-reveal style="--i:2"><b class="tab">661</b><span data-t="f3">huesos en el rig de Raül</span></div>
+      <div data-reveal style="--i:3"><b class="tab">0,1 cm</b><span data-t="f4">del índice al gatillo</span></div>
+    </div>
+    <div class="scrub">
+      <div class="scrub__view" id="scrub-view">
+        <img class="on" src="v3/prev-jugador_001.webp" alt="Vista previa de Blender desde la silla del jugador." data-t-alt="rsv" width="640" height="360" loading="lazy">
+        <img src="v3/prev-jugador_015.webp" alt="" width="640" height="360" loading="lazy"><img src="v3/prev-jugador_025.webp" alt="" width="640" height="360" loading="lazy">
+        <img src="v3/prev-jugador_036.webp" alt="" width="640" height="360" loading="lazy"><img src="v3/prev-jugador_048.webp" alt="" width="640" height="360" loading="lazy">
+        <img src="v3/prev-jugador_055.webp" alt="" width="640" height="360" loading="lazy"><img src="v3/prev-jugador_057.webp" alt="" width="640" height="360" loading="lazy">
+        <img src="v3/prev-jugador_068.webp" alt="" width="640" height="360" loading="lazy"><img src="v3/prev-jugador_082.webp" alt="" width="640" height="360" loading="lazy">
+        <img src="v3/prev-jugador_104.webp" alt="" width="640" height="360" loading="lazy">
+      </div>
+      <div class="scrub__ctl">
+        <h3 data-t="sc-h">Así se veía en Blender</h3>
+        <p data-t="sc-p">Las vistas previas que el script guarda en cada prueba, desde la silla del jugador. Mueve la barra para pasar los fotogramas.</p>
+        <output id="scrub-out" for="scrub" class="tab">Fotograma 1 / 104</output>
+        <input id="scrub" type="range" min="0" max="9" value="0" step="1" aria-label="Fotograma de la vista previa" data-t-label="sc-l">
+      </div>
+    </div>
+    <div class="hands">
+      <figure data-reveal><img src="v3/prev-ma_esquerra_048.webp" alt="Mano de Raül vista desde la izquierda." data-t-alt="rh1" width="640" height="360" loading="lazy"><figcaption data-t="h1">Los dedos, junto al gatillo</figcaption></figure>
+      <figure data-reveal style="--i:1"><img src="v3/prev-ma_dreta_048.webp" alt="Mano de Raül vista por debajo del antebrazo." data-t-alt="rh2" width="640" height="360" loading="lazy"><figcaption data-t="h2">Por debajo del antebrazo</figcaption></figure>
+      <figure data-reveal style="--i:2"><img src="v3/prev-ma_dalt_048.webp" alt="El pulgar de Raül visto desde arriba." data-t-alt="rh3" width="640" height="360" loading="lazy"><figcaption data-t="h3">El pulgar, desde arriba</figcaption></figure>
+    </div>
+    <div class="anim__second">
+      <div><h3 data-t="s2h">La segunda animación</h3><p data-t="s2p">Dispararse a sí mismo: 120 fotogramas y un fogonazo. Si la bala es de fogueo, el turno sigue siendo suyo.</p></div>
+      <video id="v-sien" src="v3/raul-sien.mp4" poster="v3/raul-sien-poster.webp" muted loop playsinline preload="none" aria-label="Raül se apunta a la sien y dispara, en bucle." data-t-label="vsien"></video>
+    </div>
+  </section>
+
+  <section class="shot wrap" id="real" data-mode="real" data-room="room6" aria-labelledby="t-real">
     <div class="shot__head">
-      <h2 id="t-real" aria-live="polite">Bala <span id="shot-word">real</span></h2>
+      <h2 id="t-real" aria-live="polite"><span data-t="sh-b">Bala</span> <span id="shot-word">real</span></h2>
       <p id="shot-text">Quita una vida a quien la recibe y pasa el turno. Cada carga trae entre cuatro y ocho balas; se sabe cuántas son de cada tipo, nunca el orden.</p>
     </div>
-    <button class="switch" id="switch" type="button" data-ui role="switch" aria-checked="false" aria-label="Cambiar entre bala real y bala de fogueo">
-      <span class="switch__knob" aria-hidden="true"></span><span>Real</span><span>Fogueo</span>
+    <button class="switch" id="switch" type="button" role="switch" aria-checked="false" aria-label="Cambiar entre bala real y bala de fogueo" data-t-label="sw">
+      <span class="switch__knob" aria-hidden="true"></span><span data-t="sw1">Real</span><span data-t="sw2">Fogueo</span>
     </button>
-    <p class="shot__hint">Pulsa el interruptor: cambia la bala y suena su disparo.</p>
+    <p class="shot__hint" data-t="sh-h">Pulsa el interruptor: cambia la bala y suena su disparo.</p>
   </section>
 
-  <section class="lineup wrap" id="taller" aria-labelledby="t-taller">
-    <h2 id="t-taller" data-reveal>El taller</h2>
+  <section class="lineup wrap" id="taller" data-room="room7" aria-labelledby="t-taller">
+    <h2 id="t-taller" data-reveal data-t="tl-h">El taller</h2>
     <table class="lineup__table">
       <thead class="vh"><tr><th scope="col">Pieza</th><th scope="col">Formato</th><th scope="col">Vértices</th><th scope="col">En la partida</th></tr></thead>
       <tbody>
-        <tr><th colspan="4" scope="rowgroup">La mesa</th></tr>
-        <tr class="row"><td>La pistola Luger</td><td>FBX</td><td class="tab">39.285</td><td>Se coge para disparar</td></tr>
-        <tr class="row"><td>Las balas de 9 mm</td><td>FBX</td><td class="tab">5.328</td><td>Rojas reales, azules de fogueo</td></tr>
-        <tr class="row"><td>El rival, T-34-85</td><td>FBX</td><td class="tab">1.830.276</td><td>Al otro lado de la mesa</td></tr>
+        <tr><th colspan="4" scope="rowgroup" data-t="tg1">La mesa</th></tr>
+        <tr class="row"><td data-t="t1">El profesor Raül</td><td>Blender</td><td class="tab">1.088</td><td data-t="t1d">El rival definitivo</td></tr>
+        <tr class="row"><td data-t="t2">La pistola Luger</td><td>FBX</td><td class="tab">39.285</td><td data-t="t2d">Se coge para disparar</td></tr>
+        <tr class="row"><td data-t="t3">Las balas de 9 mm</td><td>FBX</td><td class="tab">5.328</td><td data-t="t3d">Rojas reales, azules de fogueo</td></tr>
+        <tr class="row"><td data-t="t4">El tanque T-34-85</td><td>FBX</td><td class="tab">1.830.276</td><td data-t="t4d">Rival provisional</td></tr>
       </tbody>
       <tbody>
-        <tr><th colspan="4" scope="rowgroup">Los objetos</th></tr>
-        <tr class="row"><td>Adrenalina</td><td>FBX</td><td class="tab">8.076</td><td>Roba un objeto y lo usa</td></tr>
-        <tr class="row"><td>Bebida</td><td>OBJ</td><td class="tab">147.870</td><td>Expulsa y enseña la bala</td></tr>
-        <tr class="row"><td>Esposas</td><td>GLB</td><td class="tab">6.265</td><td>El rival pierde un turno</td></tr>
-        <tr class="row"><td>Lupa</td><td>FBX</td><td class="tab">45.984</td><td>Mira la bala actual</td></tr>
-        <tr class="row"><td>Píldoras</td><td>FBX</td><td class="tab">104.748</td><td>+2 vidas o −1 vida</td></tr>
-        <tr class="row"><td>Teléfono</td><td>OBJ</td><td class="tab">15.222</td><td>Mira una bala futura</td></tr>
-        <tr class="row"><td>Cigarrillos</td><td>FBX</td><td class="tab">10.854</td><td>+1 vida</td></tr>
+        <tr><th colspan="4" scope="rowgroup" data-t="tg2">Los objetos</th></tr>
+        <tr class="row"><td>Adrenalina</td><td>FBX</td><td class="tab">8.076</td><td data-t="o1">Roba un objeto y lo usa</td></tr>
+        <tr class="row"><td data-t="o2n">Bebida</td><td>OBJ</td><td class="tab">147.870</td><td data-t="o2">Expulsa y enseña la bala</td></tr>
+        <tr class="row"><td data-t="o3n">Esposas</td><td>GLB</td><td class="tab">6.265</td><td data-t="o3">El rival pierde un turno</td></tr>
+        <tr class="row"><td>Lupa</td><td>FBX</td><td class="tab">45.984</td><td data-t="o4">Mira la bala actual</td></tr>
+        <tr class="row"><td data-t="o5n">Píldoras</td><td>FBX</td><td class="tab">104.748</td><td data-t="o5">+2 vidas o −1 vida</td></tr>
+        <tr class="row"><td data-t="o6n">Teléfono</td><td>OBJ</td><td class="tab">15.222</td><td data-t="o6">Mira una bala futura</td></tr>
+        <tr class="row"><td data-t="o7n">Cigarrillos</td><td>FBX</td><td class="tab">10.854</td><td data-t="o7">+1 vida</td></tr>
       </tbody>
     </table>
   </section>
 
-  <section class="figures wrap" id="cifras" aria-labelledby="t-cifras">
+  <section class="figures wrap" id="cifras" data-room="room8" aria-labelledby="t-cifras">
     <div class="figures__list">
-      <h2 id="t-cifras" data-reveal>Las cifras</h2>
+      <h2 id="t-cifras" data-reveal data-t="fi-h">Las cifras</h2>
       <dl>
-        <div data-reveal><dt>34</dt><dd>compilaciones de Unity terminaron con «Build Finished, Result: Success».</dd></div>
-        <div data-reveal style="--i:1"><dt>88</dt><dd>registros de Unity guardados en el repositorio entre el 6 y el 15 de octubre.</dd></div>
-        <div data-reveal style="--i:2"><dt>10</dt><dd>modelos 3D en la mesa, del tanque a la lupa.</dd></div>
-        <div data-reveal style="--i:3"><dt class="long">1.830.276</dt><dd>vértices tiene el tanque original; en esta web usa el 5 %.</dd></div>
-        <div data-reveal style="--i:4"><dt>7</dt><dd>objetos con reglas propias, de la adrenalina a los cigarrillos.</dd></div>
+        <div data-reveal><dt>34</dt><dd data-t="fi1">compilaciones de Unity terminaron con «Build Finished, Result: Success».</dd></div>
+        <div data-reveal style="--i:1"><dt>88</dt><dd data-t="fi2">registros de Unity guardados en el repositorio entre el 6 y el 15 de octubre.</dd></div>
+        <div data-reveal style="--i:2"><dt>10</dt><dd data-t="fi3">versiones de la animación de disparo hasta que la mano agarró bien la pistola.</dd></div>
+        <div data-reveal style="--i:3"><dt>661</dt><dd data-t="fi4">huesos tiene el rig de Raül para mover una malla de 1.088 vértices.</dd></div>
+        <div data-reveal style="--i:4"><dt class="long">1.830.276</dt><dd data-t="fi5">vértices tenía el tanque, el rival provisional.</dd></div>
       </dl>
     </div>
-    <figure class="figures__pic shutter"><img src="v2/ring-fogueo.webp" alt="Fotograma de una prueba de QA: disparo de fogueo." width="480" height="360" loading="lazy"></figure>
+    <figure class="figures__pic shutter"><img src="v3/prev-lateral_036.webp" alt="Vista previa lateral de Blender: Raül apuntando." data-t-alt="rlat" width="640" height="360" loading="lazy"></figure>
   </section>
 
-  <section class="board" id="cerca" aria-labelledby="t-cerca">
-    <div class="tile t-head"><h2 id="t-cerca">De cerca</h2></div>
-    <div class="tile t-arma shutter has-scrim"><img src="v2/tile-arma.webp" alt="Primer plano de la pistola y su sombra sobre el tapete." width="1200" height="800" loading="lazy"><p class="tile__cap"><b>La pistola</b><span>Se coge, se elige a quién, se dispara.</span></p></div>
-    <div class="tile t-real"><span class="wave"><img src="img/onda-real.jpg" alt="Onda del disparo real." width="1200" height="400" loading="lazy"></span><button class="play" type="button" data-snd="real" aria-label="Escuchar el disparo real"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13L14 8z" fill="currentColor"/></svg></button><p class="tile__cap"><b>Disparo real</b><span>1,5 s, golpe grave</span></p></div>
-    <div class="tile t-fogueo"><span class="wave"><img src="img/onda-fogueo.jpg" alt="Onda del disparo de fogueo." width="1200" height="400" loading="lazy"></span><button class="play" type="button" data-snd="fogueo" aria-label="Escuchar el disparo de fogueo"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13L14 8z" fill="currentColor"/></svg></button><p class="tile__cap"><b>Fogueo</b><span>0,3 s, un clic seco</span></p></div>
-    <div class="tile t-balas shutter has-scrim"><img src="v2/tile-balas.webp" alt="Primer plano de balas de fogueo azules." width="600" height="800" loading="lazy"><p class="tile__cap"><b>Las balas</b><span>De cuatro a ocho por carga</span></p></div>
-    <div class="tile t-aro"><svg viewBox="0 0 100 100" role="img" aria-label="El aro horario: once marcas y la aguja a las 11:29."><use href="#aro" width="100" height="100"/><g id="aro-needle" style="transform-origin:50px 50px"><line x1="50" y1="50" x2="36" y2="26" stroke="var(--ink)" stroke-width="3"/><line x1="50" y1="50" x2="53" y2="80" stroke="var(--accent)" stroke-width="1.6"/></g></svg><p class="tile__cap"><b>El aro horario</b><span>Once marcas, aguja a las 11:29</span></p></div>
-    <div class="tile t-tubos has-scrim"><canvas id="tubes" width="720" height="420" role="img" aria-label="Cinco tubos fluorescentes, cada uno con un modo de parpadeo."></canvas><p class="tile__cap"><b>Los fluorescentes</b><span>Cinco modos de parpadeo</span></p></div>
-    <div class="tile t-tanque shutter has-scrim"><img src="v2/tile-tanque.webp" alt="Primer plano del tanque T-34-85 bajo la lámpara." width="1200" height="800" loading="lazy"><p class="tile__cap"><b>El rival</b><span>Un T-34-85 al otro lado</span></p></div>
+  <section class="board" id="cerca" data-room="room9" aria-labelledby="t-cerca">
+    <div class="tile t-head"><h2 id="t-cerca" data-t="bc-h">De cerca</h2></div>
+    <div class="tile t-arma shutter has-scrim"><img src="v2/tile-arma.webp" alt="Primer plano de la pistola y su sombra sobre el tapete." data-t-alt="rta" width="1200" height="800" loading="lazy"><p class="tile__cap"><b data-t="c1">La pistola</b><span data-t="c1s">Se coge, se elige a quién, se dispara.</span></p></div>
+    <div class="tile t-real"><span class="wave"><img src="img/onda-real.jpg" alt="Onda del disparo real." data-t-alt="rwr" width="1200" height="400" loading="lazy"></span><button class="play" type="button" data-snd="real" aria-label="Escuchar el disparo real" data-t-label="pl1"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13L14 8z" fill="currentColor"/></svg></button><p class="tile__cap"><b data-t="c2">Disparo real</b><span data-t="c2s">1,5 s, golpe grave</span></p></div>
+    <div class="tile t-fogueo"><span class="wave"><img src="img/onda-fogueo.jpg" alt="Onda del disparo de fogueo." data-t-alt="rwf" width="1200" height="400" loading="lazy"></span><button class="play" type="button" data-snd="fogueo" aria-label="Escuchar el disparo de fogueo" data-t-label="pl2"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 1.5v13L14 8z" fill="currentColor"/></svg></button><p class="tile__cap"><b data-t="c3">Fogueo</b><span data-t="c3s">0,3 s, un clic seco</span></p></div>
+    <div class="tile t-balas shutter has-scrim"><img src="v2/tile-balas.webp" alt="Primer plano de balas de fogueo azules." data-t-alt="rtb" width="600" height="800" loading="lazy"><p class="tile__cap"><b data-t="c4">Las balas</b><span data-t="c4s">De cuatro a ocho por carga</span></p></div>
+    <div class="tile t-aro"><svg viewBox="0 0 100 100" role="img" aria-label="El aro horario: once marcas y la aguja a las 11:29." data-t-label="aro"><use href="#aro" width="100" height="100"/><g id="aro-needle" style="transform-origin:50px 50px"><line x1="50" y1="50" x2="36" y2="26" stroke="var(--ink)" stroke-width="3"/><line x1="50" y1="50" x2="53" y2="80" stroke="var(--accent)" stroke-width="1.6"/></g></svg><p class="tile__cap"><b data-t="c5">El aro horario</b><span data-t="c5s">Once marcas, aguja a las 11:29</span></p></div>
+    <div class="tile t-tubos has-scrim"><canvas id="tubes" width="720" height="420" role="img" aria-label="Cinco tubos fluorescentes, cada uno con un modo de parpadeo." data-t-label="tubes"></canvas><p class="tile__cap"><b data-t="c6">Los fluorescentes</b><span data-t="c6s">Cinco modos de parpadeo</span></p></div>
+    <div class="tile t-raul shutter has-scrim"><img src="v3/raul-lado-poster.webp" alt="Raül apunta con la pistola, visto de lado." data-t-alt="rtr" width="1600" height="900" loading="lazy"><p class="tile__cap"><b data-t="c7">El rival</b><span data-t="c7s">Raül apunta al jugador</span></p></div>
   </section>
 
-  <section class="table wrap" id="jugar" aria-labelledby="t-jugar">
-    <div class="table__head">
-      <div><h2 id="t-jugar" data-reveal>Siéntate a la mesa</h2><p data-reveal style="--i:1">La partida de verdad, con las mismas reglas que MatchState.cs. Pasad el dispositivo entre los dos jugadores.</p></div>
-      <ul class="rules" data-reveal style="--i:2">
-        <li><b>Tres rondas</b> con 2, 4 y 6 vidas. Gana quien se lleve dos.</li>
-        <li><b>De 4 a 8 balas</b> por carga, al menos una real y una de fogueo.</li>
-        <li><b>Fogueo a ti mismo:</b> repites turno. Cualquier otro disparo lo cede.</li>
-      </ul>
-    </div>
-    <div class="game" id="game">
-      <div class="side" id="side-1"></div>
-      <div class="center">
-        <svg viewBox="0 0 100 100" aria-hidden="true"><use href="#aro" width="100" height="100"/><g class="needle" id="needle"><line x1="50" y1="50" x2="50" y2="14" stroke="var(--ink)" stroke-width="3.5"/></g><circle cx="50" cy="50" r="3.5" fill="var(--ink)"/></svg>
-        <div class="panel">
-          <div class="state" id="state" aria-live="polite"></div>
-          <p class="score" id="score"></p>
-          <div class="mag" id="mag"></div>
-          <p class="msg" id="msg" aria-live="polite"></p>
-          <div class="actions" id="actions"></div>
-        </div>
-      </div>
-      <div class="side" id="side-0"></div>
-      <div class="game__foot"><details><summary>Historial de la partida</summary><ol id="log"></ol></details><button class="toggle" id="b-sound" type="button" aria-pressed="false">Activar sonido</button></div>
-    </div>
-  </section>
-
-  <section class="team" id="equipo" aria-labelledby="t-equipo">
+  <section class="team" id="equipo" data-room="room10" aria-labelledby="t-equipo">
     <div class="team__left">
-      <h2 id="t-equipo">Seis personas, diez días</h2>
-      <div class="team__shape"><video src="v2/mesa-arriba.mp4" poster="v2/mesa-arriba.webp" muted loop playsinline preload="metadata" aria-label="La mesa vista desde arriba, girando despacio bajo la lámpara."></video></div>
+      <h2 id="t-equipo" data-t="eq-h">Seis personas, dos semanas</h2>
+      <div class="team__shape"><video id="v-mesa" src="v3/mesa-raul.mp4" poster="v3/mesa-raul.webp" muted loop playsinline preload="none" aria-label="La mesa vista desde arriba, con Raül sentado, girando despacio bajo la lámpara." data-t-label="vmesa"></video></div>
     </div>
     <div class="team__right">
-      <div class="team__block" data-reveal><h3>Quién lo dirigió</h3><p><b>César Centelles</b>, jefe del proyecto. <b>iuer0</b>, subcapitán.</p></div>
-      <div class="team__block" data-reveal style="--i:1"><h3>Quién más</h3><p><b>Ayman</b>, <b>Bernat</b>, <b>Isaac</b> y <b>Manel</b>, del 6 al 15 de octubre de 2026.</p></div>
-      <a class="button red" href="#jugar">Jugar en la mesa</a>
+      <div class="team__block" data-reveal><h3 data-t="eq1h">Quién lo dirigió</h3><p data-t="eq1p"><b>César</b>, el primero y jefe del proyecto. <b>iuer0</b>, subcapitán; firma las animaciones de Raül.</p></div>
+      <div class="team__block" data-reveal style="--i:1"><h3 data-t="eq2h">Quién más</h3><p data-t="eq2p"><b>Ayman</b>, <b>Bernat</b>, <b>Isaac</b> y <b>Manel</b>, del 6 al 22 de octubre de 2026.</p></div>
+      <div class="team__block" data-reveal style="--i:2"><h3 data-t="eq3h">Y el rival</h3><p data-t="eq3p"><b>Raül</b>, profesor del instituto, aparece en el juego y en este museo con su permiso.</p></div>
     </div>
   </section>
-  <div class="spacer" aria-hidden="true"></div>
 </main>
 
 <footer class="foot wrap">
   <div class="foot__cols">
-    <ul><li>El juego</li><li>Unity 6000.0.84f1</li><li>Windows</li><li>Dos jugadores, un ordenador</li></ul>
-    <ul><li>Salas</li><li><a class="link" href="#idea">La idea</a></li><li><a class="link" href="#mesa3d">La mesa en 3D</a></li><li><a class="link" href="#taller">El taller</a></li><li><a class="link" href="#jugar">Jugar</a></li></ul>
-    <ul><li>Código</li><li><a class="link" href="https://github.com/iuer0/joanramon-roulette" target="_blank" rel="noopener">iuer0/joanramon-roulette</a></li><li>Rama web-proyecto</li></ul>
-    <ul><li>Créditos</li><li>Referencia: Buckshot Roulette, de Mike Klubnika</li><li>Modelos 3D de terceros elegidos por el equipo</li><li>Renders hechos con esos modelos</li></ul>
+    <ul><li data-t="ft1">El juego</li><li>Unity 6000.0.84f1</li><li>Windows</li><li data-t="ft1c">Dos jugadores, un ordenador</li></ul>
+    <ul><li data-t="ft2">Salas</li><li><a class="link" href="#idea" data-t="idea-h">La idea</a></li><li><a class="link" href="#mesa3d" data-t="nav1">La mesa en 3D</a></li><li><a class="link" href="#evolucion" data-t="nav2">La evolución</a></li><li><a class="link" href="#animacion" data-t="nav3">Raül</a></li></ul>
+    <ul><li data-t="ft3">Código</li><li><a class="link" href="https://github.com/iuer0/joanramon-roulette" target="_blank" rel="noopener">iuer0/joanramon-roulette</a></li><li data-t="ft3b">Rama web-proyecto</li></ul>
+    <ul><li data-t="ft4">Créditos</li><li data-t="ft4a">Referencia: Buckshot Roulette, de Mike Klubnika</li><li data-t="ft4b">Modelos 3D de terceros elegidos por el equipo</li><li data-t="ft4c">Raül aparece con su permiso</li></ul>
   </div>
   <div></div>
   <div>
-    <svg class="foot__mark" viewBox="0 0 1000 120" role="img" aria-label="Última Bala"><text x="0" y="104" font-size="128" textLength="1000" lengthAdjust="spacingAndGlyphs">ÚLTIMA BALA</text></svg>
-    <p class="foot__legal">Proyecto de clase, 2026. Las capturas de Buckshot Roulette se usan solo como referencia.</p>
+    <svg class="foot__mark" viewBox="0 0 1000 178" role="img" aria-label="Última Bala"><text x="0" y="150" font-size="150" textLength="1000" lengthAdjust="spacingAndGlyphs">Última Bala</text></svg>
+    <div class="foot__legal"><span data-t="legal">Proyecto de clase, 2026. Las capturas de Buckshot Roulette se usan solo como referencia.</span><div class="lang" role="group" aria-label="Idioma"><button type="button" data-lang="es">ES</button><button type="button" data-lang="ca">CA</button></div></div>
   </div>
 </footer>
 
-<audio id="a-real" src="audio/real.mp3" preload="auto"></audio>
-<audio id="a-fogueo" src="audio/fogueo.mp3" preload="auto"></audio>
-<audio id="a-latidos" src="audio/latidos.mp3" preload="auto"></audio>
-<audio id="a-clic" src="audio/clic.mp3" preload="auto"></audio>
+<audio id="a-real" src="audio/real.mp3" preload="none"></audio>
+<audio id="a-fogueo" src="audio/fogueo.mp3" preload="none"></audio>
 
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/gsap.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/gsap@3.15.0/dist/ScrollTrigger.min.js"></script>
@@ -614,118 +644,191 @@ main { position: relative; z-index: 2; background: var(--bg); }
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
-let soundOn = false;
-function play(id, force) { if (!soundOn && !force) return; const a = $('#a-' + id); try { a.currentTime = 0; a.play().catch(() => {}); } catch (e) {} }
+
+/* ---------- Castellano y catalán ---------- */
+const ES = {
+  r0: 'El rival: el profesor Raül', r1: 'La referencia: Buckshot Roulette', r2: 'El menú: todos los relojes a las 11:29', r3: 'La Luger llegó desmontada', r4: 'Balas reales y de fogueo', r5: 'Raül apunta al jugador', r6: 'La versión del 15 de octubre', r7: 'El primer prototipo, en paneles 2D', r8: 'El tanque, rival provisional', r9: 'Lupa: revela la bala actual', r10: 'Raül se dispara a sí mismo',
+  room1: 'La idea', room2: 'La mesa en 3D', room3: 'Dos semanas', room4: 'La evolución', room5: 'Raül aprende a disparar', room6: 'Real o fogueo', room7: 'El taller', room8: 'Las cifras', room9: 'De cerca', room10: 'El equipo',
+  load: 'Encendiendo la sala… {n} %', real: 'real', fogueo: 'de fogueo',
+  realTxt: 'Quita una vida a quien la recibe y pasa el turno. Cada carga trae entre cuatro y ocho balas; se sabe cuántas son de cada tipo, nunca el orden.',
+  fogueoTxt: 'No quita vida. Si te la disparas a ti mismo, repites turno: por eso arriesgarse puede salir bien.',
+  frame: 'Fotograma'
+};
+const CA = {
+  nav1: 'La taula en 3D', nav2: "L'evolució", nav3: 'Raül', enter: 'Entrar al museu',
+  hero: "Un videojoc de classe fet amb Unity entre el 6 i el 22 d'octubre de 2026. Aquest és el museu de com es va fer.",
+  note: "Onze marcs, com l'anella horària del joc: hi falta el de les 11.",
+  'idea-h': 'La idea',
+  'idea-p': "Tot va començar mirant partides de Buckshot Roulette. Ens vam quedar amb l'essencial: una taula sota un llum, una pistola i un carregador del qual se sap quantes bales són reals, però no en quin ordre. A l'altra banda hi vam asseure un professor de l'institut, en Raül, i el menú el vam portar a una aula congelada a les 11:29.",
+  'idea-n': "Buckshot Roulette, de Mike Klubnika. La referència d'on va sortir tot; la captura és només per a la classe.",
+  'm3d-h': 'La taula en 3D',
+  b0: 'Un llum sobre una taula verda. A la sala no es veu res més.', b1: "A l'altra banda s'asseu el rival: el professor Raül.", b2: 'Agafa la pistola i apunta als ulls del jugador.', b3: 'Fotograma 55: dispara.', b4: 'I la deixa sobre la taula. Era real o de fogueig?',
+  'days-h': 'Dues setmanes', prev: 'Anterior', next: 'Següent',
+  d1h: 'Primer, mirar', d1p: "Partides de Buckshot Roulette com a referència: la taula, l'escopeta i les caselles d'objectes.",
+  d2h: 'Un prototip en 2D', d2p: "Panells amb la foto d'una pistola: les regles van funcionar abans que la taula.",
+  d3h: "6 d'octubre, muntar", d3p: 'Projecte a Unity 6, la taula, els objectes físics i la primera compilació. 31 registres.',
+  d4h: "8 d'octubre, armar i el menú", d4p: 'La pistola amb el carregador, la càmera cinemàtica i el menú principal v1. 17 registres.',
+  d5h: "13 d'octubre, disparar", d5p: "Tret sincronitzat amb l'àudio, flaix i efectes d'impacte. 6 registres.",
+  d6h: "15 d'octubre, polir", d6p: "Auditoria de models, pantalla de victòria i l'executable per a Windows. 29 registres.",
+  d7h: "20 d'octubre, arriba en Raül", d7p: 'El model de Blender del professor substitueix el rival provisional.',
+  d8h: "22 d'octubre, en Raül dispara", d8p: 'Dues animacions: disparar al jugador i disparar-se a si mateix.',
+  'evo-h': "L'evolució", 'evo-p': "Cap model no va arribar a la taula a la primera. Així van canviar les tres peces principals, de la primera versió a l'última.",
+  l1h: 'El rival', l1s: 'Quatre versions', l1a: "Prototip: un panell amb la foto d'una pistola i ningú a l'altra banda.", l1b: 'Primera taula 3D: un tanc T-34-85 com a rival provisional.', l1g: 'Sense imatge al museu', l1c: 'Després, un personatge de broma dels companys, també provisional.', l1d: 'El definitiu: el professor Raül, amb un rig de 661 ossos.',
+  l2h: 'La pistola', l2s: 'Tres versions', l2a: 'La Luger P08 va arribar mig desmuntada: tres peces soltes de més.', l2b: 'Muntada sense Circle.004, Circle.005 ni Cube.002, i engrandida a 24,5 cm.', l2c: "A la mà d'en Raül: l'índex, a 0,1 cm del gallet.",
+  l3h: 'Els objectes', l3s: 'Set, i les bales', l3a: 'Les manilles en .glb no entraven a Unity: un marcador en va fer el paper.', l3b: 'Pastilles, lupa, telèfon i adrenalina: models descarregats i ajustats a la taula.', l3c: 'Les bales: vermelles les reals, blaves les de fogueig.',
+  'an-h': 'En Raül aprèn a disparar', 'an-p': "L'animació la genera un script de Blender: s'asseu, agafa la pistola, apunta, tremola, dispara i la deixa. Van caldre deu versions perquè la mà agafés bé l'arma.",
+  'an-c': "La versió 10, a la sala fosca d'aquest web.",
+  v1: 'Els dits es doblegaven cap enrere.', v2: 'La pistola sortia a trossos: es van treure tres peces soltes.', v3: 'La pistola quedava damunt del puny.', v4: "Pistola més gran i un calibratge que compta vèrtexs dins l'arma.", v5: "El polze travessava l'arma per l'altre costat.", v6: "Polze bé, però la mà baixa i l'índex a 3,7 cm del gallet.", v7: "L'índex arriba al gallet: a 0,1 cm.", v8: 'El polze es «dislocava»: les falanges copiaven el gir en cascada.', v9: "Agafada real: el polze envolta l'empunyadura per darrere.", v10: 'Transició suau del polze amb corbes de quaternions.',
+  f1: 'fotogrames a 30 per segon', f2: 'el fotograma del tret', f3: "ossos al rig d'en Raül", f4: "de l'índex al gallet",
+  'sc-h': 'Així es veia a Blender', 'sc-p': "Les vistes prèvies que l'script desa a cada prova, des de la cadira del jugador. Mou la barra per passar els fotogrames.", 'sc-l': 'Fotograma de la vista prèvia',
+  h1: 'Els dits, al costat del gallet', h2: "Per sota de l'avantbraç", h3: 'El polze, des de dalt',
+  s2h: 'La segona animació', s2p: 'Disparar-se a si mateix: 120 fotogrames i un flaix. Si la bala és de fogueig, el torn continua sent seu.',
+  'sh-b': 'Bala', sw: 'Canviar entre bala real i bala de fogueig', sw1: 'Real', sw2: 'Fogueig', 'sh-h': "Prem l'interruptor: canvia la bala i sona el tret.",
+  'tl-h': 'El taller', tg1: 'La taula', tg2: 'Els objectes', t1: 'El professor Raül', t1d: 'El rival definitiu', t2: 'La pistola Luger', t2d: "S'agafa per disparar", t3: 'Les bales de 9 mm', t3d: 'Vermelles reals, blaves de fogueig', t4: 'El tanc T-34-85', t4d: 'Rival provisional',
+  o1: 'Roba un objecte i el fa servir', o2n: 'Beguda', o2: 'Expulsa i ensenya la bala', o3n: 'Manilles', o3: 'El rival perd un torn', o4: 'Mira la bala actual', o5n: 'Pastilles', o5: '+2 vides o −1 vida', o6n: 'Telèfon', o6: 'Mira una bala futura', o7n: 'Cigarrets', o7: '+1 vida',
+  'fi-h': 'Les xifres', fi1: 'compilacions de Unity van acabar amb «Build Finished, Result: Success».', fi2: "registres de Unity guardats al repositori entre el 6 i el 15 d'octubre.", fi3: "versions de l'animació de tret fins que la mà va agafar bé la pistola.", fi4: "ossos té el rig d'en Raül per moure una malla de 1.088 vèrtexs.", fi5: 'vèrtexs tenia el tanc, el rival provisional.',
+  'bc-h': 'De prop', c1: 'La pistola', c1s: "S'agafa, s'escull a qui, es dispara.", c2: 'Tret real', c2s: '1,5 s, cop greu', c3: 'Fogueig', c3s: '0,3 s, un clic sec', c4: 'Les bales', c4s: 'De quatre a vuit per càrrega', c5: "L'anella horària", c5s: 'Onze marques, agulla a les 11:29', c6: 'Els fluorescents', c6s: 'Cinc maneres de parpellejar', c7: 'El rival', c7s: 'En Raül apunta al jugador',
+  pl1: 'Escoltar el tret real', pl2: 'Escoltar el tret de fogueig', aro: "L'anella horària: onze marques i l'agulla a les 11:29.", tubes: 'Cinc tubs fluorescents, cadascun amb una manera de parpellejar.',
+  'eq-h': 'Sis persones, dues setmanes', eq1h: 'Qui ho va dirigir', eq1p: "<b>César</b>, el primer i cap del projecte. <b>iuer0</b>, sotscapità; signa les animacions d'en Raül.",
+  eq2h: 'Qui més', eq2p: "<b>Ayman</b>, <b>Bernat</b>, <b>Isaac</b> i <b>Manel</b>, del 6 al 22 d'octubre de 2026.", eq3h: 'I el rival', eq3p: "<b>Raül</b>, professor de l'institut, surt al joc i en aquest museu amb el seu permís.",
+  ft1: 'El joc', ft1c: 'Dos jugadors, un ordinador', ft2: 'Sales', ft3: 'Codi', ft3b: 'Branca web-proyecto', ft4: 'Crèdits', ft4a: 'Referència: Buckshot Roulette, de Mike Klubnika', ft4b: "Models 3D de tercers triats per l'equip", ft4c: 'En Raül hi surt amb el seu permís',
+  legal: 'Projecte de classe, 2026. Les captures de Buckshot Roulette es fan servir només com a referència.',
+  vlado: 'En Raül dispara vist de costat, en bucle.', vsien: "En Raül s'apunta al templa i dispara, en bucle.", vmesa: "La taula vista des de dalt, amb en Raül assegut, girant a poc a poc sota el llum.",
+  ra0: "Render d'en Raül assegut a l'altra banda de la taula.", ra1: "Captura de Buckshot Roulette: l'escopeta sobre la taula.", ra2: 'Captura del menú: una pantalla marca les 11:29.', ra3: 'Render de la Luger amb el carregador solt.', ra4: 'Render de bales vermelles i blaves.', ra5: "Render d'en Raül apuntant amb la pistola.", ra6: 'Captura del joc des de la cadira del jugador.', ra7: 'Captura del primer prototip en panells 2D.', ra8: 'Render del tanc T-34-85.', ra9: 'Render de la lupa sobre el tapet.', ra10: "Render d'en Raül amb la pistola al templa.",
+  rdm: 'Render de la taula vista des de dalt.', rdme: 'Captura del menú: folis en un suro.', rdd: 'Render de bales reals i de fogueig.', rp1: 'Vista prèvia de Blender: en Raül assegut amb la pistola a la taula.', rp55: 'Vista prèvia de Blender: en Raül disparant.', rsv: 'Vista prèvia de Blender des de la cadira del jugador.',
+  rlm: 'La Luger muntada.', rhand: "Primer pla de Blender: la mà d'en Raül a la pistola.", resp: 'Render de les manilles.', rpil: 'Render del pot de pastilles.', rh1: "La mà d'en Raül vista per l'esquerra.", rh2: "La mà d'en Raül per sota l'avantbraç.", rh3: "El polze d'en Raül vist des de dalt.", rlat: 'Vista prèvia lateral de Blender: en Raül apuntant.',
+  rta: 'Primer pla de la pistola i la seva ombra.', rwr: 'Ona del tret real.', rwf: 'Ona del tret de fogueig.', rtb: 'Primer pla de bales de fogueig blaves.', rtr: 'En Raül apunta amb la pistola, vist de costat.',
+  r0: 'El rival: el professor Raül', r1: 'La referència: Buckshot Roulette', r2: 'El menú: tots els rellotges a les 11:29', r3: 'La Luger va arribar desmuntada', r4: 'Bales reals i de fogueig', r5: 'En Raül apunta al jugador', r6: "La versió del 15 d'octubre", r7: 'El primer prototip, en panells 2D', r8: 'El tanc, rival provisional', r9: 'Lupa: revela la bala actual', r10: 'En Raül es dispara a si mateix',
+  room1: 'La idea', room2: 'La taula en 3D', room3: 'Dues setmanes', room4: "L'evolució", room5: 'En Raül aprèn a disparar', room6: 'Real o fogueig', room7: 'El taller', room8: 'Les xifres', room9: 'De prop', room10: "L'equip",
+  load: 'Encenent la sala… {n} %', real: 'real', fogueo: 'de fogueig',
+  realTxt: "Treu una vida a qui la rep i passa el torn. Cada càrrega porta entre quatre i vuit bales; se sap quantes n'hi ha de cada tipus, mai l'ordre.",
+  fogueoTxt: 'No treu vida. Si te la dispares a tu mateix, repeteixes torn: per això arriscar-se pot sortir bé.',
+  frame: 'Fotograma'
+};
+let lang = 'es';
+window.T = (k) => (lang === 'ca' ? CA[k] : ES[k]) ?? ES[k] ?? k;
+const T = window.T;
+$$('[data-t]').forEach(el => el.dataset.es = el.innerHTML);
+$$('[data-t-alt]').forEach(el => el.dataset.esAlt = el.alt);
+$$('[data-t-label]').forEach(el => el.dataset.esLabel = el.getAttribute('aria-label'));
+
+const ring = $('#ring'), coreText = $('#core-text'), shot = $('#real'), sw = $('#switch');
+let baseText = coreText.textContent;
+function setLang(l) {
+  lang = l === 'ca' ? 'ca' : 'es';
+  document.documentElement.lang = lang;
+  $$('[data-t]').forEach(el => { const v = lang === 'ca' ? CA[el.dataset.t] : el.dataset.es; if (v != null) el.innerHTML = v; });
+  $$('[data-t-alt]').forEach(el => { el.alt = lang === 'ca' ? (CA[el.dataset.tAlt] ?? el.dataset.esAlt) : el.dataset.esAlt; });
+  $$('[data-t-label]').forEach(el => el.setAttribute('aria-label', lang === 'ca' ? (CA[el.dataset.tLabel] ?? el.dataset.esLabel) : el.dataset.esLabel));
+  $$('.lang button').forEach(b => b.setAttribute('aria-pressed', String(b.dataset.lang === lang)));
+  baseText = coreText.textContent;
+  setShot(shot.dataset.mode, false); roomUpdate(); scrubUpdate();
+  document.dispatchEvent(new Event('langchange'));
+  try { localStorage.setItem('ub-lang', lang); } catch (e) {}
+}
+$$('.lang button').forEach(b => b.addEventListener('click', () => setLang(b.dataset.lang)));
 
 /* Entradas al hacer scroll, una vez */
 const io = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }, { threshold: 0 });
 $$('[data-reveal], .shutter').forEach(el => io.observe(el));
 
 /* El anillo: señalar un marco lo ilumina y cambia la frase */
-const ring = $('#ring'), coreText = $('#core-text'), baseText = coreText.textContent;
 $$('.frame', ring).forEach(f => {
-  const on = () => { ring.classList.add('focus'); f.classList.add('on'); coreText.textContent = f.dataset.label; };
+  const on = () => { ring.classList.add('focus'); f.classList.add('on'); coreText.textContent = T(f.dataset.tLab); };
   const off = () => { ring.classList.remove('focus'); f.classList.remove('on'); coreText.textContent = baseText; };
-  f.addEventListener('mouseenter', on); f.addEventListener('focus', on);
-  f.addEventListener('mouseleave', off); f.addEventListener('blur', off);
+  f.addEventListener('mouseenter', on); f.addEventListener('focus', on); f.addEventListener('mouseleave', off); f.addEventListener('blur', off);
 });
+
+/* Barra fija con la sala actual */
+const bar = $('#bar'), rooms = $$('[data-room]');
+function roomUpdate() {
+  bar.classList.toggle('on', $('#inicio').getBoundingClientRect().bottom < 80);
+  let cur = null; for (const s of rooms) if (s.getBoundingClientRect().top < innerHeight * .4) cur = s;
+  $('#bar-room').textContent = cur ? T(cur.dataset.room) : '';
+}
+addEventListener('scroll', () => requestAnimationFrame(roomUpdate), { passive: true });
 
 /* La mesa en 3D: escena de scroll sobre el escenario de la skill */
 window.mesaCam = { t: 0 };
-Scenes.mesa3d = (root) => Stage.scene(root, {
-  hold: 3, beats: 4,
-  build(tl) { tl.to(window.mesaCam, { t: 1, duration: 1, ease: 'none' }, 0); }
-});
+Scenes.mesa3d = (root) => Stage.scene(root, { hold: 4, beats: 5, build(tl) { tl.to(window.mesaCam, { t: 1, duration: 1, ease: 'none' }, 0); } });
 Stage.smooth();
 Stage.init();
-
-/* Al salir de la portada, el anillo gira como una aguja y se abre */
 if (Stage.live && !reduce) {
   gsap.to('#ring', { rotate: -24, scale: 1.22, opacity: .25, ease: 'none', scrollTrigger: { trigger: '#inicio', start: 'top top', end: 'bottom top', scrub: true } });
   gsap.to('.core', { yPercent: -60, opacity: 0, ease: 'none', scrollTrigger: { trigger: '#inicio', start: '40% top', end: 'bottom top', scrub: true } });
 }
 
-/* Diez días: fila con botones y barra de progreso */
-const row = $('#d-row'), bar = $('#d-bar');
-function rowUpdate() {
-  const max = row.scrollWidth - row.clientWidth;
-  const p = max > 0 ? row.scrollLeft / max : 1;
-  bar.style.transform = `scaleX(${Math.max(.08, p)})`;
-  $('#d-prev').disabled = row.scrollLeft < 4; $('#d-next').disabled = row.scrollLeft > max - 4;
-}
+/* Dos semanas: fila con botones y barra */
+const row = $('#d-row'), dbar = $('#d-bar');
+function rowUpdate() { const max = row.scrollWidth - row.clientWidth, p = max > 0 ? row.scrollLeft / max : 1; dbar.style.transform = `scaleX(${Math.max(.08, p)})`; $('#d-prev').disabled = row.scrollLeft < 4; $('#d-next').disabled = row.scrollLeft > max - 4; }
 row.addEventListener('scroll', () => requestAnimationFrame(rowUpdate), { passive: true });
 const step = () => row.querySelector('.moment').offsetWidth + 32;
 $('#d-prev').onclick = () => row.scrollBy({ left: -step(), behavior: reduce ? 'auto' : 'smooth' });
 $('#d-next').onclick = () => row.scrollBy({ left: step(), behavior: reduce ? 'auto' : 'smooth' });
 rowUpdate(); addEventListener('resize', rowUpdate);
 
+/* Versiones: se ilumina la que pasa por el centro */
+const vio = new IntersectionObserver(es => { for (const e of es) if (e.isIntersecting) $$('#versions li').forEach(li => li.classList.toggle('on', li === e.target)); }, { rootMargin: '-45% 0px -45% 0px' });
+$$('#versions li').forEach(li => vio.observe(li));
+
+/* Así se veía en Blender: barra de fotogramas */
+const FRAMES = [1, 15, 25, 36, 48, 55, 57, 68, 82, 104];
+const scrub = $('#scrub'), simgs = $$('#scrub-view img');
+function scrubUpdate() { const i = +scrub.value; simgs.forEach((im, k) => im.classList.toggle('on', k === i)); $('#scrub-out').textContent = `${T('frame')} ${FRAMES[i]} / 104`; }
+scrub.addEventListener('input', scrubUpdate);
+
 /* Real o fogueo */
-const shot = $('#real'), sw = $('#switch');
-const SHOT = {
-  real: ['real', 'Quita una vida a quien la recibe y pasa el turno. Cada carga trae entre cuatro y ocho balas; se sabe cuántas son de cada tipo, nunca el orden.'],
-  fogueo: ['de fogueo', 'No quita vida. Si te la disparas a ti mismo, repites turno: por eso arriesgarse puede salir bien.']
-};
-sw.addEventListener('click', () => {
-  const m = shot.dataset.mode === 'real' ? 'fogueo' : 'real';
+function setShot(m, sound) {
   shot.dataset.mode = m; sw.setAttribute('aria-checked', String(m === 'fogueo'));
-  $('#shot-word').textContent = SHOT[m][0]; $('#shot-text').textContent = SHOT[m][1];
-  play(m, true);
-});
+  $('#shot-word').textContent = T(m); $('#shot-text').textContent = T(m + 'Txt');
+  if (sound) { const a = $('#a-' + m); try { a.currentTime = 0; a.play().catch(() => {}); } catch (e) {} }
+}
+sw.addEventListener('click', () => setShot(shot.dataset.mode === 'real' ? 'fogueo' : 'real', true));
+$$('.play').forEach(b => b.addEventListener('click', () => { const a = $('#a-' + b.dataset.snd); try { a.currentTime = 0; a.play().catch(() => {}); } catch (e) {} }));
 
-/* Botones de sonido del tablero */
-$$('.play').forEach(b => b.addEventListener('click', () => play(b.dataset.snd, true)));
+/* El aro del tablero */
+(function () { const n = $('#aro-needle'); if (reduce || !n) return; let done = false;
+  new IntersectionObserver(es => { if (es[0].isIntersecting && !done) { done = true; n.animate([{ transform: 'rotate(-200deg)' }, { transform: 'rotate(0deg)' }], { duration: 1600, easing: 'cubic-bezier(0.76, 0, 0.24, 1)' }); } }).observe(n.closest('svg')); })();
 
-/* El aro del tablero: la aguja vuelve a las 11:29 */
-(function () {
-  const n = $('#aro-needle'); if (reduce || !n) return; let done = false;
-  new IntersectionObserver(es => { if (es[0].isIntersecting && !done) { done = true; n.animate([{ transform: 'rotate(-200deg)' }, { transform: 'rotate(0deg)' }], { duration: 1600, easing: 'cubic-bezier(0.76, 0, 0.24, 1)' }); } }).observe(n.closest('svg'));
-})();
-
-/* Fluorescentes: cinco modos de FluorescentFlicker */
+/* Fluorescentes */
 (function tubes() {
-  const c = $('#tubes'), g = c.getContext('2d');
-  const modes = ['Fijo', 'Bajón', 'Parcial', 'Ráfaga', 'Fundido'], seed = [0.13, 0.57, 0.31, 0.89, 0.44];
+  const c = $('#tubes'), g = c.getContext('2d'), seed = [0.13, 0.57, 0.31, 0.89, 0.44];
   const level = (i, t) => { const s = seed[i]; switch (i) { case 0: return 1; case 1: return .65 + .35 * (.5 + .5 * Math.cos(t * .6 + s * 9)); case 2: return Math.sin(t * 7 + s * 40) > .6 ? .55 : 1; case 3: { const ph = (t * .45 + s) % 1; return ph < .12 ? (Math.sin(t * 60) > 0 ? 1 : .15) : 1; } default: return .08 + .05 * Math.sin(t * 3 + s); } };
-  function draw(t) {
-    g.fillStyle = '#101511'; g.fillRect(0, 0, 720, 420);
-    for (let i = 0; i < 5; i++) {
-      const x = 90 + i * 135, L = reduce ? (i === 4 ? .1 : 1) : level(i, t);
-      g.fillStyle = `rgba(230,240,228,${.05 + .2 * L})`; g.fillRect(x - 40, 30, 80, 230);
-      g.fillStyle = `rgb(${Math.round(120 + 128 * L)},${Math.round(130 + 125 * L)},${Math.round(118 + 120 * L)})`; g.fillRect(x - 10, 40, 20, 210);
-    }
-  }
+  function draw(t) { g.fillStyle = '#0c100d'; g.fillRect(0, 0, 720, 420); for (let i = 0; i < 5; i++) { const x = 90 + i * 135, L = reduce ? (i === 4 ? .1 : 1) : level(i, t); g.fillStyle = `rgba(230,240,228,${.04 + .18 * L})`; g.fillRect(x - 40, 30, 80, 230); g.fillStyle = `rgb(${Math.round(110 + 128 * L)},${Math.round(120 + 125 * L)},${Math.round(108 + 120 * L)})`; g.fillRect(x - 10, 40, 20, 210); } }
   let vis = false; new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(c);
   (function loop(ts) { if (vis || !loop.d) { draw((ts || 0) / 1000); loop.d = 1; } if (!reduce) requestAnimationFrame(loop); })();
 })();
 
-/* El vídeo del equipo solo corre mientras se ve */
-const teamVid = $('.team__shape video');
-if (!reduce) new IntersectionObserver(es => { for (const e of es) e.isIntersecting ? teamVid.play().catch(() => {}) : teamVid.pause(); }).observe(teamVid);
+/* Los vídeos solo se cargan y corren mientras se ven */
+$$('video').forEach(v => { if (reduce) return; new IntersectionObserver(es => { for (const e of es) { if (e.isIntersecting) { if (v.preload === 'none') v.preload = 'auto'; v.play().catch(() => {}); } else v.pause(); } }, { rootMargin: '200px' }).observe(v); });
+
+/* Idioma inicial: el guardado, o el del navegador */
+let saved = null; try { saved = localStorage.getItem('ub-lang'); } catch (e) {}
+setLang(saved || ((navigator.language || '').toLowerCase().startsWith('ca') ? 'ca' : 'es'));
 </script>
 
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.169.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.169.0/examples/jsm/"}}</script>
 <script type="module">
-/* La mesa en 3D, en tiempo real, con los modelos del juego */
+/* La mesa en 3D, en tiempo real: los objetos del juego y Raül animado por el scroll */
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 
-const root = document.getElementById('mesa3d'), stage = root.querySelector('.scene-stage');
+const root = document.getElementById('mesa3d'), stage = root.querySelector('.scene-stage'), load = document.getElementById('m3d-load'), flash = document.getElementById('flash');
 const reduce = matchMedia('(prefers-reduced-motion: reduce)').matches;
 let started = false;
 async function start() {
   if (started || !root.classList.contains('is-live')) return; started = true;
   let r;
-  try { r = new THREE.WebGLRenderer({ antialias: true }); } catch (e) { return; }
-  r.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-  r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap;
-  r.toneMapping = THREE.ACESFilmicToneMapping; r.toneMappingExposure = 1; r.outputColorSpace = THREE.SRGBColorSpace;
+  try { r = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' }); } catch (e) { root.classList.add('loaded'); return; }
+  r.setPixelRatio(Math.min(devicePixelRatio, innerWidth < 768 ? 1.25 : 1.5));
+  r.shadowMap.enabled = true; r.shadowMap.type = THREE.PCFSoftShadowMap; r.toneMapping = THREE.ACESFilmicToneMapping; r.outputColorSpace = THREE.SRGBColorSpace;
   stage.prepend(r.domElement);
-  const GROUND = '#0b0e0c';
-  const scene = new THREE.Scene(); scene.background = new THREE.Color(GROUND); scene.fog = new THREE.Fog(GROUND, 2.3, 4.8);
+  const GROUND = '#070807';
+  const scene = new THREE.Scene(); scene.background = new THREE.Color(GROUND); scene.fog = new THREE.Fog(GROUND, 2.4, 6.2);
   scene.environment = new THREE.PMREMGenerator(r).fromScene(new RoomEnvironment(), 0.04).texture; scene.environmentIntensity = 0.08;
-  const felt = new THREE.TextureLoader().load('v2/fieltro.jpg'); felt.wrapS = felt.wrapT = THREE.RepeatWrapping; felt.repeat.set(5, 3.25); felt.colorSpace = THREE.SRGBColorSpace; felt.anisotropy = 8;
+  const felt = new THREE.TextureLoader().load('v2/fieltro.jpg', () => { dirty = true; }); felt.wrapS = felt.wrapT = THREE.RepeatWrapping; felt.repeat.set(5, 3.25); felt.colorSpace = THREE.SRGBColorSpace; felt.anisotropy = 8;
   const table = new THREE.Mesh(new THREE.BoxGeometry(4, 0.1, 2.6), new THREE.MeshStandardMaterial({ map: felt, roughness: .95, color: '#56664f' })); table.position.y = -0.05; table.receiveShadow = true; scene.add(table);
   const rim = new THREE.Mesh(new THREE.BoxGeometry(4.3, 0.16, 2.9), new THREE.MeshStandardMaterial({ color: '#15110c', roughness: .6 })); rim.position.y = -0.1; scene.add(rim);
   const brass = new THREE.MeshStandardMaterial({ color: '#d9bb7a', emissive: '#5a4628', emissiveIntensity: .5, roughness: .4, metalness: .6 });
@@ -736,200 +839,84 @@ async function start() {
   cross.add(new THREE.Mesh(new THREE.BoxGeometry(.22, .014, .03), cm), new THREE.Mesh(new THREE.BoxGeometry(.03, .014, .16), cm)); cross.position.set(0, .006, 1.05); scene.add(cross);
   const lamp = new THREE.SpotLight(0xffdfae, 0, 9, .46, .9, 1.4); lamp.position.set(0, 3.2, .25); lamp.target.position.set(0, 0, -.05);
   lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.bias = -.0004; lamp.shadow.radius = 4; scene.add(lamp, lamp.target);
+  const faceLamp = new THREE.SpotLight(0xffe2b8, 0, 7, .36, .85, 1.3); faceLamp.position.set(0, 2.5, -.3); faceLamp.target.position.set(0, 1.0, -1.8); scene.add(faceLamp, faceLamp.target);
+  const muzzle = new THREE.PointLight(0xffc27a, 0, 3, 2); scene.add(muzzle);
   scene.add(new THREE.HemisphereLight(0x8899aa, 0x000000, .06));
+
   const loader = new GLTFLoader().setMeshoptDecoder(MeshoptDecoder);
-  const loadModel = async (k) => { const m = await import(`./models/${k}.js`); const bin = atob(m.default), b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return (await loader.parseAsync(b.buffer, '')).scene; };
-  const LAYOUT = [
-    ['tanque', 1.25, 0, -1.0, Math.PI], ['arma', .55, .05, .05, .5, [0, 0, Math.PI / 2]],
-    ['pildoras', .26, .58, .45, 0], ['esposas', .28, -.6, .5, .3], ['lupa', .32, -.2, .74, -.5],
-    ['telefono', .2, .84, .28, .2, [-Math.PI / 2, 0, 0]], ['cigarrillo', .24, -.95, .12, .6], ['bebida', .2, .94, -.22, 0],
-    ['adrenalina', .26, -.84, -.36, 1.2, [0, 0, Math.PI / 2]]
-  ];
+  const parse = async (k) => { const m = await import(`./models/${k}.js`); const bin = atob(m.default), b = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) b[i] = bin.charCodeAt(i); return loader.parseAsync(b.buffer, ''); };
+  const LAYOUT = { pildoras: [.26, .58, .45, 0], esposas: [.28, -.6, .5, .3], lupa: [.32, -.2, .74, -.5], telefono: [.2, .84, .28, .2, [-Math.PI / 2, 0, 0]], cigarrillo: [.24, -.95, .12, .6], adrenalina: [.26, -.84, -.36, 1.2, [0, 0, Math.PI / 2]] };
   const SHELLS = [[-.24, -.4, 0, '#e2503f'], [-.08, -.43, .8, '#9fd2ff'], [.08, -.43, 1.7, '#e2503f'], [.24, -.4, 2.4, '#9fd2ff']];
-  let dirty = true;
+  let dirty = true, mixer = null, act = null, gun = null, lastAnim = -1;
   const place = (src, size, x, z, ry, ex) => { const g = src.clone(true); g.traverse(m => { if (m.isMesh) { m.castShadow = m.receiveShadow = true; } });
     const w = new THREE.Group(); w.add(g); g.scale.setScalar(size); if (ex) g.rotation.set(...ex); w.updateMatrixWorld(true);
     const bb = new THREE.Box3().setFromObject(w); g.position.y -= bb.min.y; w.position.set(x, 0, z); w.rotation.y = ry; scene.add(w); return w; };
-  // primero lo que se ve en el primer tramo; el resto llega después
-  const order = ['arma', 'tanque', 'balas', 'pildoras', 'esposas', 'lupa', 'telefono', 'cigarrillo', 'bebida', 'adrenalina'];
+  const order = ['raul', 'balas', 'pildoras', 'esposas', 'lupa', 'telefono', 'cigarrillo', 'adrenalina'];
+  let done = 0;
+  const showLoad = () => { load.textContent = window.T('load').replace('{n}', Math.round(done / order.length * 100)); };
+  showLoad(); document.addEventListener('langchange', showLoad);
   (async () => {
     for (const k of order) {
       try {
-        const src = await loadModel(k);
-        if (k === 'balas') for (const [x, z, ry, c] of SHELLS) { const w = place(src, .12, x, z, ry); w.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.color = new THREE.Color(c); } }); }
-        else { const l = LAYOUT.find(e => e[0] === k); place(src, ...l.slice(1)); }
-        dirty = true;
-      } catch (e) {}
+        const g = await parse(k);
+        if (k === 'raul') {
+          const SC = 2.24, raul = g.scene; raul.scale.setScalar(SC); raul.position.set(0, -0.799 * SC, -1.3 - 0.208 * SC);
+          raul.traverse(m => { if (m.isMesh) { m.castShadow = true; m.receiveShadow = true; m.frustumCulled = false; if (m.name.includes('Pistola') || (m.material && !m.material.map && m.geometry.attributes.color)) { m.material = new THREE.MeshStandardMaterial({ color: '#2a2b2c', metalness: .85, roughness: .38 }); gun = m; } } });
+          scene.add(raul); mixer = new THREE.AnimationMixer(raul); act = mixer.clipAction(g.animations[0]); act.play(); act.time = 0; mixer.update(0); lastAnim = -1;
+        } else if (k === 'balas') {
+          for (const [x, z, ry, c] of SHELLS) { const w = place(g.scene, .12, x, z, ry); w.traverse(m => { if (m.isMesh) { m.material = m.material.clone(); m.material.color = new THREE.Color(c); } }); }
+        } else place(g.scene, ...LAYOUT[k]);
+      } catch (e) { console.warn(k, e); }
+      done++; showLoad(); dirty = true;
     }
+    root.classList.add('loaded');
   })();
 
-  // cámara: cuatro posiciones a lo largo del scroll
-  const KEYS = [
-    { p: [0, 2.6, 1.2], t: [0, 0, -.45], fov: 44 },
-    { p: [0, 1.25, 2.1], t: [0, .1, -.3], fov: 40 },
-    { p: [.42, .5, .62], t: [.05, .04, .05], fov: 34 },
-    { p: [.36, .44, -.1], t: [0, .22, -1.0], fov: 40 }
+  // Tramos del scroll: posición de cámara, objetivo, campo de visión y tiempo de la animación de Raül (s)
+  const K = [
+    { at: 0,   p: [0, 2.6, 1.2],   t: [0, 0, -.45],   fov: 44, a: 0 },
+    { at: .2,  p: [0, 1.28, 2.39], t: [0, .62, -1.1], fov: 46, a: 0 },
+    { at: .4,  p: [0, 1.28, 2.39], t: [0, .9, -1.5],  fov: 34, a: .1 },
+    { at: .62, p: [0, 1.28, 2.39], t: [0, 1.0, -1.6], fov: 30, a: 1.75 },
+    { at: .76, p: [0, 1.26, 2.1],  t: [0, 1.0, -1.6], fov: 28, a: 2.0 },
+    { at: 1,   p: [2.3, 1.9, 1.5],  t: [0, .55, -1.0], fov: 42, a: 3.45 }
   ];
-  const cam = new THREE.PerspectiveCamera(38, 1, .01, 50);
+  const SHOT = 1.83;
   const ease = x => x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2;
   const lerp = (a, b, k) => a.map((v, i) => v + (b[i] - v) * k);
+  const cam = new THREE.PerspectiveCamera(40, 1, .01, 50);
   const mouse = { x: 0, y: 0, sx: 0, sy: 0 };
   if (matchMedia('(pointer: fine)').matches) addEventListener('pointermove', e => { mouse.x = e.clientX / innerWidth - .5; mouse.y = e.clientY / innerHeight - .5; });
-  let last = '', vis = false;
+  let vis = false, last = '', t0 = null;
   new IntersectionObserver(es => { vis = es[0].isIntersecting; }).observe(stage);
-  function size() { const w = stage.clientWidth, h = stage.clientHeight; r.setSize(w, h, false); r.domElement.style.width = '100%'; r.domElement.style.height = '100%'; cam.aspect = w / h; cam.updateProjectionMatrix(); dirty = true; }
+  function size() { const w = stage.clientWidth, h = stage.clientHeight; r.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); dirty = true; }
   new ResizeObserver(size).observe(stage); size();
-  let t0 = null;
   r.setAnimationLoop(() => {
     if (!vis) return;
     if (t0 === null) t0 = performance.now();
     const now = (performance.now() - t0) / 1000;
-    // la lámpara se enciende con un parpadeo de fluorescente la primera vez que se ve
-    const on = reduce ? 1 : Math.min(1, now / 1.6);
-    const flick = reduce || now > 1.8 ? 1 : (Math.sin(now * 40) > .2 || now > 1.2 ? 1 : .15);
-    const target = 150 * on * flick;
-    if (Math.abs(lamp.intensity - target) > .01) { lamp.intensity = target; dirty = true; }
-    // muelle suave para el ratón (decorativo)
+    const on = reduce ? 1 : Math.min(1, now / 1.6), flick = reduce || now > 1.2 ? 1 : (Math.sin(now * 40) > .2 ? 1 : .15);
+    const tl = 150 * on * flick; if (Math.abs(lamp.intensity - tl) > .01) { lamp.intensity = tl; faceLamp.intensity = 55 * on * flick; dirty = true; }
     mouse.sx += (mouse.x - mouse.sx) * .06; mouse.sy += (mouse.y - mouse.sy) * .06;
-    const t = Math.min(.999, Math.max(0, window.mesaCam.t)) * (KEYS.length - 1);
-    const i = Math.floor(t), k = ease(t - i), A = KEYS[i], B = KEYS[i + 1];
-    const p = lerp(A.p, B.p, k), tg = lerp(A.t, B.t, k), fov = A.fov + (B.fov - A.fov) * k;
-    const sig = t.toFixed(4) + mouse.sx.toFixed(4) + mouse.sy.toFixed(4);
+    const p = Math.min(1, Math.max(0, window.mesaCam.t));
+    let i = 0; while (i < K.length - 2 && p > K[i + 1].at) i++;
+    const A = K[i], B = K[i + 1], lin = Math.min(1, Math.max(0, (p - A.at) / (B.at - A.at))), k = ease(lin);
+    const pos = lerp(A.p, B.p, k), tg = lerp(A.t, B.t, k), fov = A.fov + (B.fov - A.fov) * k;
+    const anim = A.a + (B.a - A.a) * lin;
+    if (act && Math.abs(anim - lastAnim) > 1e-4) {
+      if (lastAnim >= 0 && lastAnim < SHOT && anim >= SHOT && !reduce) { flash.classList.remove('go'); void flash.offsetWidth; flash.classList.add('go'); muzzle.intensity = 30; }
+      act.time = anim; mixer.update(0); lastAnim = anim; dirty = true;
+    }
+    if (muzzle.intensity > 0) { muzzle.intensity *= .82; if (gun) gun.getWorldPosition(muzzle.position); if (muzzle.intensity < .05) muzzle.intensity = 0; dirty = true; }
+    const sig = p.toFixed(4) + mouse.sx.toFixed(4) + mouse.sy.toFixed(4);
     if (sig === last && !dirty) return; last = sig; dirty = false;
-    cam.position.set(p[0] + mouse.sx * .18, p[1] - mouse.sy * .1, p[2]); cam.fov = fov; cam.updateProjectionMatrix(); cam.lookAt(...tg);
+    cam.position.set(pos[0] + mouse.sx * .18, pos[1] - mouse.sy * .1, pos[2]); cam.fov = fov; cam.updateProjectionMatrix(); cam.lookAt(...tg);
     r.render(scene, cam);
     if (!root.classList.contains('gl')) root.classList.add('gl');
   });
 }
-if (root.classList.contains('is-live')) start();
-new MutationObserver(() => start()).observe(root, { attributes: true, attributeFilter: ['class'] });
-</script>
-
-<script>
-/* ---------- La mesa jugable: reglas de MatchState.cs ---------- */
-const ITEMS = ['Adrenalina', 'Bebida', 'Esposas', 'Lupa', 'Pildoras', 'Telefono', 'Porro'];
-const INFO = { Adrenalina: ['Adrenalina', 'Roba un objeto del rival y úsalo.'], Bebida: ['Bebida', 'Expulsa y revela la bala actual.'], Esposas: ['Esposas', 'El rival pierde su próximo turno.'], Lupa: ['Lupa', 'Revela la bala actual, en privado.'], Pildoras: ['Píldoras', '50 %: +2 vidas. 50 %: −1 vida.'], Telefono: ['Teléfono', 'Revela una bala futura, en privado.'], Porro: ['Cigarrillo', 'Recupera 1 vida.'] };
-const rnd = (min, max) => min + Math.floor(Math.random() * (max - min));
-class MatchState {
-  constructor() { this.players = [this.c(), this.c()]; this.magazine = []; }
-  c() { return { health: 0, maxHealth: 0, roundWins: 0, items: [] }; }
-  get other() { return 1 - this.currentPlayer; }
-  get matchOver() { return this.winner >= 0; }
-  get canAct() { return !this.matchOver && !this.awaitingReload && !this.awaitingNextRound && this.magazine.length > 0; }
-  startMatch() { this.round = 1; this.loadNumber = 0; this.winner = -1; this.currentPlayer = 0; this.players.forEach(p => p.roundWins = 0); this.beginRound(); }
-  beginRound() {
-    this.awaitingNextRound = false; const hp = this.round === 1 ? 2 : this.round === 2 ? 4 : 6;
-    for (const p of this.players) { p.maxHealth = hp; p.health = hp; p.items = []; }
-    this.skipNext = [false, false]; this.currentPlayer = (this.round - 1) % 2; this.cuffUsedThisTurn = false;
-    this.loadMagazine(); this.message = `Ronda ${this.round}: cada jugador empieza con ${hp} vidas.`;
-  }
-  loadMagazine() {
-    this.magazine = []; const count = rnd(4, 9); this.liveLoaded = rnd(1, count); this.blankLoaded = count - this.liveLoaded;
-    for (let i = 0; i < this.liveLoaded; i++) this.magazine.push('Live');
-    for (let i = 0; i < this.blankLoaded; i++) this.magazine.push('Blank');
-    for (let i = this.magazine.length - 1; i > 0; i--) { const j = rnd(0, i + 1); [this.magazine[i], this.magazine[j]] = [this.magazine[j], this.magazine[i]]; }
-    this.loadNumber++; this.awaitingReload = false;
-    for (const p of this.players) for (let i = 0; i < 2 && p.items.length < 8; i++) p.items.push(ITEMS[rnd(0, 7)]);
-    this.message = `Recarga: ${this.liveLoaded} ${this.liveLoaded === 1 ? 'real' : 'reales'} y ${this.blankLoaded} de fogueo. Orden desconocido.`;
-  }
-  shoot(atSelf) {
-    if (!this.canAct) return false;
-    const target = atSelf ? this.currentPlayer : this.other, shell = this.magazine.shift();
-    this.lastDamage = shell === 'Live';
-    if (this.lastDamage) this.players[target].health = Math.max(0, this.players[target].health - 1);
-    this.message = `Jugador ${this.currentPlayer + 1} dispara a jugador ${target + 1}: ` + (this.lastDamage ? '¡bala real! Pierde 1 vida.' : 'fogueo. Nadie pierde vida.');
-    if (this.players[target].health === 0) { this.endRound(this.currentPlayer === target ? this.other : this.currentPlayer); return true; }
-    if (!atSelf || this.lastDamage) this.passTurn();
-    if (this.magazine.length === 0) this.awaitingReload = true;
-    return true;
-  }
-  passTurn() { const next = this.other; if (this.skipNext[next]) { this.skipNext[next] = false; this.message += ` Las esposas impiden el turno del jugador ${next + 1}.`; } else this.currentPlayer = next; this.cuffUsedThisTurn = false; }
-  canUse(kind) { const me = this.players[this.currentPlayer]; if (kind === 'Adrenalina') return false; if (kind === 'Esposas' && this.cuffUsedThisTurn) return false; if (kind === 'Telefono' && this.magazine.length < 2) return false; if (kind === 'Porro' && me.health >= me.maxHealth) return false; return true; }
-  useItem(owner, index) {
-    if (!this.canAct || index < 0 || index >= this.players[owner].items.length) return false;
-    const kind = this.players[owner].items[index]; if (!this.canUse(kind)) return false;
-    this.players[owner].items.splice(index, 1); const me = this.players[this.currentPlayer];
-    switch (kind) {
-      case 'Bebida': { const e = this.magazine.shift(); this.message = `Jugador ${this.currentPlayer + 1} expulsa una bala: ` + (e === 'Live' ? 'real.' : 'de fogueo.'); if (this.magazine.length === 0) this.awaitingReload = true; break; }
-      case 'Esposas': this.skipNext[this.other] = true; this.cuffUsedThisTurn = true; this.message = `Jugador ${this.other + 1} perderá su próximo turno.`; break;
-      case 'Lupa': this.message = 'La bala actual es ' + (this.magazine[0] === 'Live' ? 'real.' : 'de fogueo.'); break;
-      case 'Pildoras': { const heal = Math.random() < .5; me.health = heal ? Math.min(me.maxHealth, me.health + 2) : Math.max(0, me.health - 1); this.message = heal ? 'Las píldoras recuperan hasta 2 vidas.' : 'Las píldoras fallan: pierdes 1 vida.'; if (me.health === 0) this.endRound(this.other); break; }
-      case 'Telefono': { const f = rnd(1, this.magazine.length); this.message = `Teléfono: la bala número ${f + 1} desde ahora es ` + (this.magazine[f] === 'Live' ? 'real.' : 'de fogueo.'); break; }
-      case 'Porro': me.health = Math.min(me.maxHealth, me.health + 1); this.message = 'El cigarrillo recupera 1 vida.'; break;
-    }
-    return true;
-  }
-  stealAndUse(index) {
-    if (!this.canAct || index < 0 || index >= this.players[this.other].items.length) return false;
-    if (!this.canUse(this.players[this.other].items[index])) return false;
-    const mine = this.players[this.currentPlayer].items, a = mine.indexOf('Adrenalina'); if (a < 0) return false;
-    mine.splice(a, 1); const ok = this.useItem(this.other, index); this.message = 'Adrenalina: ' + this.message; return ok;
-  }
-  endRound(v) {
-    this.players[v].roundWins++; this.awaitingReload = false;
-    if (this.players[v].roundWins >= 2 || this.round === 3) { this.winner = v; this.message += ` Jugador ${v + 1} gana la partida.`; }
-    else { this.awaitingNextRound = true; this.message += ` Jugador ${v + 1} gana la ronda ${this.round}.`; this.round++; }
-  }
-}
-const S = new MatchState();
-let aiming = false, stealing = false, secret = '', history = [], reveal = true;
-const game = $('#game');
-const log = t => { history.unshift(t); if (history.length > 60) history.pop(); };
-function pulse(c) { game.classList.remove(c); void game.offsetWidth; game.classList.add(c); }
-function btn(label, fn, cls = '') { const b = document.createElement('button'); b.type = 'button'; b.className = 'button ' + cls; b.textContent = label; b.onclick = fn; return b; }
-function side(i) {
-  const p = S.players[i], el = $('#side-' + i);
-  el.classList.toggle('active', S.currentPlayer === i && !S.matchOver && !S.awaitingNextRound); el.innerHTML = '';
-  const name = document.createElement('div'); name.className = 'side__name';
-  name.innerHTML = `Jugador ${i + 1}<small>${p.roundWins} ${p.roundWins === 1 ? 'ronda ganada' : 'rondas ganadas'}${S.skipNext[i] ? ' · esposado' : ''}</small>`;
-  const items = document.createElement('div'); items.className = 'items';
-  if (!p.items.length) items.innerHTML = '<span class="empty">Sin objetos</span>';
-  p.items.forEach((k, idx) => {
-    const b = document.createElement('button'); b.type = 'button'; b.className = 'item'; b.title = INFO[k][1]; b.textContent = INFO[k][0]; b.style.animationDelay = (idx * 40) + 'ms';
-    const mine = i === S.currentPlayer;
-    if (stealing && !mine) { const ok = S.canUse(k); b.disabled = !ok; if (ok) b.classList.add('steal'); b.onclick = () => onSteal(idx); }
-    else if (mine && S.canAct && !aiming && !stealing) b.onclick = () => onItem(idx);
-    else b.disabled = true;
-    items.appendChild(b);
-  });
-  const lives = document.createElement('div'); lives.className = 'lives'; lives.setAttribute('aria-label', `${p.health} de ${p.maxHealth} vidas`);
-  for (let v = 0; v < p.maxHealth; v++) lives.insertAdjacentHTML('beforeend', `<span class="life${v < p.health ? '' : ' off'}"></span>`);
-  el.append(name, items, lives);
-}
-function render() {
-  side(0); side(1);
-  $('#score').innerHTML = `Ronda <b>${S.round}</b> de 3 · Carga <b>${S.loadNumber}</b>`;
-  $('#state').textContent = S.matchOver ? `Gana jugador ${S.winner + 1}` : S.awaitingNextRound ? 'Fin de ronda' : S.awaitingReload ? 'Cargador vacío' : aiming ? `Jugador ${S.currentPlayer + 1} apunta` : `Turno de jugador ${S.currentPlayer + 1}`;
-  const rest = S.matchOver || S.awaitingNextRound;
-  $('#needle').style.transform = `rotate(${rest ? -31 : S.currentPlayer === 0 ? 180 : 0}deg)`;
-  const mag = $('#mag'); mag.innerHTML = '';
-  if (reveal && S.canAct) {
-    [...Array(S.liveLoaded).fill('live'), ...Array(S.blankLoaded).fill('blank')].forEach((c, i) => mag.insertAdjacentHTML('beforeend', `<span class="shell ${c}" style="animation-delay:${i * 50}ms"></span>`));
-    mag.insertAdjacentHTML('beforeend', `<span class="note">${S.liveLoaded} ${S.liveLoaded === 1 ? 'real' : 'reales'} · ${S.blankLoaded} de fogueo</span>`);
-  } else {
-    S.magazine.forEach(() => mag.insertAdjacentHTML('beforeend', '<span class="shell" style="animation:none"></span>'));
-    mag.insertAdjacentHTML('beforeend', `<span class="note">${S.magazine.length} en el cargador, orden oculto</span>`);
-  }
-  const msg = $('#msg'); msg.innerHTML = secret ? `<em>Solo jugador ${S.currentPlayer + 1}</em>` : ''; msg.append(document.createTextNode(secret || S.message));
-  const acts = $('#actions'); acts.innerHTML = '';
-  if (S.matchOver) acts.append(btn('Revancha', newMatch, 'red'));
-  else if (S.awaitingNextRound) acts.append(btn(`Empezar ronda ${S.round}`, nextRound, 'red'));
-  else if (S.awaitingReload) acts.append(btn('Recargar', reload, 'red'));
-  else if (stealing) acts.append(btn('Cancelar adrenalina', () => { stealing = false; S.message = 'Adrenalina cancelada.'; render(); }, 'ghost'));
-  else if (aiming) acts.append(btn('Disparar al rival', () => shoot(false), 'red'), btn('Dispararte', () => shoot(true), 'ghost'), btn('Dejar el arma', () => { aiming = false; S.message = 'Dejas el arma sobre la mesa.'; render(); }, 'ghost'));
-  else {
-    acts.append(btn('Coger el arma', () => { aiming = true; reveal = false; secret = ''; S.message = 'Elige: el rival o tu propia cruz.'; render(); }, 'red'));
-    if (S.players[S.currentPlayer].items.includes('Adrenalina')) { const b = btn('Usar adrenalina', () => { stealing = true; secret = ''; S.message = 'Adrenalina: pulsa un objeto del rival.'; render(); }, 'ghost'); b.disabled = !S.players[S.other].items.some(k => S.canUse(k)); acts.append(b); }
-  }
-  $('#log').innerHTML = history.map(h => `<li>${h.replace(/</g, '&lt;')}</li>`).join('');
-}
-function shoot(self) { aiming = false; secret = ''; if (!S.shoot(self)) return; log(S.message); if (S.lastDamage) { play('real'); pulse('flash'); pulse('shake'); } else play('fogueo'); render(); }
-function after(kind) { reveal = false; if (kind === 'Lupa' || kind === 'Telefono') { secret = S.message; log(`Jugador ${S.currentPlayer + 1} usa ${INFO[kind][0].toLowerCase()} (en privado).`); } else { secret = ''; log(S.message); } if (kind === 'Pildoras' && S.message.includes('fallan')) pulse('shake'); }
-function onItem(i) { const k = S.players[S.currentPlayer].items[i]; if (!S.useItem(S.currentPlayer, i)) { secret = ''; S.message = 'Ahora no puedes usar ese objeto.'; render(); return; } play('clic'); after(k); render(); }
-function onSteal(i) { const k = S.players[S.other].items[i]; stealing = false; if (!S.stealAndUse(i)) { S.message = 'No puedes robar ese objeto ahora.'; render(); return; } play('clic'); after(k); if (secret) secret = S.message; render(); }
-function reload() { S.loadMagazine(); reveal = true; secret = ''; log(S.message); play('latidos'); render(); }
-function nextRound() { S.beginRound(); reveal = true; secret = ''; log(S.message); render(); }
-function newMatch() { history = []; S.startMatch(); reveal = true; secret = ''; aiming = stealing = false; log(S.message); render(); }
-$('#b-sound').onclick = e => { soundOn = !soundOn; e.currentTarget.textContent = soundOn ? 'Silenciar' : 'Activar sonido'; e.currentTarget.setAttribute('aria-pressed', String(soundOn)); };
-newMatch();
+// Los modelos (2 MB) solo se piden cuando la sala está a punto de verse
+let near = false;
+new IntersectionObserver(es => { if (es[0].isIntersecting) { near = true; start(); } }, { rootMargin: '60% 0px' }).observe(root);
+new MutationObserver(() => near && start()).observe(root, { attributes: true, attributeFilter: ['class'] });
 </script>
