@@ -1,10 +1,10 @@
 # Última Bala
 
-Proyecto local para **Unity 6 6000.0.84f1**. Dos personas juegan por turnos en el mismo ordenador. La escena inicial es `Assets/SemestreFinal/Scenes/MainMenu.unity`; la partida está en `Assets/Juego/Scenes/Juego.unity`.
+Proyecto local para **Unity 6 6000.0.84f1**. Dos personas juegan por turnos en el mismo ordenador. La escena inicial es `Assets/SemestreFinal/Scenes/MainMenu.unity`; después viene la llegada al aula (`Assets/SemestreFinal/Scenes/AulaProfesores.unity`) y la partida está en `Assets/Juego/Scenes/Juego.unity`.
 
 ## Jugar
 
-Abre este directorio en Unity Hub con la versión indicada y pulsa **Play** desde la escena del menú, o ejecuta `../JuegoWindows/UltimaBala.exe`. En el menú, elige **JUGAR** o **PARTIDA PRIVADA**. Ambas inician la misma partida local. El menú admite teclado (W/S, flechas, Enter) y ratón. Los ajustes de volumen se cambian directamente en la pizarra con clic o flechas izquierda/derecha.
+Abre este directorio en Unity Hub con la versión indicada y pulsa **Play** (empieza siempre en el menú; se desactiva en **Semestre Final ▸ Play empieza en el menú**), o ejecuta `../JuegoWindows/UltimaBala.exe`. En el menú, elige **JUGAR**: tras un fundido a negro llega la escena del **aula de profesores** (`Assets/SemestreFinal/Scenes/AulaProfesores.unity`): el jugador entra, el profesor aplaude de espaldas, su silla gira y, al sentarse, la partida empieza en `Juego`. La llegada se salta con Espacio, Enter o Escape. El menú admite teclado (W/S, flechas, Enter) y ratón. Los ajustes de volumen se cambian directamente en la pizarra con clic o flechas izquierda/derecha.
 
 Durante la partida, pulsa con el ratón **el arma sobre la mesa** y después pulsa al rival o **la cruz de tu lado** para disparar. Pulsa tus objetos físicos para usarlos; después de pulsar adrenalina, pulsa el objeto rival que quieres robar. Pulsa el arma otra vez para cancelar una elección o **Escape** para volver al menú. En cada cambio de turno entrega el control al otro jugador y pulsa **Espacio** cuando esté listo. Tras la victoria, **R** inicia una revancha.
 
@@ -24,6 +24,6 @@ Las indicaciones breves en la parte inferior explican el objeto al pasar el rat�
 
 ## Recursos y estructura
 
-Se conservó `SemestreFinal`, el menú suministrado. Los modelos y sonidos proporcionados están en `Assets/Juego/Models` y `Assets/Juego/Audio`. Se usan el modelo de pistola, balas y los objetos importables, además de música y efectos. La mesa muestra una silueta provisional de escopeta alrededor del modelo de pistola suministrado para que el arma resulte visible desde ambos asientos. Las esposas `.glb` no se importan de forma nativa en esta configuración; tienen un marcador provisional. El porro es una representación provisional de papel. Los personajes y sus animaciones también son provisionales. El juego funciona con esos marcadores.
+Se conservó `SemestreFinal`, el menú suministrado (v10: menú, aula de profesores con Raúl animado y la llegada; ver `INSTRUCCIONES.md` en la raíz del repositorio). Los modelos y sonidos proporcionados están en `Assets/Juego/Models` y `Assets/Juego/Audio`. Se usan el modelo de pistola, balas y los objetos importables, además de música y efectos. La mesa muestra una silueta provisional de escopeta alrededor del modelo de pistola suministrado para que el arma resulte visible desde ambos asientos. Las esposas `.glb` no se importan de forma nativa en esta configuración; tienen un marcador provisional. El porro es una representación provisional de papel. Los personajes y sus animaciones también son provisionales. El juego funciona con esos marcadores.
 
 `Assets/Juego/Scripts` contiene la lógica de partida, presentación y audio. `Assets/Juego/Editor` genera y valida las escenas. Los menús **Lacetania/Generar juego jugable**, **Lacetania/Validar juego** y **Lacetania/Compilar Windows** permiten repetir el proceso en el editor. `Tools/import_tmp_resources.py` incorpora los recursos esenciales de TextMeshPro preservando las referencias originales del menú.

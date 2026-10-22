@@ -77,7 +77,7 @@ namespace Lacetania.Editor
             Directory.CreateDirectory(Path.GetDirectoryName(location));
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
-                scenes = new[] { "Assets/SemestreFinal/Scenes/MainMenu.unity", "Assets/Juego/Scenes/Juego.unity" },
+                scenes = new[] { "Assets/SemestreFinal/Scenes/MainMenu.unity", "Assets/SemestreFinal/Scenes/AulaProfesores.unity", "Assets/Juego/Scenes/Juego.unity" },
                 locationPathName = location,
                 target = BuildTarget.StandaloneWindows64,
                 options = BuildOptions.None
@@ -189,7 +189,8 @@ namespace Lacetania.Editor
             foreach (var label in UnityEngine.Object.FindObjectsByType<TMP_Text>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 Check(label.font != null, "Fuente de menú perdida: " + label.name);
             CheckNoMissingScripts(menu);
-            Check(EditorBuildSettings.scenes.Length == 2 && EditorBuildSettings.scenes[0].enabled && EditorBuildSettings.scenes[1].enabled, "Escenas no incluidas en la compilación");
+            // Menú, aula de profesores (llegada) y partida.
+            Check(EditorBuildSettings.scenes.Length == 3 && Array.TrueForAll(EditorBuildSettings.scenes, s => s.enabled), "Escenas no incluidas en la compilación");
             Check(screen.tableView.bulletProps != null && screen.tableView.bulletProps.Length == 8, "Balas visuales no asignadas");
 
             var rules = new MatchState(); rules.StartMatch();

@@ -29,6 +29,8 @@ namespace SemestreFinal.Editor
     public static class AulaProfesoresBuilder
     {
         private const string ScenePath = "Assets/SemestreFinal/Scenes/AulaProfesores.unity";
+        /// <summary>Escena de la partida del proyecto del equipo (Última Bala). Si existe, la llegada termina pasando a ella.</summary>
+        private const string GameScenePath = "Assets/Juego/Scenes/Juego.unity";
         private const string ProfilePath = "Assets/SemestreFinal/Settings/VP_Instituto_Base.asset";
 
         // --- Aula (metros, aproximado a partir de las fotos) ---
@@ -777,9 +779,22 @@ namespace SemestreFinal.Editor
             hide.GetArrayElementAtIndex(0).objectReferenceValue = GameObject.Find("Jugador1_Placeholder");
             so.ApplyModifiedPropertiesWithoutUndo();
 
-            // Al terminar la llegada, la misma cámara pasa a ser la de juego: mirar alrededor con límites.
-            var look = camera.gameObject.AddComponent<SemestreFinal.Gameplay.SeatedLook>();
-            SetRef(look, "intro", intro);
+            if (AssetDatabase.LoadAssetAtPath<SceneAsset>(GameScenePath) != null)
+            {
+                // Proyecto del juego del equipo: al sentarse, pasa a su escena de partida.
+                var next = camera.gameObject.AddComponent<SemestreFinal.Gameplay.ContinueAfterIntro>();
+                SetRef(next, "intro", intro);
+                var nso = new SerializedObject(next);
+                nso.FindProperty("nextScene").stringValue = Path.GetFileNameWithoutExtension(GameScenePath);
+                nso.ApplyModifiedPropertiesWithoutUndo();
+                Debug.Log($"[Instituto] Al sentarse, la llegada continúa en {GameScenePath}.");
+            }
+            else
+            {
+                // Sin escena de partida aparte: la misma cámara pasa a ser la de juego (mirar alrededor con límites).
+                var look = camera.gameObject.AddComponent<SemestreFinal.Gameplay.SeatedLook>();
+                SetRef(look, "intro", intro);
+            }
 
             // El profesor sigue con la cabeza a esta cámara (el jugador) mientras entra y se sienta.
             var tracker = Object.FindAnyObjectByType<SemestreFinal.Gameplay.HeadTracker>();

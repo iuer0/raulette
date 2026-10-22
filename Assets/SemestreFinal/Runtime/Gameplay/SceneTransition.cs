@@ -20,6 +20,7 @@ namespace SemestreFinal.Gameplay
 
         private static SceneTransition instance;
         private float alpha;
+        private float volume = 1f;
         private Texture2D black;
 
         /// <summary>Carga <paramref name="scene"/> (nombre o ruta, debe estar en Build Settings).</summary>
@@ -39,21 +40,24 @@ namespace SemestreFinal.Gameplay
             black.SetPixel(0, 0, Color.black);
             black.Apply();
 
+            // El volumen general puede ser el ajuste del jugador (p. ej. la pizarra de ajustes): se baja y se restaura ese.
+            volume = AudioListener.volume;
+
             if (delay > 0f) yield return new WaitForSecondsRealtime(delay);
             for (float t = 0f; t < fadeOut; t += Time.unscaledDeltaTime)
             {
                 alpha = t / fadeOut;
-                SetVolume(1f - alpha);
+                AudioListener.volume = volume * (1f - alpha);
                 yield return null;
             }
             alpha = 1f;
-            SetVolume(0f);
+            AudioListener.volume = 0f;
 
             var load = SceneManager.LoadSceneAsync(scene);
             while (!load.isDone) yield return null;
             yield return null; // Un fotograma para que la escena nueva se coloque (Start de la intro, etc.).
 
-            SetVolume(1f);
+            AudioListener.volume = volume;
             for (float t = 0f; t < fadeIn; t += Time.unscaledDeltaTime)
             {
                 alpha = 1f - t / fadeIn;
@@ -62,8 +66,6 @@ namespace SemestreFinal.Gameplay
             IsLoading = false;
             Destroy(gameObject);
         }
-
-        private static void SetVolume(float v) => AudioListener.volume = v;
 
         private void OnGUI()
         {
@@ -80,7 +82,7 @@ namespace SemestreFinal.Gameplay
             if (IsLoading)
             {
                 IsLoading = false;
-                AudioListener.volume = 1f;
+                AudioListener.volume = volume;
             }
         }
     }

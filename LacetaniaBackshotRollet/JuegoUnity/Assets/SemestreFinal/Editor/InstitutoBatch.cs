@@ -115,29 +115,44 @@ namespace SemestreFinal.Editor
             EditorApplication.update += CaptureStep;
         }
 
-        private static double startTime = -1;
-        private static int shot;
+        private static double startTime = -1, stepTime;
+        private static int step, stepFrame;
 
         private static void CaptureStep()
         {
             if (!EditorApplication.isPlaying) return;
-            if (startTime < 0) startTime = EditorApplication.timeSinceStartup;
-            double t = EditorApplication.timeSinceStartup - startTime;
+            double now = EditorApplication.timeSinceStartup;
+            if (startTime < 0) startTime = stepTime = now;
+
             var controller = UnityEngine.Object.FindAnyObjectByType<MenuController>();
+            var rig = UnityEngine.Object.FindAnyObjectByType<MenuCameraRig>();
             string tag = SessionState.GetString(CaptureTagKey, "captura");
 
-            // 0: tablón (JUGAR seleccionado) · 1: tras confirmar JUGAR · 2: AJUSTES (pizarra) · fin.
-            if (shot == 0 && t > 3.0) { Shoot($"{tag}_1_tablon"); controller.Confirm(controller.Selected); shot++; }
-            else if (shot == 1 && t > 6.0) { Shoot($"{tag}_2_jugar"); controller.ReturnHome(); shot++; }
-            else if (shot == 2 && t > 8.5) { controller.Select(2, instant: true); shot++; }
-            else if (shot == 3 && t > 9.5) { Shoot($"{tag}_3_tablon_ajustes"); controller.Confirm(controller.Selected); shot++; }
-            else if (shot == 4 && t > 12.5)
+            // Se espera a que la cámara termine de moverse y a unos fotogramas más (no a un tiempo fijo):
+            // al cargar, la compilación de shaders puede frenar los primeros fotogramas.
+            bool settled = rig != null && !rig.IsBlending && Time.frameCount - stepFrame > 45 && now - stepTime > 1.5;
+
+            if (now - startTime > 180) { Debug.LogError("[Instituto] Capturas: tiempo agotado."); Finish(); return; }
+            if (!settled) return;
+
+            switch (step)
             {
-                Shoot($"{tag}_4_ajustes");
-                SessionState.SetBool(CaptureKey, false);
-                EditorApplication.update -= CaptureStep;
-                EditorApplication.Exit(0);
+                case 0: Shoot($"{tag}_1_tablon"); controller.Confirm(controller.Selected); break;
+                case 1: Shoot($"{tag}_2_jugar"); controller.ReturnHome(); break;
+                case 2: controller.Select(1, instant: true); break; // AJUSTES es la segunda opción.
+                case 3: Shoot($"{tag}_3_tablon_ajustes"); controller.Confirm(controller.Selected); break;
+                default: Shoot($"{tag}_4_ajustes"); Finish(); return;
             }
+            step++;
+            stepFrame = Time.frameCount;
+            stepTime = now;
+        }
+
+        private static void Finish()
+        {
+            SessionState.SetBool(CaptureKey, false);
+            EditorApplication.update -= CaptureStep;
+            EditorApplication.Exit(0);
         }
 
         private static void Shoot(string name)

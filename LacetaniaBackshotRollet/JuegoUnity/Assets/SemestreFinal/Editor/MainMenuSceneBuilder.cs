@@ -33,8 +33,8 @@ namespace SemestreFinal.Editor
         private const string LightingPath = SettingsFolder + "/LS_Instituto.lighting";
 
         // --- Sala (metros) ---
-        private const float MinX = -2.4f, MaxX = 9f, MinZ = -3f, MaxZ = 11.5f, CeilingY = 2.7f;
-        private const float ThresholdZ = 0.3f; // Cambio de baldosa gris (pasillo) a blanca (sala).
+        internal const float MinX = -2.4f, MaxX = 9f, MinZ = -3f, MaxZ = 11.5f, CeilingY = 2.7f;
+        internal const float ThresholdZ = 0.3f; // Cambio de baldosa gris (pasillo) a blanca (sala).
         private const float WindowMinX = 1f, WindowMaxX = 5f, WindowMinY = 1f, WindowMaxY = 2.3f;
         private const float ClassroomDepth = 4f;
 
@@ -44,10 +44,13 @@ namespace SemestreFinal.Editor
         private static readonly Vector3 HomeEuler = new Vector3(3f, -27f, 0f);
         private static readonly Vector3 TablonPosition = new Vector3(MinX + 0.04f, 1.45f, 2.4f);
 
-        private static readonly Vector3 WhiteboardPosition = new Vector3(4.6f, 0f, 5.6f);
+        // Fuera de la sombra que F2 proyecta con el Pilar_Piedra_A (F2, pilar y pizarra quedaban alineados)
+        // y fuera del encuadre de JUGAR.
+        private static readonly Vector3 WhiteboardPosition = new Vector3(5.0f, 0f, 4.6f);
+        private const float WhiteboardYaw = 39f;
 
         private static readonly Color Ink = Hex("#1A1A1C");
-        private static readonly Color InkBlue = Hex("#24345C");
+        private static readonly Color MarkerBlack = Hex("#1C1D21");
         private static readonly Color Cartulina = Hex("#A3687A");
 
         [MenuItem("Semestre Final/Build Main Menu Scene")]
@@ -63,6 +66,7 @@ namespace SemestreFinal.Editor
                                  "(Window ▸ TextMeshPro ▸ Import TMP Essential Resources) y vuelve a generar la escena.");
 
             Pal.ClearCache();
+            CubeCache.Clear();
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
 
             ConfigureEnvironment();
@@ -71,6 +75,7 @@ namespace SemestreFinal.Editor
             BuildClassroom(Group("Aula_TrasCristalera"));
             BuildProps(Group("Mobiliario"));
             var exitLight = BuildLights(Group("Iluminacion"));
+            InstitutoAmbience.Build(Group("Ambiente"));
 
             var rig = BuildPlayerHead(out var camera);
             BuildMenu(rig, camera, exitLight);
@@ -278,7 +283,7 @@ namespace SemestreFinal.Editor
             Box("Papelera_Amarilla", parent, new Vector3(MinX + 0.25f, 0.3f, 4.75f), new Vector3(0.34f, 0.6f, 0.34f), Pal.PapeleraAmarilla);
 
             // Pizarra blanca con ruedas (destino de AJUSTES). Fuera de la línea de visión hacia la cristalera.
-            Whiteboard(parent, WhiteboardPosition, 39f);
+            Whiteboard(parent, WhiteboardPosition, WhiteboardYaw);
 
             // Radiador y cajas de cartón (pared derecha; se ven al girar).
             for (int i = 0; i < 14; i++)
@@ -286,9 +291,41 @@ namespace SemestreFinal.Editor
                     new Vector3(0.08f, 0.6f, 0.05f), Pal.Radiador);
             Box("Caja_1", parent, new Vector3(MaxX - 0.6f, 0.3f, 0.6f), new Vector3(0.9f, 0.6f, 0.6f), Pal.Carton);
             Box("Caja_2", parent, new Vector3(MaxX - 0.62f, 0.9f, 0.58f), new Vector3(0.9f, 0.6f, 0.6f), Pal.Carton);
+
+            BuildClutter(Group("Desorden", parent, Vector3.zero, Quaternion.identity));
         }
 
-        private static void Table(string name, Transform parent, Vector3 position, float yaw, Vector2 size)
+        /// <summary>
+        /// Desorden "casi normal": nadie ha recogido desde el jueves. Pocos objetos y ninguno roto
+        /// (sección A: nada de destrozos; folios en el suelo, pero en poca cantidad).
+        /// </summary>
+        private static void BuildClutter(Transform parent)
+        {
+            var folio = new Vector3(0.21f, 0.002f, 0.297f);
+            Box("Folio_Suelo_MesaA_1", parent, new Vector3(2.35f, 0.002f, 4.95f), folio, Pal.Papel, collider: false, isStatic: false)
+                .transform.localRotation = Quaternion.Euler(0f, 23f, 0f);
+            Box("Folio_Suelo_MesaA_2", parent, new Vector3(2.62f, 0.004f, 5.2f), folio, Pal.Papel, collider: false, isStatic: false)
+                .transform.localRotation = Quaternion.Euler(0f, -61f, 0f);
+            Box("Folio_Suelo_Banco", parent, new Vector3(MinX + 0.55f, 0.002f, 6.4f), folio, Pal.Papel, collider: false, isStatic: false)
+                .transform.localRotation = Quaternion.Euler(0f, 80f, 0f);
+
+            // Una silla separada de su mesa y otra volcada, tumbada de lado.
+            Chair("Silla_Desplazada", parent, new Vector3(2.9f, 0f, 2.3f), 140f, Pal.SillaNaranja);
+            Chair("Silla_Volcada", parent, new Vector3(5.6f, 0.21f, 5.4f), 0f, Pal.SillaNegra);
+            parent.Find("Silla_Volcada").localRotation = Quaternion.Euler(0f, 35f, 0f) * Quaternion.Euler(0f, 0f, 90f);
+
+            // Más cajas: apiladas junto a los armarios y una suelta cerca del radiador.
+            Box("Caja_3", parent, new Vector3(1.25f, 0.25f, MaxZ - 0.55f), new Vector3(0.5f, 0.5f, 0.45f), Pal.Carton)
+                .transform.localRotation = Quaternion.Euler(0f, 8f, 0f);
+            Box("Caja_4", parent, new Vector3(1.3f, 0.675f, MaxZ - 0.6f), new Vector3(0.4f, 0.35f, 0.35f), Pal.Carton)
+                .transform.localRotation = Quaternion.Euler(0f, -12f, 0f);
+            Box("Caja_Suelta", parent, new Vector3(MaxX - 1.1f, 0.2f, 4.4f), new Vector3(0.55f, 0.4f, 0.45f), Pal.Carton)
+                .transform.localRotation = Quaternion.Euler(0f, 25f, 0f);
+            Box("Caja_Suelta_Cinta", parent, new Vector3(MaxX - 1.1f, 0.401f, 4.4f), new Vector3(0.06f, 0.002f, 0.45f), Pal.Cinta, collider: false)
+                .transform.localRotation = Quaternion.Euler(0f, 25f, 0f);
+        }
+
+        internal static void Table(string name, Transform parent, Vector3 position, float yaw, Vector2 size)
         {
             var root = Group(name, parent, position, Quaternion.Euler(0f, yaw, 0f));
             Box("Tablero", root, new Vector3(0f, 0.73f, 0f), new Vector3(size.x, 0.025f, size.y), Pal.TableroMesa);
@@ -298,7 +335,7 @@ namespace SemestreFinal.Editor
         }
 
         /// <summary>Silla de tubo: el asiento mira hacia +Z local.</summary>
-        private static void Chair(string name, Transform parent, Vector3 position, float yaw, Material shell)
+        internal static void Chair(string name, Transform parent, Vector3 position, float yaw, Material shell)
         {
             var root = Group(name, parent, position, Quaternion.Euler(0f, yaw, 0f));
             Box("Asiento", root, new Vector3(0f, 0.45f, 0f), new Vector3(0.42f, 0.03f, 0.42f), shell);
@@ -319,14 +356,18 @@ namespace SemestreFinal.Editor
                 Box("Pizarra_Base", root, new Vector3(x, 0.04f, 0f), new Vector3(0.05f, 0.04f, 0.6f), Pal.MetalGris);
             }
 
-            // Marcador de posición de AJUSTES "escrito con rotulador" (el submenú real se construye aparte).
+            // Marcador de posición de AJUSTES "escrito con rotulador" (el submenú real se construye aparte):
+            // rotulador negro, título en rojo y los imanes de los sliders en rojo, como una pizarra de verdad.
+            const string magnet = "<color=#8C2E2A><size=170%>•</size></color>"; // "•" sí está en LiberationSans; "●" no.
             Text("Pizarra_Ajustes", root, new Vector3(0f, 1.35f, -0.017f),
-                "<b>NORMAS DEL CENTRO</b>\n\nVolumen      ———————●———\nBrillo          ———●———————\nParpadeo intenso:   SÍ  /  <u>NO</u>\nSensibilidad  ————●——————",
-                new Vector2(1.3f, 0.85f), InkBlue, TextAlignmentOptions.Left);
+                "<color=#7A2622><b>NORMAS DEL CENTRO</b></color>\n\n" +
+                $"Volumen      ———————{magnet}———\nBrillo          ———{magnet}———————\n" +
+                $"Parpadeo intenso:   SÍ  /  <u>NO</u>\nSensibilidad  ————{magnet}——————",
+                new Vector2(1.3f, 0.85f), MarkerBlack, TextAlignmentOptions.Left);
         }
 
         /// <summary>Reloj de pared: 11 marcas (falta la de las "11") y agujas puestas por <see cref="FrozenClock"/>.</summary>
-        private static void WallClock(Transform parent, Vector3 position)
+        internal static void WallClock(Transform parent, Vector3 position)
         {
             const float radius = 0.15f;
             var root = Group("Reloj_Pared", parent, position, Quaternion.identity);
@@ -374,12 +415,14 @@ namespace SemestreFinal.Editor
             return f2;
         }
 
-        private static FluorescentFlicker Fluorescent(string name, Transform parent, Vector3 position, FluorescentFlicker.Mode mode,
+        internal static FluorescentFlicker Fluorescent(string name, Transform parent, Vector3 position, FluorescentFlicker.Mode mode,
             int seed, float intensity, LightShadows shadows, float kelvin = 4300f)
         {
             var root = Group(name, parent, position, Quaternion.identity);
             Box("Regleta", root, Vector3.zero, new Vector3(0.12f, 0.05f, 1.3f), Pal.MetalGris);
-            var tube = Box("Tubo", root, new Vector3(0f, -0.04f, 0f), new Vector3(0.04f, 0.035f, 1.2f), Pal.TuboFluorescente,
+            // Un tubo fundido ya se ve apagado en el editor, no solo al pulsar Play.
+            var tubeMaterial = mode == FluorescentFlicker.Mode.Dead ? Pal.TuboApagado : Pal.TuboFluorescente;
+            var tube = Box("Tubo", root, new Vector3(0f, -0.04f, 0f), new Vector3(0.04f, 0.035f, 1.2f), tubeMaterial,
                 collider: false, isStatic: false);
 
             bool steady = mode == FluorescentFlicker.Mode.Steady;
@@ -395,7 +438,7 @@ namespace SemestreFinal.Editor
             return flicker;
         }
 
-        private static Light PointLight(string name, Transform parent, Vector3 position, Color color, float intensity, float range,
+        internal static Light PointLight(string name, Transform parent, Vector3 position, Color color, float intensity, float range,
             LightShadows shadows, LightmapBakeType bakeType, float kelvin = 0f)
         {
             var go = new GameObject(name);
@@ -455,24 +498,28 @@ namespace SemestreFinal.Editor
             var destinations = new GameObject("Destinos_Camara").transform;
             var glassTarget = new Vector3((WindowMinX + WindowMaxX) * 0.5f, 1.5f, MaxZ + ClassroomDepth * 0.6f);
             var toClassroom = Destination("Destino_Aula", destinations, new Vector3(-0.4f, 1.65f, 3.2f), glassTarget);
-            var toWhiteboard = Destination("Destino_Pizarra", destinations, new Vector3(3.8f, 1.62f, 4.2f),
-                WhiteboardPosition + new Vector3(0f, 1.35f, 0f));
+            // De frente a la pizarra y a 1,15 m: más cerca que el Pilar_Piedra_A (a ~1,2 m delante de ella),
+            // que desde más lejos tapaba media pizarra. El tablero mira hacia -Z local.
+            var boardCenter = WhiteboardPosition + new Vector3(0f, 1.35f, 0f);
+            var boardFront = Quaternion.Euler(0f, WhiteboardYaw, 0f) * Vector3.back;
+            var toWhiteboard = Destination("Destino_Pizarra", destinations,
+                new Vector3(boardCenter.x, 1.62f, boardCenter.z) + boardFront * 1.15f, boardCenter);
             var toCredits = Destination("Destino_ListaClase", destinations, new Vector3(-1.45f, 1.6f, 1.9f),
                 tablon.TransformPoint(new Vector3(0.32f, 0.2f, 0f)));
             var toExit = Destination("Destino_Salida", destinations, HomePosition, new Vector3(6.5f, 2.3f, MaxZ));
 
+            // Sin "Partida privada": el juego es contra un bot (y, si da tiempo, modo historia).
+            // Los folios se reparten en el hueco que deja para que el tablón no parezca incompleto.
             var options = new[]
             {
                 Option(tablon, "Opcion_Jugar", MenuOption.Kind.Play, "JUGAR", "INSCRIPCIÓN · ACTIVIDAD DE TARDE", "01",
-                    new Vector2(-0.25f, 0.40f), new Vector2(0.36f, 0.19f), 1.5f, Pal.Papel, Pal.ChinchetaRoja, Ink, toClassroom),
-                Option(tablon, "Opcion_PartidaPrivada", MenuOption.Kind.PrivateMatch, "PARTIDA PRIVADA", "RESERVA DE AULA", "02",
-                    new Vector2(-0.27f, 0.15f), new Vector2(0.36f, 0.19f), -1f, Pal.Papel, Pal.ChinchetaAzul, Ink, toClassroom),
-                Option(tablon, "Opcion_Ajustes", MenuOption.Kind.Settings, "AJUSTES", "NORMAS DEL CENTRO", "03",
-                    new Vector2(-0.24f, -0.10f), new Vector2(0.36f, 0.19f), 0.8f, Pal.Papel, Pal.ChinchetaAmarilla, Ink, toWhiteboard),
-                Option(tablon, "Opcion_Creditos", MenuOption.Kind.Credits, "CRÉDITOS", "LISTA DE CLASE · 2º B", "04",
-                    new Vector2(-0.26f, -0.35f), new Vector2(0.36f, 0.19f), -1.8f, Pal.Papel, Pal.ChinchetaRoja, Ink, toCredits),
-                Option(tablon, "Opcion_Salir", MenuOption.Kind.Quit, "SALIR", null, "05",
-                    new Vector2(-0.30f, -0.56f), new Vector2(0.2f, 0.09f), 3f, Pal.PegatinaSalida, null, Hex("#E8F2EA"), toExit),
+                    new Vector2(-0.25f, 0.36f), new Vector2(0.36f, 0.19f), 1.5f, Pal.Papel, Pal.ChinchetaRoja, Ink, toClassroom),
+                Option(tablon, "Opcion_Ajustes", MenuOption.Kind.Settings, "AJUSTES", "NORMAS DEL CENTRO", "02",
+                    new Vector2(-0.27f, 0.08f), new Vector2(0.36f, 0.19f), -1f, Pal.Papel, Pal.ChinchetaAmarilla, Ink, toWhiteboard),
+                Option(tablon, "Opcion_Creditos", MenuOption.Kind.Credits, "CRÉDITOS", "LISTA DE CLASE · 2º B", "03",
+                    new Vector2(-0.24f, -0.20f), new Vector2(0.36f, 0.19f), 0.8f, Pal.Papel, Pal.ChinchetaAzul, Ink, toCredits),
+                Option(tablon, "Opcion_Salir", MenuOption.Kind.Quit, "SALIR", null, "04",
+                    new Vector2(-0.30f, -0.46f), new Vector2(0.2f, 0.09f), 3f, Pal.PegatinaSalida, null, Hex("#E8F2EA"), toExit),
             };
 
             BuildNoticeBoardDecor(tablon);
@@ -491,9 +538,13 @@ namespace SemestreFinal.Editor
             SetRef(controller, "pointerCamera", camera);
             SetRef(controller, "sfxSource", sfx);
             SetRef(controller, "exitLight", exitLight);
+
+            // JUGAR → fundido a negro y escena del aula de profesores.
+            var launcher = controller.gameObject.AddComponent<PlayLauncher>();
+            SetRef(launcher, "controller", controller);
         }
 
-        private static Transform Destination(string name, Transform parent, Vector3 position, Vector3 lookAt)
+        internal static Transform Destination(string name, Transform parent, Vector3 position, Vector3 lookAt)
         {
             var t = new GameObject(name).transform;
             t.SetParent(parent, false);
@@ -620,7 +671,7 @@ namespace SemestreFinal.Editor
             {
                 c.postExposure.Override(0f);
                 c.contrast.Override(18f);
-                c.saturation.Override(-25f);
+                c.saturation.Override(-18f); // Petición del equipo: algo más vivo (el documento partía de −25).
                 c.colorFilter.Override(new Color(0.95f, 0.96f, 0.93f));
             });
             Configure<ShadowsMidtonesHighlights>(profile, c => c.shadows.Override(new Vector4(0.96f, 1.0f, 1.04f, 0f)));
@@ -637,10 +688,13 @@ namespace SemestreFinal.Editor
                 c.response.Override(0.8f);
             });
             Configure<ChromaticAberration>(profile, c => c.intensity.Override(0.04f));
+            // Petición del equipo: algo más de oscuridad en los bordes, muy sutil (el documento partía de 0,22).
             Configure<Vignette>(profile, c =>
             {
-                c.intensity.Override(0.22f);
-                c.smoothness.Override(0.4f);
+                c.color.Override(new Color(0.02f, 0.02f, 0.025f));
+                c.intensity.Override(0.3f);
+                c.smoothness.Override(0.5f);
+                c.rounded.Override(false);
             });
             EditorUtility.SetDirty(profile);
 
@@ -666,9 +720,9 @@ namespace SemestreFinal.Editor
         // Utilidades
         // =====================================================================
 
-        private static Transform Group(string name) => new GameObject(name).transform;
+        internal static Transform Group(string name) => new GameObject(name).transform;
 
-        private static Transform Group(string name, Transform parent, Vector3 localPosition, Quaternion localRotation)
+        internal static Transform Group(string name, Transform parent, Vector3 localPosition, Quaternion localRotation)
         {
             var t = new GameObject(name).transform;
             t.SetParent(parent, false);
@@ -677,11 +731,11 @@ namespace SemestreFinal.Editor
             return t;
         }
 
-        private static GameObject Box(string name, Transform parent, Vector3 localPosition, Vector3 size, Material material,
+        internal static GameObject Box(string name, Transform parent, Vector3 localPosition, Vector3 size, Material material,
             bool collider = true, bool isStatic = true) =>
             Primitive(PrimitiveType.Cube, name, parent, localPosition, size, material, collider, isStatic);
 
-        private static GameObject Cylinder(string name, Transform parent, Vector3 localPosition, Vector3 size, Material material,
+        internal static GameObject Cylinder(string name, Transform parent, Vector3 localPosition, Vector3 size, Material material,
             bool isStatic = true) =>
             Primitive(PrimitiveType.Cylinder, name, parent, localPosition, size, material, false, isStatic);
 
@@ -694,6 +748,8 @@ namespace SemestreFinal.Editor
             go.transform.localPosition = localPosition;
             go.transform.localScale = size;
             go.GetComponent<Renderer>().sharedMaterial = material;
+            if (type == PrimitiveType.Cube && material != null && material.GetTexture("_BaseMap") != null)
+                go.GetComponent<MeshFilter>().sharedMesh = MetricCube(size);
             if (!collider) Object.DestroyImmediate(go.GetComponent<Collider>());
             if (isStatic)
                 GameObjectUtility.SetStaticEditorFlags(go,
@@ -702,8 +758,63 @@ namespace SemestreFinal.Editor
             return go;
         }
 
+        private static readonly System.Collections.Generic.Dictionary<Vector3Int, Mesh> CubeCache =
+            new System.Collections.Generic.Dictionary<Vector3Int, Mesh>();
+
+        /// <summary>Para otros generadores de escena que reutilizan estas piezas.</summary>
+        internal static void ResetCaches()
+        {
+            Pal.ClearCache();
+            CubeCache.Clear();
+        }
+
+        /// <summary>
+        /// Cubo unidad con UV en metros según el tamaño final del objeto. El cubo de Unity estira la textura
+        /// a cada cara; así una baldosa de 50 cm mide 50 cm en el suelo grande y en el pasillo.
+        /// Se comparte entre objetos del mismo tamaño y se guarda dentro de la escena.
+        /// </summary>
+        private static Mesh MetricCube(Vector3 size)
+        {
+            var key = Vector3Int.RoundToInt(size * 1000f);
+            if (CubeCache.TryGetValue(key, out var cached) && cached != null) return cached;
+
+            var vertices = new System.Collections.Generic.List<Vector3>(24);
+            var normals = new System.Collections.Generic.List<Vector3>(24);
+            var uvs = new System.Collections.Generic.List<Vector2>(24);
+            var triangles = new System.Collections.Generic.List<int>(36);
+
+            foreach (var n in new[] { Vector3.right, Vector3.left, Vector3.up, Vector3.down, Vector3.forward, Vector3.back })
+            {
+                // v = "arriba" de la cara; u = derecha vista desde fuera (orden horario = cara frontal en Unity).
+                var v = Mathf.Abs(n.y) > 0.5f ? Vector3.forward : Vector3.up;
+                var u = Vector3.Cross(n, v);
+                float su = Mathf.Abs(Vector3.Dot(u, size)), sv = Mathf.Abs(Vector3.Dot(v, size));
+
+                int start = vertices.Count;
+                foreach (var corner in new[] { new Vector2(-1f, -1f), new Vector2(-1f, 1f), new Vector2(1f, 1f), new Vector2(1f, -1f) })
+                {
+                    vertices.Add((n + u * corner.x + v * corner.y) * 0.5f);
+                    normals.Add(n);
+                    uvs.Add(new Vector2(corner.x * su, corner.y * sv) * 0.5f);
+                }
+                triangles.AddRange(new[] { start, start + 1, start + 2, start, start + 2, start + 3 });
+            }
+
+            var mesh = new Mesh { name = $"Cubo_{size.x:0.###}x{size.y:0.###}x{size.z:0.###}" };
+            mesh.SetVertices(vertices);
+            mesh.SetNormals(normals);
+            mesh.SetUVs(0, uvs);
+            mesh.SetTriangles(triangles, 0);
+            mesh.RecalculateBounds();
+            mesh.RecalculateTangents();
+            Unwrapping.GenerateSecondaryUVSet(mesh); // UV1 para lightmaps (J): la UV0 en metros se solapa.
+
+            CubeCache[key] = mesh;
+            return mesh;
+        }
+
         /// <summary>Texto 3D (TextMeshPro) legible mirando hacia +Z local. Se autoajusta a la caja.</summary>
-        private static TextMeshPro Text(string name, Transform parent, Vector3 localPosition, string content, Vector2 box, Color color,
+        internal static TextMeshPro Text(string name, Transform parent, Vector3 localPosition, string content, Vector2 box, Color color,
             TextAlignmentOptions alignment = TextAlignmentOptions.Center)
         {
             var go = new GameObject(name, typeof(RectTransform));
@@ -725,13 +836,13 @@ namespace SemestreFinal.Editor
         }
 
         /// <summary>Reaplica OnEnable tras asignar referencias, para que la escena se guarde ya con la hora puesta.</summary>
-        private static void Refresh(Behaviour behaviour)
+        internal static void Refresh(Behaviour behaviour)
         {
             behaviour.enabled = false;
             behaviour.enabled = true;
         }
 
-        private static Color Hex(string hex) => ColorUtility.TryParseHtmlString(hex, out var c) ? c : Color.magenta;
+        internal static Color Hex(string hex) => ColorUtility.TryParseHtmlString(hex, out var c) ? c : Color.magenta;
 
         private static void AddToBuildSettings()
         {
