@@ -1,0 +1,68 @@
+rig scale (1.0, 1.0, 1.0) FWD (0.0, -1.0, 0.0)
+hip 1.020 seat 0.579 drop 0.441 arm 0.637 table 0.799
+thigh angle -85
+peces importades: ['Circle', 'Circle.001', 'Circle.003', 'Circle.004', 'Circle.005', 'Cube.002', 'Cube.007', 'Cylinder.010', 'Cylinder.012']
+gallet (espai pistola, cm): (0.0, 10.0, 4.4)
+pistola: eixos ext [0.036, 0.245, 0.156] canó (0.0, -1.0, 0.0) amunt (0.0, 0.0, 1.0)
+calibratge: 38 vèrtexs de palmell, 45 de dits, 17 de polze
+  mà desplaçada (0.0, -3.1, 1.0) cm (nus de l'índex a (3.2, 4.5, 4.4) cm)
+  palmell a 1.8 cm -> dins: 4
+  palmell a 2.2 cm -> dins: 4
+  palmell a 2.6 cm -> dins: 4
+  palmell a 3.0 cm -> dins: 2
+  polze: base (2.3, -3.1, 7.8) cm -> punta (3.5, 7.4, 7.4) cm
+  polze: punta real a 0.8 cm de l'objectiu; falanges a x = 2.3, 2.9, 3.6 cm
+  polze (rodejant): base (2.3, -3.1, 7.8) -> nus (-2.5, -2.4, 7.2) -> punta (-2.4, 4.0, 5.9) cm (marge 1.3 / 1.0 cm)
+  polze: punta real a 0.0 cm de l'objectiu; nusos a (-2.5, -2.4, 7.2); (-2.4, 0.9, 6.5); (-2.4, 4.0, 5.9) cm
+  polze a 0.7 cm de l'arma -> dins: 0
+  polze aixecat (transició): direcció dreta 0.0, enrere 0.0 -> dins: 0
+  transició del polze (aixecament 0.6000000000000001): gir màxim entre claus 8°, 18°, 21°, 21°, 20°, 18°, 8° | vèrtexs dins [2, 1, 2, 0, 1, 1, 1, 0]
+  dits a 85° -> dins: 9
+  dits a 80° -> dins: 10
+  dits a 75° -> dins: 13
+  dits a 70° -> dins: 7
+  dits a 65° -> dins: 8
+  dits a 60° -> dins: 9
+  dits a 55° -> dins: 2
+  índex (aprox. analítica): -34°, 48°, 34°, abducció -21° (a 0.2 cm)
+  índex al gallet: -26°, 56°, 25.599999999999994°, abducció -20° (a 0.1 cm del gallet)
+  índex (aprox. analítica): -38°, 57°, 40°, abducció -21° (a 0.2 cm)
+  índex al gallet (estirat): -30°, 65°, 32.9°, abducció -20° (a 0.1 cm del gallet)
+mà: palmell a 3.3 cm de l'empunyadura, dits a 55°, polze al costat
+error màxim IK mà dreta: 0.0 cm
+verificació (vèrtexs dins l'arma: polze / índex / altres dits / palmell; punta de l'índex - gallet):
+  f 18:  2 /  0 /  1 /  0   índex a 0.1 cm   polze +3.4 cm sobre la mesa
+  f 19:  1 /  0 /  1 /  0   índex a 0.1 cm   polze +6.6 cm sobre la mesa
+  f 20:  1 /  0 /  1 /  0   índex a 0.1 cm   polze +11.3 cm sobre la mesa
+  f 21:  3 /  0 /  1 /  0   índex a 0.1 cm   polze +16.8 cm sobre la mesa
+  f 22:  2 /  0 /  1 /  0   índex a 0.1 cm   polze +22.5 cm sobre la mesa
+  f 23:  2 /  0 /  1 /  0   índex a 0.1 cm   polze +28.0 cm sobre la mesa
+  f 24:  0 /  0 /  1 /  0   índex a 0.1 cm   polze +32.7 cm sobre la mesa
+  f 25:  3 /  0 /  1 /  1   índex a 0.1 cm   polze +36.1 cm sobre la mesa
+  f 26:  1 /  0 /  1 /  1   índex a 0.1 cm   polze +38.2 cm sobre la mesa
+  f 27:  2 /  0 /  1 /  1   índex a 0.1 cm   polze +39.8 cm sobre la mesa
+  f 28:  1 /  0 /  1 /  0   índex a 0.1 cm   polze +40.9 cm sobre la mesa
+  f 29:  1 /  0 /  1 /  1   índex a 0.1 cm   polze +41.5 cm sobre la mesa
+  f 30:  1 /  0 /  1 /  1   índex a 0.1 cm   polze +41.9 cm sobre la mesa
+  f 36:  0 /  0 /  1 /  1   índex a 0.1 cm   polze +42.3 cm sobre la mesa
+  f 42:  0 /  0 /  1 /  1   índex a 0.1 cm   polze +42.2 cm sobre la mesa
+  f 48:  0 /  0 /  1 /  1   índex a 0.1 cm   polze +41.8 cm sobre la mesa
+  f 54:  0 /  0 /  1 /  1   índex a 0.1 cm   polze +42.2 cm sobre la mesa
+  f 55:  0 /  0 /  1 /  1   índex a 0.6 cm   polze +42.3 cm sobre la mesa
+  f 57:  0 /  1 /  1 /  1   índex a 0.1 cm   polze +43.0 cm sobre la mesa
+  f 60:  0 /  0 /  1 /  1   índex a 0.1 cm   polze +42.6 cm sobre la mesa
+  f 66:  0 /  0 /  1 /  1   índex a 0.1 cm   polze +42.1 cm sobre la mesa
+  f 72:  0 /  0 /  1 /  1   índex a 0.1 cm   polze +42.1 cm sobre la mesa
+  f 78:  1 /  0 /  1 /  1   índex a 0.1 cm   polze +39.3 cm sobre la mesa
+  f 79:  1 /  0 /  1 /  1   índex a 0.1 cm   polze +37.6 cm sobre la mesa
+  f 80:  1 /  0 /  1 /  0   índex a 0.1 cm   polze +35.3 cm sobre la mesa
+  f 81:  2 /  0 /  1 /  1   índex a 0.1 cm   polze +32.4 cm sobre la mesa
+  f 82:  1 /  0 /  1 /  1   índex a 0.1 cm   polze +28.9 cm sobre la mesa
+  f 83:  3 /  0 /  1 /  1   índex a 0.1 cm   polze +24.8 cm sobre la mesa
+  f 84:  0 /  0 /  1 /  0   índex a 0.1 cm   polze +20.4 cm sobre la mesa
+  f 85:  2 /  0 /  1 /  0   índex a 0.1 cm   polze +16.0 cm sobre la mesa
+  f 86:  2 /  0 /  1 /  0   índex a 0.1 cm   polze +11.8 cm sobre la mesa
+  f 87:  3 /  0 /  1 /  0   índex a 0.1 cm   polze +8.3 cm sobre la mesa
+  f 88:  1 /  0 /  1 /  0   índex a 0.1 cm   polze +5.1 cm sobre la mesa
+  f 89:  1 /  0 /  1 /  0   índex a 0.1 cm   polze +3.0 cm sobre la mesa
+  f 90:  2 /  0 /  1 /  0   índex a 0.1 cm   polze +2.2 cm sobre la mesa
