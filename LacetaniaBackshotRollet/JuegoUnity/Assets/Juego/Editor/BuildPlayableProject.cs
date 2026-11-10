@@ -269,29 +269,6 @@ namespace Lacetania.Editor
             flashObj.transform.SetParent(gunPrefab != null ? gunVisual : gun, false);
             flashObj.transform.localPosition = new Vector3(0, gunPrefab != null ? .26f : .12f,
                                                            gunPrefab != null ? .62f : .77f);
-            var flashMaterial = Mat("Fogonazo", new Color(1f, .62f, .20f));
-            flashMaterial.EnableKeyword("_EMISSION");
-            flashMaterial.SetColor("_EmissionColor", new Color(3.5f, 1.5f, .3f));
-            var flashCore = GameObject.CreatePrimitive(PrimitiveType.Sphere);
-            flashCore.name = "Núcleo_luminoso"; flashCore.transform.SetParent(flashObj.transform, false);
-            flashCore.transform.localPosition = new Vector3(0, 0, .045f);
-            flashCore.transform.localScale = new Vector3(.085f, .085f, .14f);
-            flashCore.GetComponent<Collider>().enabled = false;
-            flashCore.GetComponent<Renderer>().sharedMaterial = flashMaterial;
-            for (int spike = 0; spike < 4; spike++)
-            {
-                float angle = spike * Mathf.PI * .5f;
-                var ray = GameObject.CreatePrimitive(PrimitiveType.Cube);
-                ray.name = "Chispa_del_cañón";
-                ray.transform.SetParent(flashObj.transform, false);
-                ray.transform.localPosition = new Vector3(Mathf.Cos(angle) * .045f,
-                                                           Mathf.Sin(angle) * .045f, .11f);
-                ray.transform.localRotation = Quaternion.Euler(-Mathf.Sin(angle) * 20f,
-                                                                 Mathf.Cos(angle) * 20f, 0);
-                ray.transform.localScale = new Vector3(.015f, .015f, .18f);
-                ray.GetComponent<Collider>().enabled = false;
-                ray.GetComponent<Renderer>().sharedMaterial = flashMaterial;
-            }
             var flashLight = flashObj.AddComponent<Light>(); flashLight.type = LightType.Point;
             flashLight.range = .60f; flashLight.intensity = 1.8f;
             flashLight.color = new Color(1f, .60f, .25f);
@@ -453,6 +430,7 @@ namespace Lacetania.Editor
             view.jointBandMaterial = Mat("PorroBanda", new Color(.26f, .28f, .13f));
             view.jointTipMaterial = Mat("PorroPunta", new Color(.13f, .25f, .10f));
             var screen = systems.AddComponent<GameScreen>(); screen.audioManager = audio; screen.tableView = view;
+            CinematicEffects.Configure(view);
             EditorSceneManager.SaveScene(scene, Root + "/Scenes/Juego.unity");
         }
 
