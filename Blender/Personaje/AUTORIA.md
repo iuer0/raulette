@@ -23,6 +23,16 @@ Es la cara de una persona real y la camiseta lleva la letra de una canción: par
 
 - Modelo, textura de la cara y cuello preparados por **Isaac**; ropa pintada sobre la malla a partir de sus **fotos de referencia**.
 - Si se cambia el `.blend`, hay que volver a subirlo a Mixamo y sustituir el FBX.
+
+### Guille v2.5 (versión actual: ropa con logo)
+
+| Archivo | Qué es |
+|---|---|
+| `Guille_v2.5_final.blend` | Cuerpo con más color, logo del mago en el pecho y en la parte delantera del muslo izquierdo, texturas empaquetadas. **Para modificar el modelo.** |
+| `Guille_v2.5_Mixamo.fbx` | Descargado de Mixamo con esqueleto (`mixamorig`). **Para Unity** (Humanoid). |
+
+- Logo y cambios de color hechos por **Isaac**. En el visor de Mixamo los colores salen saturados y el logo con recuadro gris: es cosa del visor; en Unity se ponen materiales propios como con Raúl.
+- El logo es una parodia del logo de Jordan: vale para el trabajo, pero cambiadlo antes de publicar el juego.
 - Misma malla base CC0 que Raúl. Es la cara de una persona real: no publicar sin su permiso.
 
 Registro completo de autoría: [`Docs/AUTORIA.md`](../../Docs/AUTORIA.md).
