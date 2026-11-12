@@ -50,6 +50,11 @@ namespace Lacetania.Editor
                 pipeline = UniversalRenderPipelineAsset.Create(renderer);
                 AssetDatabase.CreateAsset(pipeline, pipelinePath);
             }
+            // Efecto retro (pixelado) del menú y del aula, ahora en todo el juego: se renderiza al 60 % y se
+            // amplía sin suavizar. Mismos valores que SemestreFinal/Editor/InstitutoRenderSetup.
+            pipeline.renderScale = .6f;
+            pipeline.upscalingFilter = UpscalingFilterSelection.Point;
+            EditorUtility.SetDirty(pipeline);
             GraphicsSettings.defaultRenderPipeline = pipeline;
             QualitySettings.renderPipeline = pipeline;
         }
