@@ -1,8 +1,8 @@
 # =============================================================================
 #  Raül — animació "Emmanillat" (Lacetania Backshot Rollet)       Blender 5.x
 # -----------------------------------------------------------------------------
-#  El jugador ha fet servir les esposes: el Raül, ASSEGUT, se les ha de posar
-#  ell mateix i perd el torn.
+#  El jugador ha fet servir les esposes: s'enganxen SOLES als canells del Raül
+#  (assegut), que només hi reacciona, i perd el torn.
 #  Ús (sense finestra, camins absoluts):
 #    flatpak run org.blender.Blender -b "$PWD/Raul_final.blend" -P "$PWD/raul_esposat.py"
 #  o bé obre Raul_final.blend > Scripting > Open > aquest fitxer > Run Script.
@@ -13,16 +13,14 @@
 #
 #  Fases (frames a 30 fps):
 #    1-16     les esposes arriben lliscant per la mesa (obertes)
-#    16-52    les mira, mira el jugador sense creure-s'ho, nega amb el cap, sospira
-#    52-62    la mà dreta agafa l'anella A; la mà esquerra s'aixeca i ofereix el canell
-#    62-81    porta l'anella A al canell esquerre (l'anella B penja de la cadena)
-#    81-87    la mandíbula es tanca: CLIC1 (marcador -> animation event a Unity)
-#    87-104   deixa anar l'anella; la mà esquerra agafa l'anella B; el canell dret s'ofereix
-#    104-121  porta l'anella B al canell dret
-#    121-127  CLIC2
-#    127-142  deixa anar i posa les mans emmanillades sobre la mesa
-#    148      estirada de la cadena (TIRADA) i torna
-#    153-185  mira el jugador, emprenyat (pose final: torn perdut)
+#    16-30    les mira
+#    30-42    s'aixequen soles i queden suspeses, tremolant; ell s'espanta i aixeca les mans
+#    44-59    l'anella A vola al canell esquerre: CLIC1 (marcador -> animation event a Unity)
+#    50-65    l'anella B vola al canell dret: CLIC2
+#    65-90    es mira les mans emmanillades, les gira
+#    96, 106  estira la cadena dues vegades (TIRADA), no se'n surt
+#    106-120  deixa les mans emmanillades sobre la mesa; sospira
+#    132-175  mira el jugador, emprenyat (pose final: torn perdut)
 # =============================================================================
 
 import bpy, math, os, random
@@ -32,19 +30,22 @@ from mathutils.kdtree import KDTree
 # ---------------------------------------------------------------- ajustos ---
 ACTION_NAME = "Raul_Emmanillat"
 FPS         = 30
-FRAME_END   = 185
+FRAME_END   = 175
 SLIDE_END   = 16
-GRAB_A, LIFT_A, PRE_A, ON_A, CLIC1, RELEASE_A = 62, 67, 75, 81, 87, 94
-GRAB_B, LIFT_B, PRE_B, ON_B, CLIC2, RELEASE_B = 104, 109, 115, 121, 127, 134
-REST, TUG, TUG_BACK = 142, 148, 153
+LIFT_START, HOVER = 30, 42          # les esposes s'enlairen soles i queden suspeses
+HANDS_UP    = (36, 46)              # el Raül s'espanta i aixeca les mans (reflex)
+PRE_A, ON_A, CLIC1 = 53, 56, 59     # l'anella A vola al canell esquerre
+PRE_B, ON_B, CLIC2 = 59, 62, 65     # l'anella B vola al canell dret
+LOOK_TWIST  = (72, 80, 88)          # es mira les mans i les gira
+TUG1, TUG2  = 96, 106               # estirades de la cadena
+REST        = 118                   # mans emmanillades sobre la mesa
 RING_R      = 0.047       # radi interior de l'anella (m): el canell del model fa ~0.04
 WRIST_BACK  = 0.040       # l'anella es posa tant per sobre del canell (avantbraç), per sobre la canellera
 OPEN_DEG    = 115.0       # obertura de la mandíbula
-OFFER_UP    = 0.060       # quant aixeca el canell per oferir-lo (perquè l'anella no toqui la mesa)
-GRIP_GAP    = float(os.environ.get("ESPOSES_GAP", 0.022))   # palmell - cara de la carcassa (m)
-GRIP_CURL   = float(os.environ.get("ESPOSES_CURL", 28))     # tancament dels dits en aguantar una anella
+HOVER_UP    = 0.17        # alçada de les esposes suspeses sobre la mesa (m)
+OFFER_UP    = 0.100       # quant aixeca els canells de l'ensurt (perquè l'anella no toqui la mesa)
 RENDER_PREVIEWS = os.environ.get("ESPOSES_PREVIEWS", "1") == "1"
-PREVIEW_FRAMES  = [1, 10, 16, 30, 40, 52, 62, 70, 78, 84, 87, 96, 104, 112, 118, 124, 127, 136, 142, 148, 160, 185]
+PREVIEW_FRAMES  = [1, 16, 30, 36, 42, 46, 50, 54, 57, 59, 62, 65, 72, 80, 88, 96, 101, 106, 118, 132, 150, 175]
 
 HERE = os.path.dirname(bpy.data.filepath) or os.path.expanduser("~")
 CUFF_CANDIDATES = [
@@ -230,21 +231,20 @@ for s in "LR":
     set_rot(f"foot_fk.{s}", world_rot_local(f"foot_fk.{s}", LEFT, -0.1 * a)); key_rot(f"foot_fk.{s}", 1)
 
 # Pit: inclinació endavant (+) i gir cap a l'esquerra (+), en graus.
-CHEST = {1: (0, 0), 14: (3, 0), 30: (4, 0), 38: (0, 0), 46: (-4, 0), 54: (2, 0),
-         62: (8, -5), 72: (8, 0), 84: (9, 4), 94: (8, 3), 104: (9, 4), 115: (9, 0), 127: (9, -2),
-         136: (6, 0), 142: (5, 0), 148: (7, 0), 153: (4, 0), 162: (-1, 0), 185: (-2, 0)}
+CHEST = {1: (0, 0), 16: (3, 0), 30: (4, 0), 36: (2, 0), 44: (-7, 0), 50: (-6, 2), 57: (-5, 3),
+         62: (-5, -2), 66: (-3, 0), 72: (4, 0), 88: (6, 0), 96: (9, 0), 100: (5, 0), 106: (10, 0),
+         110: (5, 0), 118: (4, 0), 126: (2, 0), 140: (-1, 0), 175: (-2, 0)}
 # Cap: mirar avall (+) i girar a l'esquerra (+).
-HEAD  = {1: (4, 0), 8: (12, 0), 16: (22, 0), 28: (22, 0), 34: (-3, 0), 39: (-3, 0),
-         42: (-2, 9), 45: (-2, -9), 48: (-2, 7), 52: (2, 0), 58: (20, -9), 66: (18, -4),
-         76: (22, 6), 87: (24, 6), 92: (16, 2), 100: (22, 6), 110: (20, -2), 121: (24, -6),
-         127: (24, -6), 134: (18, 0), 142: (14, 0), 148: (20, 0), 154: (8, 0), 160: (-4, 0),
-         170: (-5, 4), 185: (-4, 3)}
+HEAD  = {1: (4, 0), 8: (12, 0), 16: (22, 0), 28: (22, 0), 34: (16, 0), 40: (4, 0), 44: (0, 0),
+         50: (8, 6), 56: (16, 8), 59: (18, 9), 62: (16, -7), 66: (18, -8), 72: (22, 0), 80: (24, 6),
+         88: (24, -6), 96: (20, 0), 101: (18, 0), 106: (20, 0), 112: (16, 0), 122: (10, 0), 132: (2, 0),
+         140: (-4, 0), 152: (-5, 4), 175: (-4, 3)}
 for f, (lean, yaw) in CHEST.items():
     set_rot("chest", world_rot_local("chest", LEFT, lean) @ world_rot_local("chest", UP, yaw)); key_rot("chest", f)
 for f, (pitch, yaw) in HEAD.items():
     set_rot("head", world_rot_local("head", LEFT, pitch) @ world_rot_local("head", UP, yaw)); key_rot("head", f)
-# respiració + sospir (puja i baixa el tors entre 40 i 56) + bufada final
-SIGH = {38: 0.0, 44: 0.016, 52: -0.012, 58: 0.0, 156: 0.0, 160: 0.010, 168: -0.008, 174: 0.0}
+# respiració + ensurt (agafa aire en veure-les volar) + sospir quan les deixa a la mesa
+SIGH = {38: 0.0, 43: 0.014, 52: 0.0, 120: 0.0, 126: 0.016, 134: -0.012, 140: 0.0}
 def sigh_off(f):
     ks = sorted(SIGH)
     for a_, b_ in zip(ks, ks[1:]):
@@ -394,7 +394,7 @@ link_half_th = max(abs(v.co.z) for v in LINK[0].data.vertices)
 def anchor_w(k, C): return C @ CUFF[k]["anchor"]
 
 # ----------------------------------------- poses de les esposes a la mesa ---
-A, B = 0, 1                       # A: canell esquerre (l'agafa la mà dreta) · B: canell dret
+A, B = 0, 1                       # A: canell esquerre · B: canell dret
 def lying(k, toward, pos):
     """Anella estirada a la mesa (eix de l'anella amunt), amb l'àncora cap a `toward`."""
     Y = toward.normalized(); Z = UP.copy(); X = Y.cross(Z)
@@ -440,19 +440,6 @@ def set_fingers(s, curl, index=None, thumb=None, key_frame=None):
             set_rot(n, Quaternion(Vector((1, 0, 0)), math.radians(SIGN[(fn, s)] * c * k)))
             if key_frame is not None: key_rot(n, key_frame)
 
-# --------------------------------------------- agafada: anella a la mà ------
-def make_K(k, side):
-    """Anella k en l'espai semàntic de la mà: la carcassa entre el polze i els dits, l'anella
-    sortint per davant dels dits i el seu eix perpendicular al palmell."""
-    c = CUFF[k]; hl = HAND_LEN[side]
-    palm = Vector((0, 0, -1)) if side == "R" else Vector((0, 0, 1))
-    Yc = Vector((-1, 0, 0)); Zc = -palm; Xc = Yc.cross(Zc)
-    R = Matrix((Xc, Yc, Zc)).transposed()
-    h = Vector((0.85 * hl, 0.0, 0)) + palm * (c["half_th"] + GRIP_GAP)
-    M = R.to_4x4(); M.translation = h - R @ c["H"]
-    return M
-K = {(A, "R"): make_K(A, "R"), (B, "L"): make_K(B, "L")}
-
 def pole_pos(S_, W, side):
     out = RIGHT if side == "R" else LEFT
     return (S_ + W) * 0.5 + out * 0.25 - UP * 0.30 - FWD * 0.10
@@ -478,13 +465,16 @@ def hand_at(side, lateral, fwd, up, tilt=0.0, inward_f=0.5):
     out = LEFT if side == "L" else RIGHT
     W = hip_c + FWD * fwd + out * lateral; W.z = table_z + up
     return basis(FWD * 0.85 - out * inward_f - UP * tilt, -out, W)
-# Separació dels canells: les àncores apunten l'una cap a l'altra, i entre elles hi ha d'haver
-# una mica menys que la cadena (WRIST_BACK enrere el canell queda una mica més obert).
+def outward(side): return LEFT if side == "L" else RIGHT
+def twist(T, deg):
+    """Gira la mà sobre l'eix dels dits (com qui es mira el canell)."""
+    M = (Matrix.Rotation(math.radians(deg), 3, T.col[0].to_3d().normalized()) @ T.to_3x3()).to_4x4()
+    M.translation = T.translation
+    return M
+# Separació dels canells: les àncores apunten l'una cap a l'altra i entre elles hi ha d'haver una mica
+# menys que la cadena (es reajusta més avall mesurant-ho).
 LAT = 0.5 * (CUFF[A]["anchor"].length + CUFF[B]["anchor"].length) * 0.70 + 0.33 * CHAIN_LEN
-log(f"canells a ±{LAT*100:.1f} cm del centre")
-# canell ofert: aixecat i cap al centre (els dos canells han de quedar a l'abast de la cadena)
-TLo = hand_at("L", LAT, 0.50, 0.025 + OFFER_UP, tilt=0.15)
-TRo = hand_at("R", LAT, 0.50, 0.025 + OFFER_UP, tilt=0.15)
+REST_UP = CUFF[A]["r_out"] + 0.012
 
 def wrist_cuff(side, k, f):
     """Pose de l'anella k tancada al voltant de l'avantbraç `side` (frame f): eix de l'anella al llarg
@@ -505,191 +495,117 @@ def wrist_cuff(side, k, f):
         score = (M.to_3x3() @ gl).dot(-UP)
         if best is None or score > best[0]: best = (score, M)
     return best[1]
-
-# Mà esquerra: repòs -> ofereix el canell -> (anella A) -> agafa B -> repòs emmanillat.
-for f, T in {1: TL, 50: TL, 60: TLo, 75: TLo, 81: shift(TLo, -UP * 0.006), 87: shift(TLo, UP * 0.008),
-             90: TLo, 94: TLo}.items():
-    key_hand("L", f, T)
-TA_on  = wrist_cuff("L", A, ON_A)
 def gap_w(k, C): return (C.to_3x3() @ CUFF[k]["gap"]).normalized()
-TA_pre = shift(TA_on, -gap_w(A, TA_on) * 0.075)
-log("anella A al canell esquerre: àncora a", tuple(round(v, 3) for v in anchor_w(A, TA_on)))
 
-# Mà dreta: repòs -> agafa A de la mesa -> la porta al canell esquerre -> deixa anar -> ofereix el canell.
-KA_inv = K[(A, "R")].inverted()
-CA_lift = shift(lerp_M(C_table[A], TA_pre, 0.35), UP * 0.05)
-CA_path = {GRAB_A: C_table[A], LIFT_A: CA_lift, PRE_A: TA_pre, ON_A: TA_on, CLIC1: TA_on, CLIC1 + 3: TA_on}
-T_grabA = C_table[A] @ KA_inv
-fwd_of = lambda T: T.col[0].to_3d().normalized()
-keysR = {1: TR, 50: TR, GRAB_A - 5: shift(T_grabA, UP * 0.06 - fwd_of(T_grabA) * 0.03)}
-keysR.update({f: C @ KA_inv for f, C in CA_path.items()})
-T_relA = TA_on @ KA_inv
-keysR[RELEASE_A] = shift(T_relA, -fwd_of(T_relA) * 0.05 + UP * 0.04 + RIGHT * 0.03)
-for f in sorted(keysR): key_hand("R", f, keysR[f])
-# Anella A al canell esquerre: a partir del CLIC1 segueix l'avantbraç (relació presa de la mà que l'aguanta).
-ev(CLIC1); WA = pb["ORG-forearm.L"].matrix.inverted() @ (sem_eval("R") @ K[(A, "R")])
+ST = {}
+def build_hands(lat_up, lat_rest, tug_up):
+    """Totes les claus de les mans. lat_up: canells aixecats (ensurt); lat_rest: repòs a la mesa;
+    tug_up: quant separa cada mà a les estirades (amb les mans aixecades)."""
+    TLo = hand_at("L", lat_up, 0.50, 0.025 + OFFER_UP, tilt=-0.05)
+    TRo = hand_at("R", lat_up, 0.50, 0.025 + OFFER_UP, tilt=-0.05)
+    TLr = hand_at("L", lat_rest, 0.46, REST_UP, tilt=0.35)
+    TRr = hand_at("R", lat_rest, 0.46, REST_UP, tilt=0.35)
+    t0, t1, t2 = LOOK_TWIST
+    for side, Tr, To, Trest, sg in (("L", TL, TLo, TLr, 1), ("R", TR, TRo, TRr, -1)):
+        out = outward(side)
+        clic = CLIC1 if side == "L" else CLIC2
+        keys = {1: Tr, HANDS_UP[0]: Tr,
+                HANDS_UP[1] - 3: shift(To, UP * 0.02 - FWD * 0.02),      # puja de cop i s'atura
+                HANDS_UP[1]: To,
+                clic + 1: shift(To, -UP * 0.014 + out * 0.004),          # l'estrebada del clic
+                clic + 5: To,
+                t0: To, t1: shift(twist(To, 22 * sg), UP * 0.015), t2: shift(twist(To, -14 * sg), UP * 0.01),
+                TUG1 - 4: To, TUG1: shift(To, out * tug_up + UP * 0.01), TUG1 + 4: To,
+                TUG2 - 3: To, TUG2: shift(To, out * tug_up + UP * 0.012), TUG2 + 5: To,
+                REST: Trest, 150: shift(Trest, UP * 0.004), FRAME_END: Trest}
+        if side == "L":     # la dreta encara no té l'anella: no s'estrebeja amb el CLIC1 (i viceversa)
+            keys[CLIC2 + 1] = To
+        for f in sorted(keys): key_hand(side, f, keys[f])
+    ST.update(TLo=TLo, TRo=TRo, TLr=TLr, TRr=TRr)
+    # anelles al canell: a partir d'ON segueixen l'avantbraç
+    ST["TA_on"] = wrist_cuff("L", A, ON_A); ev(ON_A); ST["WA"] = pb["ORG-forearm.L"].matrix.inverted() @ ST["TA_on"]
+    ST["TB_on"] = wrist_cuff("R", B, ON_B); ev(ON_B); ST["WB"] = pb["ORG-forearm.R"].matrix.inverted() @ ST["TB_on"]
 
-KB = K[(B, "L")]; KB_inv = KB.inverted()
-WLo = TLo.translation
-REST_UP = CUFF[A]["r_out"] + 0.012
-ST = {}                            # resultat del pas 2 (TB_on, WB...)
+def on_wrist(k, f):
+    ev(f)
+    return (pb["ORG-forearm.L"].matrix @ ST["WA"]) if k == A else (pb["ORG-forearm.R"].matrix @ ST["WB"])
 
 def anchor_dist(f):
-    """Distància entre les dues àncores de la cadena al frame f (pas 2 i repòs)."""
-    ev(f)
-    a_ = anchor_w(A, pb["ORG-forearm.L"].matrix @ WA)
-    Cb = (sem_eval("L") @ KB) if f < CLIC2 else (pb["ORG-forearm.R"].matrix @ ST["WB"])
-    return (a_ - anchor_w(B, Cb)).length
+    return (anchor_w(A, on_wrist(A, f)) - anchor_w(B, on_wrist(B, f))).length / CHAIN_LEN
 
-def grab_pose(dr, df):
-    """La mà esquerra agafa l'anella B (que penja de la cadena): els dits cap al centre, el palmell avall."""
-    return basis(FWD * 0.55 + RIGHT * 0.80 - UP * 0.25, RIGHT * 0.5 - FWD * 0.6,
-                 WLo + RIGHT * (0.02 + dr) + FWD * (0.01 + df))
-
-def build_step2(lat_r, grab):
-    """Pas 2: el canell dret s'ofereix a `lat_r` del centre i la mà esquerra hi porta l'anella B."""
-    TRo_ = hand_at("R", lat_r, 0.50, 0.025 + OFFER_UP, tilt=0.15)
-    for f in (GRAB_B, CLIC2 + 3, RELEASE_B): key_hand("R", f, TRo_)
-    TB_on = wrist_cuff("R", B, ON_B)
-    TB_pre = shift(TB_on, -gap_w(B, TB_on) * 0.075)
-    CB_grab = grab @ KB
-    CB_lift = shift(lerp_M(CB_grab, TB_pre, 0.35), UP * 0.03)
-    CB_path = {GRAB_B: CB_grab, LIFT_B: CB_lift, PRE_B: TB_pre, ON_B: TB_on, CLIC2: TB_on, CLIC2 + 3: TB_on}
-    keysL = {GRAB_B - 6: shift(grab, -fwd_of(grab) * 0.04 + UP * 0.02)}
-    keysL.update({f: C @ KB_inv for f, C in CB_path.items()})
-    # en deixar-la anar, la mà ja comença a anar cap al repòs (no s'allunya de l'altre canell)
-    T_relB = shift(TB_on @ KB_inv, UP * 0.03)
-    keysL[RELEASE_B] = lerp_M(T_relB, ST.get("TLr", T_relB), 0.35)
-    for f in sorted(keysL): key_hand("L", f, keysL[f])
-    ev(CLIC2); ST["WB"] = pb["ORG-forearm.R"].matrix.inverted() @ (sem_eval("L") @ KB)
-    ST.update(TB_on=TB_on, TRo=TRo_)
-
-def build_rest(lat, tug):
-    """Repòs emmanillat: canells junts sobre la mesa, prou alts perquè les anelles no la travessin."""
-    TLr = hand_at("L", lat, 0.46, REST_UP, tilt=0.35)
-    TRr = hand_at("R", lat, 0.46, REST_UP, tilt=0.35)
-    for f, (tl, tr) in {REST: (TLr, TRr), TUG: (shift(TLr, LEFT * tug + UP * 0.01), shift(TRr, RIGHT * tug + UP * 0.01)),
-                        TUG_BACK: (TLr, TRr), 170: (shift(TLr, UP * 0.004), shift(TRr, UP * 0.004)),
-                        FRAME_END: (TLr, TRr)}.items():
-        key_hand("L", f, tl); key_hand("R", f, tr)
-    ST.update(TLr=TLr, TRr=TRr)
-
-# Es busquen les posicions on la cadena no s'estira: la mà esquerra agafa B a prop de l'àncora d'A,
-# el canell dret s'acosta fins que la cadena hi arriba, i en repòs la cadena queda fluixa (SLACK).
+# Es busquen les separacions on la cadena queda fluixa (SLACK) amb les mans aixecades i en repòs, i
+# l'estirada que la deixa just tibant (98 %).
 SLACK = 0.82
-lat_r, lat_rest, grab_off = LAT, LAT, (0.0, 0.0)
-build_rest(lat_rest, 0.0)
-GRAB_W = list(range(GRAB_B, LIFT_B + 1))          # l'agafada de B (la mà esquerra, a prop de la seva anella)
-STEP2 = list(range(LIFT_B, REST + 1, 2))          # portar-la al canell dret, tancar-la i deixar-la
-def ring_bottom(k, C):
-    Z = C.col[2].to_3d().normalized()
-    return C.translation.z - CUFF[k]["r_out"] * math.sqrt(max(0, 1 - Z.z ** 2)) - CUFF[k]["half_th"] * abs(Z.z) - table_z
-# 1) agafada de B: el desplaçament de la mà que deixa la cadena fluixa sense que l'anella toqui la mesa
-best = None
-for dr in (-0.12, -0.09, -0.06, -0.03, 0.0, 0.03):
-    for df in (-0.03, 0.0, 0.03, 0.06, 0.09):
-        for du in (0.0, 0.03):
-            g_ = shift(grab_pose(dr, df), UP * du)
-            key_hand("L", GRAB_B, g_)
-            d = anchor_dist(GRAB_B) / CHAIN_LEN
-            low = ring_bottom(B, sem_eval("L") @ KB)
-            cost = max(0.0, d - 0.85) * 4 + max(0.0, 0.005 - low) * 50 + 0.1 * (abs(dr) + abs(df) + du)
-            if best is None or cost < best[0]: best = (cost, (dr, df, du), d, low)
-grab_off = best[1]
-grab_of = lambda: shift(grab_pose(grab_off[0], grab_off[1]), UP * grab_off[2])
-log(f"agafada de B: desplaçament {grab_off} -> cadena {best[2]:.2f}, anella a {best[3]*100:.1f} cm de la mesa")
-# 2) canell dret i repòs
+lat_up = lat_rest = LAT
 for it in range(8):
-    build_step2(lat_r, grab_of())
-    worst_g = max(anchor_dist(f) for f in GRAB_W) / CHAIN_LEN
-    worst = max(anchor_dist(f) for f in STEP2) / CHAIN_LEN
-    d_rest = anchor_dist(REST) / CHAIN_LEN
-    log(f"  iteració {it}: canell dret a {lat_r*100:.1f} cm, cadena màx agafant {worst_g:.2f} / portant {worst:.2f}, "
-        f"repòs {d_rest:.2f} (repòs a {lat_rest*100:.1f} cm)")
-    done = worst <= 1.02 and abs(d_rest - SLACK) < 0.04
-    if worst > 1.02: lat_r = max(0.07, lat_r - 0.012)
-    if abs(d_rest - SLACK) >= 0.04:
-        lat_rest = max(0.07, lat_rest - 0.5 * (d_rest - SLACK) * CHAIN_LEN)
-        build_rest(lat_rest, 0.0)
-    if done: break
-# estirada: la cadena ha de quedar just tibant (98 %)
-tug = max(0.0, 0.5 * (0.98 - d_rest) * CHAIN_LEN)
-build_rest(lat_rest, tug)
-build_step2(lat_r, grab_of())
-log(f"canell dret ofert a ±{lat_r*100:.1f} cm, repòs a ±{lat_rest*100:.1f} cm, estirada {tug*100:.1f} cm per mà, "
-    f"cadena a l'estirada {anchor_dist(TUG) / CHAIN_LEN:.2f}")
-TB_on, WB = ST["TB_on"], ST["WB"]
-log("anella B al canell dret: àncora a", tuple(round(v, 3) for v in anchor_w(B, TB_on)))
+    build_hands(lat_up, lat_rest, 0.0)
+    d_up, d_rest = anchor_dist(LOOK_TWIST[0]), anchor_dist(REST)
+    log(f"  iteració {it}: mans aixecades a ±{lat_up*100:.1f} cm -> cadena {d_up:.2f}; repòs a ±{lat_rest*100:.1f} cm -> {d_rest:.2f}")
+    ok_up, ok_rest = abs(d_up - SLACK) < 0.04, abs(d_rest - SLACK) < 0.04
+    if not ok_up: lat_up = max(0.07, lat_up - 0.5 * (d_up - SLACK) * CHAIN_LEN)
+    if not ok_rest: lat_rest = max(0.07, lat_rest - 0.5 * (d_rest - SLACK) * CHAIN_LEN)
+    if ok_up and ok_rest: break
+tug_up = max(0.0, 0.5 * (0.95 - d_up) * CHAIN_LEN)
+build_hands(lat_up, lat_rest, tug_up)
+TLo, TRo, TA_on, TB_on = ST["TLo"], ST["TRo"], ST["TA_on"], ST["TB_on"]
+log(f"mans aixecades a ±{lat_up*100:.1f} cm, repòs a ±{lat_rest*100:.1f} cm, estirada {tug_up*100:.1f} cm per mà "
+    f"-> cadena {anchor_dist(TUG1):.2f} / {anchor_dist(TUG2):.2f}")
 
-# Dits
-GRIP = (GRIP_CURL, GRIP_CURL * 0.9, GRIP_CURL * 0.65)
-FING_R = {1: (12, 12, 5), 50: (12, 12, 5), GRAB_A - 5: (0, 0, 0), GRAB_A: GRIP,
-          CLIC1 + 3: GRIP, RELEASE_A: (5, 5, 0), GRAB_B: (25, 20, 10),
-          ON_B: (35, 30, 10), CLIC2: (60, 55, 20), CLIC2 + 4: (20, 18, 8), REST: (25, 22, 8),
-          TUG: (55, 50, 25), TUG_BACK + 4: (25, 22, 8), FRAME_END: (28, 25, 10)}
-FING_L = {1: (12, 12, 5), 50: (12, 12, 5), 60: (10, 10, 5), ON_A: (20, 18, 8), CLIC1: (55, 50, 20),
-          CLIC1 + 4: (25, 22, 8), GRAB_B - 6: (0, 0, 0), GRAB_B: GRIP, CLIC2 + 3: GRIP,
-          RELEASE_B: (5, 5, 0), REST: (25, 22, 8), TUG: (55, 50, 25), TUG_BACK + 4: (25, 22, 8),
-          FRAME_END: (28, 25, 10)}
-for side, table in (("R", FING_R), ("L", FING_L)):
+# Dits: oberts de l'ensurt, es tanquen de cop amb cada clic, punys a les estirades.
+OPEN, CALM, FIST = (-4, 0, -6), (20, 18, 8), (62, 56, 30)
+for side in "LR":
+    clic = CLIC1 if side == "L" else CLIC2
+    table = {1: (12, 12, 5), HANDS_UP[0]: (12, 12, 5), HANDS_UP[1] - 3: OPEN, clic - 1: (5, 5, 0),
+             clic + 1: (52, 46, 22), clic + 6: CALM, LOOK_TWIST[0]: CALM, TUG1 - 3: CALM, TUG1: FIST,
+             TUG1 + 5: (34, 30, 12), TUG2: FIST, TUG2 + 6: (28, 25, 10), REST: (25, 22, 8),
+             FRAME_END: (28, 25, 10)}
     for f, fing in table.items(): set_fingers(side, *fing, key_frame=f)
 
 # ------------------------------------------ PAS 4: coure les esposes -------
-def C_held(k, side, f):
-    ev(f); return sem_eval(side) @ K[(k, side)]
+HOVER_C = M_table + FWD * -0.04
+def hover(k, f):
+    """Suspesa sobre la mesa, de cara al Raül (anella vertical), tremolant una mica."""
+    C = C_table[k]
+    P = C.translation.copy()
+    R = Matrix.Rotation(math.radians(-72), 4, LEFT)
+    M = Matrix.Translation(P) @ R @ Matrix.Translation(-P) @ C
+    ph = f * 0.45 + 1.7 * k
+    wob = Matrix.Rotation(math.radians(5 * math.sin(ph)), 4, FWD) @ Matrix.Rotation(math.radians(4 * math.sin(ph * 1.3 + 0.5)), 4, UP)
+    M = Matrix.Translation(M.translation) @ wob @ Matrix.Translation(-M.translation) @ M
+    M.translation += UP * (HOVER_UP + 0.008 * math.sin(f * 0.38 + 2.1 * k)) + FWD * 0.12
+    return M
 
-def C_A(f):
-    if f <= SLIDE_END: return slide(A, f)
-    if f < GRAB_A: return C_table[A]
-    if f < CLIC1: return C_held(A, "R", f)
-    ev(f); return pb["ORG-forearm.L"].matrix @ WA
+FLY0 = {A: HOVER + 4, B: HOVER + 10}     # quan surt volant cada anella
+PRE, ON = {A: PRE_A, B: PRE_B}, {A: ON_A, B: ON_B}
+def pre_pose(k, f):
+    C = on_wrist(k, f)
+    return shift(C, -gap_w(k, C) * 0.09)
 
-BLEND_B = 6
-def simulate_B():
-    """L'anella B lliure (de SLIDE_END a GRAB_B): estirada per la cadena, amb gravetat i la mesa."""
-    c = CUFF[B]; aB = c["anchor"].length
-    C0 = C_table[B]
-    Cc = C0.translation.copy(); An = anchor_w(B, C0)
-    Cp, Ap = Cc.copy(), An.copy()
-    Zp = C0.col[2].to_3d()
-    g = Vector((0, 0, -9.8)); sub = 8; dt = 1.0 / FPS / sub
-    out = {}
-    for f in range(SLIDE_END + 1, GRAB_B + 1):
-        A0 = anchor_w(A, C_A(f))
-        for _ in range(sub):
-            for cur, prv in ((Cc, Cp), (An, Ap)):
-                v = (cur - prv) * 0.96
-                prv[:] = cur
-                cur += v + g * dt * dt
-            for _ in range(6):
-                d = An - A0
-                if d.length > CHAIN_LEN: An[:] = A0 + d.normalized() * CHAIN_LEN
-                e = An - Cc; L_ = e.length
-                if L_ > 1e-6:
-                    corr = e * ((L_ - aB) / L_) * 0.5
-                    Cc += corr; An -= corr
-                Y = (An - Cc).normalized()
-                Z = Zp - Y * Zp.dot(Y)
-                if Z.length > 1e-4: Zp = Z.normalized()
-                floor_c = table_z + c["half_th"] + c["r_out"] * math.sqrt(max(0.0, 1 - Zp.z ** 2)) * 0.9
-                floor_a = table_z + c["half_th"]
-                for p, fl, prv in ((Cc, floor_c, Cp), (An, floor_a, Ap)):
-                    if p.z < fl:
-                        p.z = fl
-                        prv.x += (p.x - prv.x) * 0.5; prv.y += (p.y - prv.y) * 0.5   # fregament
-        Y = (An - Cc).normalized(); X = Y.cross(Zp).normalized()
-        Zq = X.cross(Y)
-        out[f] = frame3(X, Y, Zq, Cc.copy())
-    return out
-SIM_B = simulate_B()
+def C_cuff(k, f):
+    if f <= SLIDE_END: return slide(k, f)
+    if f <= LIFT_START: return C_table[k]
+    if f <= HOVER:
+        t = smooth((f - LIFT_START) / (HOVER - LIFT_START))
+        return lerp_M(C_table[k], hover(k, f), t)
+    if f <= FLY0[k]: return hover(k, f)
+    if f <= PRE[k]:
+        t = (f - FLY0[k]) / (PRE[k] - FLY0[k])
+        M = lerp_M(hover(k, f), pre_pose(k, f), t * t * (3 - 2 * t))
+        M.translation += UP * 0.035 * math.sin(math.pi * t)                  # vola fent un arc
+        return M
+    if f <= ON[k]:
+        return lerp_M(pre_pose(k, f), on_wrist(k, f), smooth((f - PRE[k]) / (ON[k] - PRE[k])))
+    return on_wrist(k, f)
 
+def C_A(f): return C_cuff(A, f)
 def C_B(f):
-    if f <= SLIDE_END: return slide(B, f)
-    if f < GRAB_B - BLEND_B: return SIM_B[f]
-    if f < GRAB_B:
-        return lerp_M(SIM_B[f], C_held(B, "L", f), smooth((f - (GRAB_B - BLEND_B)) / BLEND_B))
-    if f < CLIC2: return C_held(B, "L", f)
-    ev(f); return pb["ORG-forearm.R"].matrix @ WB
+    """L'anella B, mentre no és al canell, l'estira la cadena si l'A s'allunya massa."""
+    M = C_cuff(B, f)
+    if HOVER < f < ON_B:
+        a_, b_ = anchor_w(A, C_A(f)), anchor_w(B, M)
+        d = (b_ - a_).length
+        if d > 0.95 * CHAIN_LEN: M = shift(M, (a_ - b_).normalized() * (d - 0.95 * CHAIN_LEN))
+    return M
 
 def jaw_angle(f, on, clic):
     if f <= on: return OPEN_DEG
@@ -748,7 +664,7 @@ for o in [c["obj"] for c in CUFF] + LINK + [c["jaw_obj"] for c in CUFF]:
         o.animation_data.action.name = "ANIM_" + o.name.replace("ANIM_", "") + "_Emmanillat"
 log("cadena estirada més d'un 3% (frame, factor):", stretch[:40] if stretch else "cap")
 
-for name, f in (("CLIC1", CLIC1), ("CLIC2", CLIC2), ("TIRADA", TUG)):
+for name, f in (("CLIC1", CLIC1), ("CLIC2", CLIC2), ("TIRADA", TUG1), ("TIRADA", TUG2)):
     scene.timeline_markers.new(name, frame=f)
 
 # ------------------------------------------------------- verificació ------
@@ -786,7 +702,7 @@ if body:
         be.to_mesh_clear()
         return res
     log("vèrtexs del cos dins de les anelles (A / B):")
-    for f in (GRAB_A, PRE_A, ON_A, CLIC1, GRAB_B, ON_B, CLIC2, REST, TUG, FRAME_END):
+    for f in (HOVER, PRE_A, ON_A, CLIC1, PRE_B, ON_B, CLIC2, LOOK_TWIST[1], TUG1, TUG2, REST, FRAME_END):
         r = inside(f); log(f"  f{f:3d}: {r[0]:3d} / {r[1]:3d}")
 
 # ------------------------------------------------------- ajudes d'escena ---
