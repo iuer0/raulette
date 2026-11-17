@@ -1,0 +1,26 @@
+seat 0.579 drop 0.441 table 0.799
+anella 0: 48 peces de marc, 5 de mandíbula, 1 passador
+  r_in 0.075 r_out 0.120 (model) gap (-0.98, 0.21, 0.0) àncora (0.0, 0.176, -0.005) obre +1
+anella 1: 48 peces de marc, 5 de mandíbula, 1 passador
+  r_in 0.074 r_out 0.137 (model) gap (0.98, 0.18, 0.0) àncora (0.0, 0.176, 0.001) obre -1
+escala 0.629: radi interior 4.7 cm, exterior 7.6 cm, cadena 13.7 cm, total 34 cm
+canells a ±12.2 cm del centre
+  anella A al canell L: obertura cap avall 0.86
+anella A al canell esquerre: àncora a (0.049, -0.402, 0.914)
+  anella B al canell R: obertura cap avall 0.89
+anella B al canell dret: àncora a (-0.051, -0.4, 0.914)
+cadena estirada més d'un 3% (frame, factor): [(104, 1.11), (105, 1.11), (106, 1.11), (107, 1.1), (108, 1.09), (109, 1.07), (110, 1.05), (111, 1.04), (112, 1.03), (113, 1.03), (114, 1.04), (115, 1.05), (116, 1.06), (117, 1.06), (118, 1.06), (119, 1.06), (120, 1.05), (121, 1.05), (122, 1.05), (123, 1.05), (124, 1.06), (125, 1.06), (126, 1.06), (127, 1.06), (128, 1.06), (129, 1.05), (130, 1.05), (131, 1.07), (132, 1.13), (133, 1.19), (134, 1.23), (135, 1.21), (136, 1.12), (146, 1.04), (147, 1.07), (148, 1.08), (149, 1.05)]
+anella A: error de la mà en tancar-la 0.0 cm
+anella B: error de la mà en tancar-la 0.0 cm
+anelles que travessen la mesa (frame, A cm, B cm): [(103, -0.1, -1.0), (106, 1.5, -0.9), (139, 2.0, -0.4)]
+vèrtexs del cos dins de les anelles (A / B):
+  f 62:  16 /   0
+  f 75:  16 /   0
+  f 81:  16 /   1
+  f 87:  16 /   0
+  f104:   0 /  15
+  f121:   0 /  12
+  f127:   0 /  12
+  f142:   0 /   0
+  f148:   0 /   0
+  f185:   0 /   0

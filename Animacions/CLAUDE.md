@@ -108,6 +108,30 @@ Cronologia: 1–15 agafar · 15–36 apuntar · 36–55 tensió (tremolor) · **
   (el test de vèrtexs no veu el toggle travessant la pell). Gir màxim ~21° cada 2 frames.
   La verificació del log també diu l'alçada del polze sobre la mesa.
 
+## Animació "Emmanillat" (`raul_esposat.py`)
+El jugador fa servir les esposes: el Raül, **assegut**, se les posa ell mateix i perd el torn.
+```bash
+cd ~/joanramon-roulette/Animacions
+flatpak run org.blender.Blender -b "$PWD/Raul_final.blend" -P "$PWD/raul_esposat.py"
+```
+Sortides: `Raul_esposat.blend` (acció `Raul_Emmanillat`, 1–185 a 30 fps), `previews/esposes/` (`jugador_*`,
+`lateral_*`, `mans_*` = primer pla dels canells) i `previews/esposes/log.txt`.
+- Model: `../LacetaniaBackshotRollet/Modelos/Modelos de objetos (habilidades)/Esposas/source/Handcuffs.glb`.
+  Ve tancat i en 111 peces soltes: l'script les separa (`separate LOOSE`) i les classifica: baules = peces de
+  153 vèrtexs (5), mandíbula = 148/124/85/56 vèrtexs, passador (eix de la mandíbula) = 79 vèrtexs.
+  El centre del forat es busca com el punt més lluny dels vèrtexs **envoltat** per l'anella (si no, agafa una
+  cantonada buida). Escala: radi interior `RING_R` = 4.7 cm (el canell del model fa ~4 cm) → 34 cm en total.
+- Objectes: `ANIM_Esposa_A/B` (marc), `..._Mandibula` (filla del marc, gira en Z local; `OPEN_DEG`),
+  `ANIM_Esposa_Baula1..5`. Tots cuinats frame a frame. A = canell esquerre (l'agafa la mà dreta), B = canell dret.
+- Espai local de cada anella: origen al centre del forat, Z = eix de l'anella, Y = cap a l'àncora de la cadena.
+  Agafada: `make_K` (carcassa entre polze i dits, anella per davant dels dits). Al canell: `wrist_cuff`
+  (`WRIST_BACK` per sobre del canell, per sobre la canellera; àncora cap a l'altre canell, obertura cap avall).
+- L'anella B, mentre penja, és una simulació senzilla (Verlet: centre + àncora, gravetat, cadena ≤ `CHAIN_LEN`,
+  mesa amb fregament). La cadena es dibuixa com una paràbola amb la fletxa que toca per la seva llargada.
+- Marcadors: `CLIC1` (87), `CLIC2` (127), `TIRADA` (148). Cronologia a la capçalera de l'script.
+- Estat (v1): la seqüència es llegeix bé; la cadena s'estira fins a un ~10 % (frames 104–130) i ~20 % en deixar
+  anar l'anella B (131–136); els dits travessen una mica la carcassa en agafar-la (16 vèrtexs A, 12–15 B).
+
 ## Pendent
 1. (Opcional) Que els dits mig/anular/petit embolcallin més l'empunyadura pel costat esquerre.
 2. Que l'usuari revisi el ritme/actuació (es pot polir a mà al Graph Editor).
