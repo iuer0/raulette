@@ -137,8 +137,13 @@ Sortides: `Raul_esposat.blend` (acció `Raul_Emmanillat`, 1–175 a 30 fps), `pr
   aixecades i en repòs, i estirada just tibant (95 %).
 - Marcadors: `CLIC1` (59), `CLIC2` (65), `TIRADA` (96 i 106). Cronologia a la capçalera de l'script.
 - Resultat (v3): cadena mai > 3 %, anelles mai dins la mesa, cos dins les anelles ≤ 1 vèrtex.
+- v4 (actual): el vol era brusc (girs de ~1000°/s en 7 frames i un accelera-frena-accelera). Ara cada anella
+  és a la mesa al costat del seu canell (abans l'A, del canell esquerre, era a la dreta i havia de creuar i girar
+  180°), es va girant cap al canell mentre flota (`AIM` = 0.65, `on_rot`) i vola en un sol tram (Bézier
+  quadràtica hover → davant de l'obertura → canell, `smoother`). Les baules mantenen l'orientació entre frames
+  (`LINK_X`). Gir màxim de les anelles ~300°/s; es pot mesurar amb un script que compari frames consecutius.
 - Historial: v1 (se les posava ell, la cadena s'estirava fins a un 20 %) → v2 (posicions cercades, dits menys
-  dins la carcassa) → v3 (actual, s'enganxen soles).
+  dins la carcassa) → v3 (s'enganxen soles) → v4 (vol suau).
 
 ## Exportar a Unity (`exportar_unity.py`)
 ```bash

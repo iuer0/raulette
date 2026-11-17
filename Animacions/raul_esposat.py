@@ -34,7 +34,7 @@ FRAME_END   = 175
 SLIDE_END   = 16
 LIFT_START, HOVER = 30, 42          # les esposes s'enlairen soles i queden suspeses
 HANDS_UP    = (36, 46)              # el Raül s'espanta i aixeca les mans (reflex)
-PRE_A, ON_A, CLIC1 = 53, 56, 59     # l'anella A vola al canell esquerre
+PRE_A, ON_A, CLIC1 = 53, 56, 59     # l'anella A vola al canell esquerre (PRE: només per a la verificació)
 PRE_B, ON_B, CLIC2 = 59, 62, 65     # l'anella B vola al canell dret
 LOOK_TWIST  = (72, 80, 88)          # es mira les mans i les gira
 TUG1, TUG2  = 96, 106               # estirades de la cadena
@@ -45,7 +45,7 @@ OPEN_DEG    = 115.0       # obertura de la mandíbula
 HOVER_UP    = 0.17        # alçada de les esposes suspeses sobre la mesa (m)
 OFFER_UP    = 0.100       # quant aixeca els canells de l'ensurt (perquè l'anella no toqui la mesa)
 RENDER_PREVIEWS = os.environ.get("ESPOSES_PREVIEWS", "1") == "1"
-PREVIEW_FRAMES  = [1, 16, 30, 36, 42, 46, 50, 54, 57, 59, 62, 65, 72, 80, 88, 96, 101, 106, 118, 132, 150, 175]
+PREVIEW_FRAMES  = [1, 16, 30, 34, 38, 42, 44, 47, 50, 53, 56, 59, 62, 65, 72, 80, 88, 96, 106, 118, 140, 175]
 
 HERE = os.path.dirname(bpy.data.filepath) or os.path.expanduser("~")
 CUFF_CANDIDATES = [
@@ -402,8 +402,10 @@ def lying(k, toward, pos):
     return frame3(X, Y, Z, P)
 M_table = hip_c + FWD * 0.40
 gapAB = 0.80 * CHAIN_LEN
-C_table = {A: lying(A, LEFT,  M_table + RIGHT * (gapAB / 2 + CUFF[A]["anchor"].y)),
-           B: lying(B, RIGHT, M_table + LEFT  * (gapAB / 2 + CUFF[B]["anchor"].y))}
+# cada anella, a la mesa, al costat del canell on anirà (A a l'esquerra del Raül, B a la dreta):
+# així, quan vola, no ha de creuar per davant de l'altra ni girar 180°
+C_table = {A: lying(A, RIGHT, M_table + LEFT  * (gapAB / 2 + CUFF[A]["anchor"].y)),
+           B: lying(B, LEFT,  M_table + RIGHT * (gapAB / 2 + CUFF[B]["anchor"].y))}
 
 def slide(k, f):
     """Les esposes arriben lliscant des del costat del jugador i giren una mica."""
@@ -562,21 +564,34 @@ for side in "LR":
     for f, fing in table.items(): set_fingers(side, *fing, key_frame=f)
 
 # ------------------------------------------ PAS 4: coure les esposes -------
-HOVER_C = M_table + FWD * -0.04
+FLY0 = {A: HOVER + 1, B: HOVER + 6}     # quan surt volant cada anella (arriba a ON_A / ON_B)
+ON = {A: ON_A, B: ON_B}
+AIM = 0.65                               # quant es giren cap al seu canell mentre floten (0-1)
+def smoother(t):
+    t = max(0.0, min(1.0, t)); return t * t * t * (t * (6 * t - 15) + 10)
+_ON_ROT = {}
+def on_rot(k):
+    """Orientació de l'anella tancada al canell (els canells no es mouen entre l'ensurt i el clic)."""
+    if k not in _ON_ROT: _ON_ROT[k] = on_wrist(k, ON[k]).to_quaternion()
+    return _ON_ROT[k]
+
 def hover(k, f):
-    """Suspesa sobre la mesa, de cara al Raül (anella vertical), tremolant una mica."""
+    """Suspesa sobre les mans del Raül, tremolant una mica i girant-se a poc a poc cap al seu canell
+    (així, quan surt volant, ja no ha de fer un gir brusc)."""
     C = C_table[k]
     P = C.translation.copy()
     R = Matrix.Rotation(math.radians(-72), 4, LEFT)
     M = Matrix.Translation(P) @ R @ Matrix.Translation(-P) @ C
     ph = f * 0.45 + 1.7 * k
     wob = Matrix.Rotation(math.radians(5 * math.sin(ph)), 4, FWD) @ Matrix.Rotation(math.radians(4 * math.sin(ph * 1.3 + 0.5)), 4, UP)
-    M = Matrix.Translation(M.translation) @ wob @ Matrix.Translation(-M.translation) @ M
-    M.translation += UP * (HOVER_UP + 0.008 * math.sin(f * 0.38 + 2.1 * k)) + FWD * 0.12
-    return M
+    q = (wob.to_3x3() @ M.to_3x3()).to_quaternion()
+    qt = on_rot(k)
+    if q.dot(qt) < 0: qt = -qt
+    q = q.slerp(qt, AIM * smooth((f - LIFT_START) / (FLY0[k] - LIFT_START)))
+    out = q.to_matrix().to_4x4()
+    out.translation = M.translation + UP * (HOVER_UP + 0.008 * math.sin(f * 0.38 + 2.1 * k)) + FWD * 0.12
+    return out
 
-FLY0 = {A: HOVER + 4, B: HOVER + 10}     # quan surt volant cada anella
-PRE, ON = {A: PRE_A, B: PRE_B}, {A: ON_A, B: ON_B}
 def pre_pose(k, f):
     C = on_wrist(k, f)
     return shift(C, -gap_w(k, C) * 0.09)
@@ -588,20 +603,24 @@ def C_cuff(k, f):
         t = smooth((f - LIFT_START) / (HOVER - LIFT_START))
         return lerp_M(C_table[k], hover(k, f), t)
     if f <= FLY0[k]: return hover(k, f)
-    if f <= PRE[k]:
-        t = (f - FLY0[k]) / (PRE[k] - FLY0[k])
-        M = lerp_M(hover(k, f), pre_pose(k, f), t * t * (3 - 2 * t))
-        M.translation += UP * 0.035 * math.sin(math.pi * t)                  # vola fent un arc
-        return M
     if f <= ON[k]:
-        return lerp_M(pre_pose(k, f), on_wrist(k, f), smooth((f - PRE[k]) / (ON[k] - PRE[k])))
+        # un sol vol, amb una sola acceleració i frenada: corba de Bézier que entra al canell per l'obertura
+        t = (f - FLY0[k]) / (ON[k] - FLY0[k]); s_ = smoother(t)
+        H, W = hover(k, f), on_wrist(k, f)
+        P0, P2 = H.translation, W.translation
+        P1 = pre_pose(k, f).translation + UP * 0.05
+        q0, q1 = H.to_quaternion(), W.to_quaternion()
+        if q0.dot(q1) < 0: q1 = -q1
+        M = q0.slerp(q1, smoother(min(1.0, t * 1.2))).to_matrix().to_4x4()
+        M.translation = P0 * (1 - s_) ** 2 + P1 * (2 * s_ * (1 - s_)) + P2 * s_ ** 2
+        return M
     return on_wrist(k, f)
 
 def C_A(f): return C_cuff(A, f)
 def C_B(f):
     """L'anella B, mentre no és al canell, l'estira la cadena si l'A s'allunya massa."""
     M = C_cuff(B, f)
-    if HOVER < f < ON_B:
+    if LIFT_START < f < ON_B:
         a_, b_ = anchor_w(A, C_A(f)), anchor_w(B, M)
         d = (b_ - a_).length
         if d > 0.95 * CHAIN_LEN: M = shift(M, (a_ - b_).normalized() * (d - 0.95 * CHAIN_LEN))
@@ -613,6 +632,7 @@ def jaw_angle(f, on, clic):
     t = (f - on) / (clic - on)
     return OPEN_DEG * (1 - t * t)
 
+LINK_X = {}
 def chain_frames(P0, P1):
     """Matrius de les baules entre les dues àncores: corba amb fletxa (paràbola) i que no travessa la mesa."""
     d = (P1 - P0).length
@@ -634,9 +654,19 @@ def chain_frames(P0, P1):
         t = (s_ - cum[j - 1]) / max(1e-9, cum[j] - cum[j - 1])
         p = pts[j - 1].lerp(pts[j], t)
         Y = (pts[j] - pts[j - 1]).normalized()
-        ref = UP if abs(Y.dot(UP)) < 0.9 else FWD
-        X = ref.cross(Y).normalized()
-        if i % 2: X = Y.cross(X).normalized()      # baules alternes girades 90°
+        # orientació contínua: la primera baula segueix la del frame anterior, les altres giren 90° respecte
+        # de l'anterior (alternes). Amb un eix de referència fix, les baules giraven de cop en posar-se verticals.
+        if i == 0:
+            prev = LINK_X.get(0)
+            X = (prev - Y * prev.dot(Y)) if prev is not None else None
+            if X is None or X.length < 1e-3:
+                ref = UP if abs(Y.dot(UP)) < 0.9 else FWD
+                X = ref.cross(Y)
+            X.normalize(); LINK_X[0] = X.copy()
+        else:
+            X = Y.cross(out[-1].col[0].to_3d()); X = X - Y * X.dot(Y)
+            if X.length < 1e-3: X = (UP if abs(Y.dot(UP)) < 0.9 else FWD).cross(Y)
+            X.normalize()
         out.append(frame3(X, Y, X.cross(Y), p))
     return out, d
 
