@@ -129,8 +129,15 @@ Sortides: `Raul_esposat.blend` (acció `Raul_Emmanillat`, 1–185 a 30 fps), `pr
 - L'anella B, mentre penja, és una simulació senzilla (Verlet: centre + àncora, gravetat, cadena ≤ `CHAIN_LEN`,
   mesa amb fregament). La cadena es dibuixa com una paràbola amb la fletxa que toca per la seva llargada.
 - Marcadors: `CLIC1` (87), `CLIC2` (127), `TIRADA` (148). Cronologia a la capçalera de l'script.
-- Estat (v1): la seqüència es llegeix bé; la cadena s'estira fins a un ~10 % (frames 104–130) i ~20 % en deixar
-  anar l'anella B (131–136); els dits travessen una mica la carcassa en agafar-la (16 vèrtexs A, 12–15 B).
+- v1: la cadena s'estirava fins a un ~10 % (frames 104–130) i ~20 % en deixar anar B; dits dins la carcassa
+  (16 vèrtexs A, 12–15 B).
+- v2 (actual): el pas 2 i el repòs es construeixen amb funcions (`build_step2`, `build_rest`) i es cerquen
+  mesurant la distància entre àncores (`anchor_dist`): l'agafada de B (`grab_pose` + desplaçament, sense que
+  l'anella toqui la mesa), el canell dret (només s'acosta si la cadena passa d'un 2 %), el repòs amb la cadena
+  fluixa (`SLACK` = 0.82) i l'estirada just tibant (98 %). En deixar anar B la mà ja va cap al repòs.
+  Agafada: `GRIP_GAP` 2.2 cm, `GRIP_CURL` 28° (es poden provar amb `flatpak run --env=ESPOSES_GAP=...
+  --env=ESPOSES_CURL=... --env=ESPOSES_PREVIEWS=0 ...`). Resultat: cadena mai > 3 %, anelles fora de la mesa
+  (≤ 0.5 cm a l'agafada de B i al frame 139), dits dins la carcassa 6 (A) / 5 (B) vèrtexs.
 
 ## Pendent
 1. (Opcional) Que els dits mig/anular/petit embolcallin més l'empunyadura pel costat esquerre.
