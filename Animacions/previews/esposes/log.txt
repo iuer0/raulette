@@ -12,7 +12,7 @@ anella A: error de la mà en tancar-la 0.0 cm
 anella B: error de la mà en tancar-la 0.0 cm
 anelles que travessen la mesa (frame, A cm, B cm): cap
 vèrtexs del cos dins de les anelles (A / B):
-  f 42:   1 /   1
+  f 42:   0 /   0
   f 53:   0 /   0
   f 56:   0 /   0
   f 59:   0 /   0
