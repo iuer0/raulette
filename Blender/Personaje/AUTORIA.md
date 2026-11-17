@@ -35,4 +35,15 @@ Es la cara de una persona real y la camiseta lleva la letra de una canción: par
 - El logo es una parodia del logo de Jordan: vale para el trabajo, pero cambiadlo antes de publicar el juego.
 - Misma malla base CC0 que Raúl. Es la cara de una persona real: no publicar sin su permiso.
 
+## JoanRa (tercer personaje)
+
+| Archivo | Qué es |
+|---|---|
+| `JoanRa_final.blend` | Modelo de JoanRa (v3) con rig Rigify, ropa en colores planos y texturas empaquetadas. **Para modificar el modelo.** **Original asset by MasterMind** |
+| `JoanRa_Mixamo.fbx` | Descargado de Mixamo con esqueleto (`mixamorig`) y texturas. **Para Unity** (Humanoid). |
+
+- Cabeza, textura de la cara y cuello hechos por **Isaac**; ropa pintada sobre la malla a partir de su foto de referencia: camiseta granate, vaqueros grises, reloj negro en la muñeca izquierda y zapatillas oscuras (inventadas: no salen en la foto). Sin el texto de la camiseta.
+- La piel del cuerpo sale del color de la cara del modelo, no de la foto.
+- Misma malla base CC0 que Raúl. Es la cara de una persona real: no publicar sin su permiso.
+
 Registro completo de autoría: [`Docs/AUTORIA.md`](../../Docs/AUTORIA.md).
