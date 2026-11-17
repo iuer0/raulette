@@ -79,8 +79,12 @@ if rig.animation_data:
 for b in pb:
     b.location = (0, 0, 0); b.scale = (1, 1, 1)
     b.rotation_quaternion = (1, 0, 0, 0); b.rotation_euler = (0, 0, 0)
-for m in list(scene.timeline_markers):
-    if m.name in ("CLIC1", "CLIC2", "TIRADA"): scene.timeline_markers.remove(m)
+scene.timeline_markers.clear()     # Raul_final.blend porta desat un "DISPAR" d'una altra animació
+
+# FBX (i per tant Unity) no admet B-bones: amb ossos rectes, el que es veu aquí i les comprovacions de
+# contacte (anelles - avantbraç) són el que es veurà al joc. Només afecta la còpia Raul_esposat.blend.
+for b in rig.data.bones:
+    if b.use_deform and b.bbone_segments > 1: b.bbone_segments = 1
 
 scene.render.fps = FPS
 scene.frame_start, scene.frame_end = 1, FRAME_END
