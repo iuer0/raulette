@@ -109,12 +109,13 @@ Cronologia: 1–15 agafar · 15–36 apuntar · 36–55 tensió (tremolor) · **
   La verificació del log també diu l'alçada del polze sobre la mesa.
 
 ## Animació "Emmanillat" (`raul_esposat.py`)
-El jugador fa servir les esposes: el Raül, **assegut**, se les posa ell mateix i perd el torn.
+El jugador fa servir les esposes: **s'enganxen soles** als canells del Raül (assegut), que només hi reacciona, i
+perd el torn. (Fins a la v2 se les posava ell mateix: l'usuari va demanar que fos màgic, pel context del joc.)
 ```bash
 cd ~/joanramon-roulette/Animacions
 flatpak run org.blender.Blender -b "$PWD/Raul_final.blend" -P "$PWD/raul_esposat.py"
 ```
-Sortides: `Raul_esposat.blend` (acció `Raul_Emmanillat`, 1–185 a 30 fps), `previews/esposes/` (`jugador_*`,
+Sortides: `Raul_esposat.blend` (acció `Raul_Emmanillat`, 1–175 a 30 fps), `previews/esposes/` (`jugador_*`,
 `lateral_*`, `mans_*` = primer pla dels canells) i `previews/esposes/log.txt`.
 - Model: `../LacetaniaBackshotRollet/Modelos/Modelos de objetos (habilidades)/Esposas/source/Handcuffs.glb`.
   Ve tancat i en 111 peces soltes: l'script les separa (`separate LOOSE`) i les classifica: baules = peces de
@@ -122,22 +123,22 @@ Sortides: `Raul_esposat.blend` (acció `Raul_Emmanillat`, 1–185 a 30 fps), `pr
   El centre del forat es busca com el punt més lluny dels vèrtexs **envoltat** per l'anella (si no, agafa una
   cantonada buida). Escala: radi interior `RING_R` = 4.7 cm (el canell del model fa ~4 cm) → 34 cm en total.
 - Objectes: `ANIM_Esposa_A/B` (marc), `..._Mandibula` (filla del marc, gira en Z local; `OPEN_DEG`),
-  `ANIM_Esposa_Baula1..5`. Tots cuinats frame a frame. A = canell esquerre (l'agafa la mà dreta), B = canell dret.
+  `ANIM_Esposa_Baula1..5`. Tots cuinats frame a frame. A = canell esquerre, B = canell dret.
 - Espai local de cada anella: origen al centre del forat, Z = eix de l'anella, Y = cap a l'àncora de la cadena.
-  Agafada: `make_K` (carcassa entre polze i dits, anella per davant dels dits). Al canell: `wrist_cuff`
-  (`WRIST_BACK` per sobre del canell, per sobre la canellera; àncora cap a l'altre canell, obertura cap avall).
-- L'anella B, mentre penja, és una simulació senzilla (Verlet: centre + àncora, gravetat, cadena ≤ `CHAIN_LEN`,
-  mesa amb fregament). La cadena es dibuixa com una paràbola amb la fletxa que toca per la seva llargada.
-- Marcadors: `CLIC1` (87), `CLIC2` (127), `TIRADA` (148). Cronologia a la capçalera de l'script.
-- v1: la cadena s'estirava fins a un ~10 % (frames 104–130) i ~20 % en deixar anar B; dits dins la carcassa
-  (16 vèrtexs A, 12–15 B).
-- v2 (actual): el pas 2 i el repòs es construeixen amb funcions (`build_step2`, `build_rest`) i es cerquen
-  mesurant la distància entre àncores (`anchor_dist`): l'agafada de B (`grab_pose` + desplaçament, sense que
-  l'anella toqui la mesa), el canell dret (només s'acosta si la cadena passa d'un 2 %), el repòs amb la cadena
-  fluixa (`SLACK` = 0.82) i l'estirada just tibant (98 %). En deixar anar B la mà ja va cap al repòs.
-  Agafada: `GRIP_GAP` 2.2 cm, `GRIP_CURL` 28° (es poden provar amb `flatpak run --env=ESPOSES_GAP=...
-  --env=ESPOSES_CURL=... --env=ESPOSES_PREVIEWS=0 ...`). Resultat: cadena mai > 3 %, anelles fora de la mesa
-  (≤ 0.5 cm a l'agafada de B i al frame 139), dits dins la carcassa 6 (A) / 5 (B) vèrtexs.
+  Al canell: `wrist_cuff` (`WRIST_BACK` per sobre del canell, per sobre la canellera; àncora cap a l'altre canell,
+  obertura cap avall). A partir d'`ON_A`/`ON_B` l'anella segueix l'avantbraç (`on_wrist`).
+- Recorregut de cada anella (`C_cuff`): lliscar → mesa → s'enlaira (`LIFT_START`→`HOVER`) → suspesa davant del
+  Raül (`hover`: anella vertical, tremolor, `HOVER_UP`) → vola en arc fins a `pre_pose` (davant de l'obertura) →
+  al canell → la mandíbula es tanca (`jaw_angle`) fins al CLIC. Mentre B no és al canell, la cadena l'estira si
+  l'A s'allunya (`C_B`). La cadena es dibuixa com una paràbola amb la fletxa que toca per la seva llargada.
+- Mans (`build_hands`): repòs → ensurt (`HANDS_UP`, `OFFER_UP` = 10 cm, dits oberts) → estrebada a cada clic →
+  es mira les mans (`LOOK_TWIST`) → dues estirades (`TUG1`, `TUG2`, punys) → repòs emmanillat a la mesa (`REST`).
+  Les separacions es busquen mesurant les àncores (`anchor_dist`): cadena fluixa (`SLACK` = 0.82) amb les mans
+  aixecades i en repòs, i estirada just tibant (95 %).
+- Marcadors: `CLIC1` (59), `CLIC2` (65), `TIRADA` (96 i 106). Cronologia a la capçalera de l'script.
+- Resultat (v3): cadena mai > 3 %, anelles mai dins la mesa, cos dins les anelles ≤ 1 vèrtex.
+- Historial: v1 (se les posava ell, la cadena s'estirava fins a un 20 %) → v2 (posicions cercades, dits menys
+  dins la carcassa) → v3 (actual, s'enganxen soles).
 
 ## Exportar a Unity (`exportar_unity.py`)
 ```bash
