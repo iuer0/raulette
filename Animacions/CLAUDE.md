@@ -139,10 +139,26 @@ Sortides: `Raul_esposat.blend` (acció `Raul_Emmanillat`, 1–185 a 30 fps), `pr
   --env=ESPOSES_CURL=... --env=ESPOSES_PREVIEWS=0 ...`). Resultat: cadena mai > 3 %, anelles fora de la mesa
   (≤ 0.5 cm a l'agafada de B i al frame 139), dits dins la carcassa 6 (A) / 5 (B) vèrtexs.
 
+## Exportar a Unity (`exportar_unity.py`)
+```bash
+flatpak run org.blender.Blender -b "$PWD/Raul_esposat.blend" -P "$PWD/exportar_unity.py"
+```
+Genèric per a qualsevol animació: obre el .blend generat, treu `ANIM_Ajudes`, treu el prefix `ANIM_` dels objectes
+animats i exporta a `Unity/<Acció>.fbx` (malla + ossos DEF + objectes, cuinat sense simplificar, textures
+incrustades) i `Unity/<Acció>.events.json` (marcadors). A Unity: `Unity/Editor/RaulAnimacionsImporter.cs`
+(Generic, sense compressió, 8 ossos/vèrtex, clip + events `OnAnimEvent(string)`) i `Unity/RaulAnimEvents.cs`
+(receptor). Instruccions per a l'equip a `Unity/LLEGEIX.md`.
+- **Generic, no Humanoid**: retargetejar a l'avatar de Mixamo trencaria els contactes mà-objecte.
+- FBX no admet **B-bones**: `raul_esposat.py` posa `bbone_segments = 1` als DEF (només a la còpia), perquè el
+  que es veu a Blender sigui el que es veurà al joc (abans, ~1.5 cm de diferència als avantbraços).
+- Verificat reimportant l'FBX a Blender: esposes idèntiques; malla ≤ 1.4 cm (puntes dels dits), ≤ 1.2 cm a prop
+  de les anelles. L'importador de Blender desplaça el take 1 frame (2–186): no afecta Unity (events normalitzats).
+- El C# **no s'ha compilat** (no hi ha Unity en aquesta màquina): cal provar-lo al projecte.
+
 ## Pendent
 1. (Opcional) Que els dits mig/anular/petit embolcallin més l'empunyadura pel costat esquerre.
 2. Que l'usuari revisi el ritme/actuació (es pot polir a mà al Graph Editor).
-3. Exportar a FBX per a Unity (armadura + malla, acció `Raul_Disparar`, sense `ANIM_Ajudes`), amb un
+3. Exportar `Raul_Disparar` (i les variants) amb `exportar_unity.py` (ja fet per a `Raul_Emmanillat`), amb un
    *animation event* al frame 55 per al so/dany. Al joc, `TableView.Fire(...)` ara mou la pistola sola amb
    codi (`FireMotion`) i crida `onShot`; caldrà decidir si la pistola segueix l'os de la mà durant l'animació.
 4. Variants: disparar-se a si mateix, idle assegut (substituir `HinataIdleAnimation`).

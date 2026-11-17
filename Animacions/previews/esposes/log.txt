@@ -20,8 +20,8 @@ vèrtexs del cos dins de les anelles (A / B):
   f 81:   6 /   1
   f 87:   6 /   1
   f104:   0 /   5
-  f121:   0 /   5
-  f127:   0 /   5
+  f121:   0 /   6
+  f127:   0 /   6
   f142:   0 /   0
   f148:   0 /   0
   f185:   0 /   0

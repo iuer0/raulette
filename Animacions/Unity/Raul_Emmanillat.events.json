@@ -1,0 +1,21 @@
+{
+  "clip": "Raul_Emmanillat",
+  "fps": 30,
+  "frame_start": 1,
+  "frame_end": 185,
+  "loop": false,
+  "events": [
+    {
+      "name": "CLIC1",
+      "frame": 87
+    },
+    {
+      "name": "CLIC2",
+      "frame": 127
+    },
+    {
+      "name": "TIRADA",
+      "frame": 148
+    }
+  ]
+}
