@@ -6,6 +6,8 @@ Fitxers generats a Blender amb `../exportar_unity.py` (no editar l'FBX a mà: es
 |---|---|
 | `Raul_Emmanillat.fbx` | El Raül (malla + ossos) i les esposes, tot animat en un sol clip `Raul_Emmanillat` (175 frames, 30 fps). |
 | `Raul_Emmanillat.events.json` | Marcadors de Blender → animation events: `CLIC1` (f59), `CLIC2` (f65), `TIRADA` (f96 i f106). |
+| `Raul_Fumar.fbx` | El Raül, el cigarret (filtre, paper que s'escurça, brasa que s'escala) i l'encenedor (amb flama), clip `Raul_Fumar` (165 frames). El fum el fa Unity amb partícules a l'event `FUM`. |
+| `Raul_Fumar.events.json` | `ENCENEDOR` (f42), `ENCESA` (f48), `CALADA` (f52), `FUM` (f80), `APAGA` (f130). |
 | `Editor/RaulAnimacionsImporter.cs` | Configura l'FBX en importar-lo (Generic, sense compressió, 8 ossos per vèrtex, clip i events). |
 | `RaulAnimEvents.cs` | Component que rep els events (`onEvent` a l'Inspector o `Fired` des de codi). |
 

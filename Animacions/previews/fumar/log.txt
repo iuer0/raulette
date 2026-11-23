@@ -1,0 +1,22 @@
+boca (model dret): (0.0, -0.178, 1.761)
+cigarret entre els dits: abducció 6°, separació dels nusos 1.6 cm, vèrtexs dins 0
+pinça: índex tancat 20°
+pinça pel filtre: polze-índex a 0.5 cm
+encenedor al puny: palmell 2.2 cm, al llarg 0.45, vèrtexs de la mà dins 0
+cigarret: 8.4 cm; burilla final 5.3 cm
+filtre a 0.6 cm de la boca (frame 34); objectiu 0.6
+  f42: flama (2 cm sobre l'encenedor) a 1.0 cm de la punta
+  f48: flama (2 cm sobre l'encenedor) a 1.0 cm de la punta
+  f55: flama (2 cm sobre l'encenedor) a 1.0 cm de la punta
+  f130: punta a +0.4 cm de la mesa
+  f134: punta a +0.1 cm de la mesa
+  f138: punta a -0.0 cm de la mesa
+vèrtexs de la mà dins l'objecte (cigarret / encenedor):
+  f 28:   0 /   0
+  f 34:   0 /   0
+  f 48:   0 /   0
+  f 68:   0 /   0
+  f 78:   0 /   0
+  f130:   0 /   0
+  f 30:   0 /   0
+  f 42:   0 /   0
