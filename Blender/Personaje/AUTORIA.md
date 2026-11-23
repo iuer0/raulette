@@ -46,4 +46,14 @@ Es la cara de una persona real y la camiseta lleva la letra de una canción: par
 - La piel del cuerpo sale del color de la cara del modelo, no de la foto.
 - Misma malla base CC0 que Raúl. Es la cara de una persona real: no publicar sin su permiso.
 
+## Albert (cuarto personaje)
+
+| Archivo | Qué es |
+|---|---|
+| `Albert_final.blend` | Modelo de Albert con rig Rigify, ropa en colores planos y texturas empaquetadas. **Para modificar el modelo.** **Original asset by MasterMind** |
+| `Albert_para_Mixamo.fbx` | Malla sola (1,80 m, texturas incrustadas) **para subir a Mixamo**: aún sin esqueleto. Cuando se descargue de Mixamo (*FBX for Unity, With Skin*), ese será el de Unity. |
+
+- Cabeza y textura de la cara hechas por **Isaac**; ropa pintada a partir de su foto de referencia: camiseta verde oliva, chino rojo teja y zapatillas oscuras con suela blanca. Sin el estampado de la camiseta (logo de marca).
+- Misma malla base CC0 que Raúl. Es la cara de una persona real: no publicar sin su permiso.
+
 Registro completo de autoría: [`Docs/AUTORIA.md`](../../Docs/AUTORIA.md).
