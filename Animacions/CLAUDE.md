@@ -145,6 +145,31 @@ Sortides: `Raul_esposat.blend` (acció `Raul_Emmanillat`, 1–175 a 30 fps), `pr
 - Historial: v1 (se les posava ell, la cadena s'estirava fins a un 20 %) → v2 (posicions cercades, dits menys
   dins la carcassa) → v3 (s'enganxen soles) → v4 (vol suau).
 
+## Animació "Fumar" (`raul_fumar.py`)
+El Raül (assegut) fa servir el cigarret (al joc `ItemKind.Porro`, "CIGARRILLO · recupera 1 vida"). L'encén amb
+un **encenedor** i l'**apaga a la mesa** (decisions de l'usuari).
+```bash
+flatpak run org.blender.Blender -b "$PWD/Raul_final.blend" -P "$PWD/raul_fumar.py"
+```
+Sortides: `Raul_fumar.blend` (acció `Raul_Fumar`, 1–165), `previews/fumar/` (`jugador_*`, `lateral_*`, `cara_*`;
+render EEVEE perquè es vegi el fum semitransparent) i `previews/fumar/log.txt`.
+- Objectes fets per l'script (mida real): `ANIM_Cigarret` (filtre; origen a l'extrem del filtre, Y cap a la punta,
+  8.4 cm), `ANIM_Cigarret_Paper` (s'escurça escalant Y: `burn`), `ANIM_Cigarret_Brasa` (emissiva, s'escala per
+  "brillar": `EMBER`), `ANIM_Encenedor` (clipper, origen a la base, Z amunt) i `ANIM_Encenedor_Flama` (con, s'escala).
+  El fum (`ANIM_Fum_*`) és només previsualització, a `ANIM_Ajudes` (no s'exporta): a Unity, partícules a l'event FUM.
+- Boca: el cap és low-poly amb la cara a la textura; la boca s'ha trobat a ull (`MOUTH_Z` = 1.761 m amb el model dret,
+  projectat sobre la cara) i segueix `ORG-spine.006`.
+- Agafades calibrades: cigarret en **V** entre l'índex i el cor, a les falanges mitjanes (`K_CIG`; l'eix travessa
+  la mà: filtre al palmell); **pinça** polze-índex pel filtre per apagar-lo (`K_PINCH`, el polze s'orienta amb
+  `aim_bone` cap a la punta de l'índex); encenedor al **puny** (`K_LIG`). `best_roll` tria el gir de l'objecte sobre
+  el seu eix perquè els dits quedin cap on toca (a la boca, els dits amunt: la cara es veu).
+- En agafar un objecte o canviar d'agafada (V → pinça, `SWITCH`), s'interpola la posició RELATIVA a la mà
+  (interpolar en coordenades del món feia voltes de cop quan el gir passava de 180°). La burilla cau pivotant sobre
+  la punta; l'encenedor es deixa dret a la mesa (menys gir).
+- Marcadors: `ENCENEDOR` (42), `ENCESA` (48), `CALADA` (52), `FUM` (80), `APAGA` (130).
+- Resultat: filtre 6 mm dins la boca, flama a 1 cm de la punta, punta a la mesa en apagar-lo, mans sense travessar
+  els objectes (≤ 2 vèrtexs), girs dels objectes en rampes suaus (màx ~680°/s, el gir de la mà cap a la boca).
+
 ## Exportar a Unity (`exportar_unity.py`)
 ```bash
 flatpak run org.blender.Blender -b "$PWD/Raul_esposat.blend" -P "$PWD/exportar_unity.py"
@@ -167,4 +192,4 @@ incrustades) i `Unity/<Acció>.events.json` (marcadors). A Unity: `Unity/Editor/
 3. Exportar `Raul_Disparar` (i les variants) amb `exportar_unity.py` (ja fet per a `Raul_Emmanillat`), amb un
    *animation event* al frame 55 per al so/dany. Al joc, `TableView.Fire(...)` ara mou la pistola sola amb
    codi (`FireMotion`) i crida `onShot`; caldrà decidir si la pistola segueix l'os de la mà durant l'animació.
-4. Variants: disparar-se a si mateix, idle assegut (substituir `HinataIdleAnimation`).
+4. Variants: idle assegut (substituir `HinataIdleAnimation`), la resta d'objectes (lupa, bebida, píldoras, teléfono, adrenalina).

@@ -1,0 +1,29 @@
+{
+  "clip": "Raul_Fumar",
+  "fps": 30,
+  "frame_start": 1,
+  "frame_end": 165,
+  "loop": false,
+  "events": [
+    {
+      "name": "ENCENEDOR",
+      "frame": 42
+    },
+    {
+      "name": "ENCESA",
+      "frame": 48
+    },
+    {
+      "name": "CALADA",
+      "frame": 52
+    },
+    {
+      "name": "FUM",
+      "frame": 80
+    },
+    {
+      "name": "APAGA",
+      "frame": 130
+    }
+  ]
+}
