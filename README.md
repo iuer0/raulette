@@ -1,1 +1,315 @@
-# joanramon-roulette
+# Última Bala · Lacetania Backshot Rollet
+
+> Videojuego por turnos inspirado en *Buckshot Roulette*, ambientado en el **Institut Lacetània** de noche.
+> Proyecto del módulo de **Proyecto Intermodular** · 2.º de CFGM SMX · curso 2026‑2027.
+
+Dos jugadores se sientan frente a frente en la **sala de profesores** y se juegan la partida con una pistola, balas reales y de fogueo, y objetos con efectos. El rival de la mesa es un **profesor del instituto** modelado en 3D.
+
+| | |
+|---|---|
+| **Motor** | Unity **6000.0.84f1** (Unity 6) + URP |
+| **Modelado y animación** | Blender **5.x** (rig Rigify) · Mixamo |
+| **Plataforma** | Windows (PC), teclado/ratón y mando |
+| **Jugadores** | 2, por turnos en el mismo ordenador |
+
+---
+
+## Índice
+
+1. [El juego](#1-el-juego)
+2. [Empezar rápido](#2-empezar-rápido)
+3. [Estructura del repositorio](#3-estructura-del-repositorio)
+4. [El proyecto de Unity por dentro](#4-el-proyecto-de-unity-por-dentro)
+5. [Flujos de trabajo](#5-flujos-de-trabajo)
+6. [Trabajar con Git en este repositorio](#6-trabajar-con-git-en-este-repositorio)
+7. [Equipo y autoría](#7-equipo-y-autoría)
+8. [Contenido sensible y derechos](#8-contenido-sensible-y-derechos)
+9. [Estado y tareas pendientes](#9-estado-y-tareas-pendientes)
+
+---
+
+## 1. El juego
+
+**Flujo de una partida:** menú principal → fundido a negro → llegada en primera persona a la sala de profesores (el profesor aplaude de espaldas, gira la silla y espera) → el jugador se sienta → partida.
+
+**Reglas**
+
+- Hasta **tres rondas** con 2, 4 y 6 vidas. Gana quien gane dos rondas.
+- Cada carga tiene entre **4 y 8 balas**, con al menos una real y una de fogueo. Se anuncia cuántas hay de cada tipo.
+- Disparar un **fogueo a uno mismo** conserva el turno; cualquier otro disparo lo cede.
+- Al recargar, cada jugador recibe hasta **dos objetos** nuevos (máximo ocho).
+
+**Objetos**
+
+| Objeto | Efecto |
+|---|---|
+| Adrenalina | Roba y usa al momento un objeto del rival |
+| Bebida | Expulsa y revela la bala actual |
+| Esposas | El rival pierde su próximo turno |
+| Lupa | Revela la bala actual al jugador activo |
+| Píldoras | 50 %: cura hasta dos vidas · 50 %: pierde una |
+| Teléfono | Revela una bala futura al azar |
+| Porro / cigarro | Recupera una vida |
+
+**Controles:** clic en el arma de la mesa y después en el rival o en la cruz de tu lado para disparar · clic en tus objetos para usarlos · **Espacio** para pasar el turno · **Escape** para volver al menú · **R** para la revancha.
+
+Reglas y controles completos: [`LacetaniaBackshotRollet/JuegoUnity/README.md`](LacetaniaBackshotRollet/JuegoUnity/README.md).
+
+---
+
+## 2. Empezar rápido
+
+### Jugar (sin Unity)
+
+Ejecutar **`LacetaniaBackshotRollet/JuegoWindows/UltimaBala.exe`** (Windows).
+Es la última compilación subida al repositorio; puede ir por detrás del código.
+
+### Abrir el proyecto en Unity
+
+1. Instalar **Unity 6000.0.84f1** desde Unity Hub (es la versión del equipo; con otra versión Unity reimporta todo y puede romper cosas).
+2. Unity Hub ▸ **Add ▸ Add project from disk** ▸ elegir **`LacetaniaBackshotRollet/JuegoUnity/`**.
+3. Pulsar **Play**: empieza siempre en el menú principal.
+   - Para probar solo una escena: desmarcar **Semestre Final ▸ Play empieza en el menú** y abrir la escena.
+   - La llegada al aula se salta con Espacio, Enter o Escape.
+
+> Si algo sale **rosa**, el proyecto no está usando URP. Si **no salen textos**, falta **Window ▸ TextMeshPro ▸ Import TMP Essential Resources**.
+
+### Abrir los modelos y animaciones
+
+Blender **5.x** (los `.blend` son de Blender 5.2; con versiones anteriores pueden no abrirse). En Linux, la de Flathub: `flatpak install flathub org.blender.Blender`.
+
+---
+
+## 3. Estructura del repositorio
+
+```
+joanramon-roulette/
+├── README.md                     ← este archivo
+├── .gitignore
+│
+├── LacetaniaBackshotRollet/      ← EL JUEGO (proyecto Unity + recursos fuente + build)
+│   ├── JuegoUnity/               ← proyecto de Unity: ábrelo desde aquí
+│   ├── JuegoWindows/             ← build jugable (UltimaBala.exe)
+│   ├── Modelos/                  ← modelos fuente: arma, balas, objetos de habilidades
+│   ├── ModelImports/             ← modelos de terceros importados (y su script de conversión)
+│   ├── Musica/  Sonidos/         ← audio fuente (menú, partida, disparo, ambiente)
+│   ├── Menu/                     ← copia antigua del menú (ver §9)
+│   ├── CapturasQA/  VideoQA/     ← capturas y vídeos de pruebas
+│   └── EmojisDiscord/            ← emojis para el servidor de Discord del equipo
+│
+├── Animacions/                   ← animaciones de Raúl hechas por script (Blender → Unity)
+│   ├── raul_*.py                 ← un script por animación (genera el .blend)
+│   ├── Raul_*.blend              ← resultados con la animación
+│   ├── exportar_unity.py         ← exporta una animación a FBX + eventos
+│   ├── Unity/                    ← FBX exportados + scripts para importarlos en Unity
+│   ├── previews/                 ← renders de comprobación de cada animación
+│   └── icones/                   ← iconos de Raúl (render_icona.py)
+│
+├── Blender/                      ← archivos de trabajo de Blender
+│   ├── Personaje/                ← profesores: Raúl, Guille, JoanRa, Albert (.blend + FBX para Mixamo)
+│   ├── Vista_Jugador/            ← el aula con la cámara exacta del jugador (para animar)
+│   ├── Objetos/                  ← animaciones de objetos: lupa, Monster, píldoras, teléfono
+│   └── Referencias/Fotos reales/ ← fotos de referencia de los profesores (ver §8)
+│
+├── Docs/                         ← documentación del proyecto
+│   ├── AUTORIA.md                ← quién ha hecho qué
+│   └── escenario-aula-profesores.md ← diseño del aula (planta, luces, cámaras)
+│
+├── Media/                        ← material para la web y la presentación
+│   ├── Pagina/                   ← fotos y vídeos de la página del proyecto
+│   └── Capturas/Inicio/          ← capturas de los primeros prototipos
+│
+└── Paquetes/
+    └── SemestreFinal_v10/        ← paquete del menú v10 tal como se entregó (ya integrado en el juego)
+```
+
+### Qué hay en cada carpeta
+
+| Carpeta | Contenido | Documentación propia |
+|---|---|---|
+| `LacetaniaBackshotRollet/JuegoUnity/` | Proyecto de Unity completo (`Assets/`, `Packages/`, `ProjectSettings/`) | [`README.md`](LacetaniaBackshotRollet/JuegoUnity/README.md) |
+| `LacetaniaBackshotRollet/JuegoWindows/` | Build de Windows lista para jugar | — |
+| `LacetaniaBackshotRollet/Modelos/` | Modelos originales de arma, balas y objetos (adrenalina, esposas, teléfono, bebida, cigarrillos, lupa, píldoras) | — |
+| `Animacions/` | Scripts de Blender que generan las animaciones de Raúl y su exportación a Unity | [`Unity/LLEGEIX.md`](Animacions/Unity/LLEGEIX.md), [`CLAUDE.md`](Animacions/CLAUDE.md) |
+| `Blender/Personaje/` | Modelos finales de los profesores con rig, y FBX preparados para Mixamo | [`AUTORIA.md`](Blender/Personaje/AUTORIA.md) |
+| `Blender/Vista_Jugador/` | Aula + cámara del jugador para animar viendo lo que verá el jugador | [`LEEME.md`](Blender/Vista_Jugador/LEEME.md) |
+| `Blender/Objetos/` | `.blend` de animaciones de objetos: `AnimacionLupa`, `AnimacionMonster`, `AnimacionPildoras`, `Telefono` | — |
+| `Docs/` | Autoría y diseño del escenario | [`AUTORIA.md`](Docs/AUTORIA.md), [`escenario-aula-profesores.md`](Docs/escenario-aula-profesores.md) |
+| `Media/` | Imágenes y vídeos para la web y la presentación | — |
+| `Paquetes/SemestreFinal_v10/` | Menú + sala de profesores v10 como paquete independiente | [`INSTRUCCIONES.md`](Paquetes/SemestreFinal_v10/INSTRUCCIONES.md) |
+
+---
+
+## 4. El proyecto de Unity por dentro
+
+Dentro de `LacetaniaBackshotRollet/JuegoUnity/Assets/` hay dos bloques:
+
+| Carpeta | Qué es |
+|---|---|
+| `SemestreFinal/` | **Menú principal** y **llegada a la sala de profesores** (escenas `MainMenu` y `AulaProfesores`), Raúl animado con Mixamo, iluminación y sonido. Código en `Runtime/` (Menu, Gameplay, Core, Audio, Lighting, Interaction) y herramientas en `Editor/` |
+| `Juego/` | **La partida** (escena `Juego`): lógica, mesa, arma, objetos y audio. Código en `Scripts/`, generadores en `Editor/`, recursos en `Models/`, `Audio/`, `Materials/`, `Prefabs/`, `Textures/` |
+
+**Escenas, en orden de juego:** `SemestreFinal/Scenes/MainMenu` → `SemestreFinal/Scenes/AulaProfesores` → `Juego/Scenes/Juego`.
+
+**Scripts principales de la partida** (`Assets/Juego/Scripts/`)
+
+| Script | Para qué |
+|---|---|
+| `MatchState.cs` | Reglas: rondas, vidas, cargas, turnos y objetos |
+| `TableView.cs` | Lo que se ve en la mesa: arma, balas, objetos y animaciones de disparo |
+| `GameScreen.cs` | Interfaz de la partida y flujo de turnos |
+| `TableCameraRig.cs` | Cámara de la mesa |
+| `WorldHotspot.cs` | Objetos clicables en 3D |
+| `GameAudio.cs` | Música y efectos |
+| `PlayerHitEffect.cs`, `SelfHitOverlay.cs`, `MuzzleParticles.cs`, `LampFlicker.cs` | Efectos visuales |
+| `MenuConnection.cs` | Enlace con el menú |
+
+Mapa del código del menú: [`Paquetes/SemestreFinal_v10/INSTRUCCIONES.md`](Paquetes/SemestreFinal_v10/INSTRUCCIONES.md).
+
+### ⚠️ Escenas generadas por código
+
+Las escenas se construyen con scripts de `Editor/`. **Si se edita una escena a mano y después se vuelve a generar, los cambios manuales se pierden.**
+
+| Escena | Se genera con |
+|---|---|
+| `MainMenu` | **Semestre Final ▸ Build Main Menu Scene** |
+| `AulaProfesores` | **Semestre Final ▸ Build Aula Profesores (propuesta)** |
+| `Juego` | **Lacetania ▸ Generar juego jugable** (y **Lacetania ▸ Validar juego**) |
+
+Recomendado: hacer los cambios en el script generador y volver a generar. Si una escena se edita a mano, no volver a usar su generador.
+
+**Compilar la versión de Windows:** **Lacetania ▸ Compilar Windows** (sale en `JuegoWindows/`).
+
+---
+
+## 5. Flujos de trabajo
+
+### 5.1 Personajes (profesores)
+
+```
+Fotos de referencia ──► Blender (modelo + rig Rigify) ──► FBX para Mixamo ──► Mixamo (animaciones) ──► Unity
+   Blender/Referencias/     Blender/Personaje/*_final.blend   *_Mixamo.fbx                                Assets/SemestreFinal/Art/Characters/
+```
+
+Personajes disponibles en `Blender/Personaje/`: **Raúl** (rival principal), **Guille**, **JoanRa** y **Albert**.
+
+### 5.2 Animaciones de Raúl en la mesa (`Animacions/`)
+
+Las animaciones de gameplay de Raúl (disparar, recámara vacía, dispararse, esposado, fumar) se **generan con scripts de Python** para Blender, así se pueden rehacer y ajustar sin perder trabajo.
+
+| Script | Animación | Resultado |
+|---|---|---|
+| `raul_disparar.py` | Coge la pistola, apunta al jugador, dispara y la deja | `Raul_disparar.blend` |
+| `raul_disparar_buit.py` | Igual, pero la bala es de fogueo / la recámara está vacía | `Raul_disparar_buit.blend` |
+| `raul_dispararse.py` / `raul_dispararse_buit.py` | Se apunta a sí mismo (bala real / vacía) | `Raul_dispararse*.blend` |
+| `raul_esposat.py` | Le ponen las esposas | `Raul_esposat.blend` |
+| `raul_fumar.py` | Se enciende un cigarro y lo apaga en la mesa | `Raul_fumar.blend` |
+| `render_icona.py` | Iconos de Raúl | `icones/` |
+
+**Ejecutar un script** (desde la carpeta `Animacions/`, sin abrir la ventana de Blender):
+
+```bash
+flatpak run org.blender.Blender -b Raul_final.blend -P raul_disparar.py
+```
+
+Cada script crea el `.blend` con la animación y deja renders de comprobación en `previews/`. Los scripts encuentran solos la pistola y las esposas dentro de `LacetaniaBackshotRollet/`.
+
+**Pasarla a Unity:**
+
+```bash
+flatpak run org.blender.Blender -b "$PWD/Raul_fumar.blend" -P "$PWD/exportar_unity.py"
+```
+
+Genera `Unity/<Animación>.fbx` y `Unity/<Animación>.events.json` (los marcadores de la línea de tiempo, como `DISPAR`, se convierten en *animation events*). Instrucciones de importación en [`Animacions/Unity/LLEGEIX.md`](Animacions/Unity/LLEGEIX.md).
+
+### 5.3 Animar viendo lo que ve el jugador
+
+`Blender/Vista_Jugador/Vista_Jugador_Raul.blend` tiene el aula y la **cámara exacta del jugador sentado**. Se trae el Raúl animado con *File ▸ Append* y se anima mirando por esa cámara. Detalles en [`LEEME.md`](Blender/Vista_Jugador/LEEME.md).
+
+---
+
+## 6. Trabajar con Git en este repositorio
+
+### Clonar
+
+El repositorio pesa **~1,6 GB** (sobre todo el proyecto de Unity y la build).
+
+```bash
+git clone https://github.com/iuer0/joanramon-roulette
+```
+
+Si solo necesitas una parte (por ejemplo, las animaciones), puedes bajar solo esa carpeta:
+
+```bash
+git clone --filter=blob:none --no-checkout https://github.com/iuer0/joanramon-roulette
+cd joanramon-roulette
+git sparse-checkout set --cone Animacions Blender/Personaje
+git checkout main
+```
+
+Como el repositorio es privado, Git pide usuario y un **token de acceso** de GitHub (no la contraseña).
+
+### Normas del equipo
+
+1. **`git pull` antes de empezar** y antes de hacer `push`: somos varios subiendo a `main`.
+2. **Commits pequeños y con mensaje claro** (`Raúl: animación de fumar`, no `.`).
+3. **Cada cosa en su carpeta** según la [estructura](#3-estructura-del-repositorio). Nada suelto en la raíz.
+4. En Unity, los **`.meta` siempre van con su archivo**: si se mueve o borra un asset, hacedlo desde Unity, no desde el explorador.
+5. **No subir** lo que ya ignora `.gitignore`: `Library/`, `Temp/`, `Logs/`, `*.log`, copias `*.blend1`, archivos del IDE.
+6. **Archivos grandes:** GitHub rechaza archivos de más de **100 MB** y avisa a partir de 50 MB. Comprimid texturas o subidlas a otro sitio si es necesario.
+7. Subir por la web (*Add file ▸ Upload files*) sirve para cosas sueltas (máximo 100 archivos y 25 MB por archivo), pero respetad igualmente las carpetas.
+
+---
+
+## 7. Equipo y autoría
+
+| Persona | Rol principal |
+|---|---|
+| **Isaac** (*MasterMind*) | Dirección artística, menú principal, escena de llegada, modelo de Raúl e integración |
+| **Aymen** | Base principal del videojuego y funcionalidades iniciales |
+| **César** | Recursos (sonidos), página web y presentación |
+| **Marc** (`iuer0`) | Desarrollo y animaciones de gameplay de Raúl |
+| **Manel** | Blender y apartado 3D: modelado y preparación de recursos |
+| **Bernat** (`Maxber`) | Organización, coordinación, seguimiento y capturas |
+
+Detalle de las contribuciones y de los recursos de terceros: [`Docs/AUTORIA.md`](Docs/AUTORIA.md). Si añades o cambias trabajo tuyo, apúntalo ahí.
+
+---
+
+## 8. Contenido sensible y derechos
+
+Este repositorio es **privado** y tiene que seguir siéndolo mientras contenga lo siguiente:
+
+- **Personas reales:** los modelos de los profesores (`Blender/Personaje/`, `Assets/SemestreFinal/Art/Characters/`) usan **fotos reales de sus caras**, y `Blender/Referencias/Fotos reales/` contiene las fotografías originales. Antes de enseñar el juego fuera de clase o publicarlo hay que tener **el permiso de cada profesor**.
+- **Estampado de la camiseta de Raúl:** lleva la letra de una canción; habría que cambiarlo antes de publicar el juego.
+- **Modelos de terceros:** algunos recursos de `LacetaniaBackshotRollet/ModelImports/` y `Modelos/` son de terceros (por ejemplo, el personaje provisional *Hinata*). Revisad sus licencias antes de cualquier distribución, y retirad del juego los que no se puedan usar.
+
+---
+
+## 9. Estado y tareas pendientes
+
+**Hecho:** menú principal v10 · llegada a la sala de profesores · partida completa con objetos · efectos y estética retro pixelada · build de Windows · modelos de cuatro profesores · animaciones de Raúl por script (disparar, dispararse, esposado, fumar).
+
+**Pendiente / mejoras de organización:**
+
+- [ ] Sustituir el personaje provisional *Hinata* por Raúl en la partida e integrar sus animaciones de `Animacions/Unity/`.
+- [ ] `LacetaniaBackshotRollet/Modelos/` y `JuegoUnity/Assets/Juego/Models/` tienen modelos duplicados (~300 MB). Decidir cuál es la fuente y quitar la otra copia.
+- [ ] `LacetaniaBackshotRollet/Menu/` es una copia antigua del menú; el bueno es `JuegoUnity/Assets/SemestreFinal/`. Borrarla si nadie la usa.
+- [ ] Publicar la build (`JuegoWindows/`) como **GitHub Release** en lugar de guardarla en el repositorio.
+
+<details>
+<summary>Reorganización del 24/11/2026 (qué se movió)</summary>
+
+| Antes | Ahora |
+|---|---|
+| `AnimacionLupa.blend`, `AnimacionMonster.blend`, `AnimacionPildoras.blend`, `Telefono.blend` (raíz) | `Blender/Objetos/` |
+| `Carpeta - IMAGENES REALES A MODELOS/` | `Blender/Referencias/Fotos reales/` |
+| Fotos y vídeos sueltos de la raíz | `Media/Pagina/` |
+| `Capturas inicio/` | `Media/Capturas/Inicio/` |
+| `Assets/SemestreFinal/` + `INSTRUCCIONES.md` (raíz) | `Paquetes/SemestreFinal_v10/` (ya integrado en `JuegoUnity`) |
+| `models/profes/Raul_modelo_Blender.zip` | Eliminado: idéntico a `Blender/Personaje/Raul_final.blend` |
+| `*.log` de `LacetaniaBackshotRollet/` y `*.blend1` de `Animacions/` | Eliminados (se regeneran solos) y añadidos al `.gitignore` |
+| Hojas de pruebas sueltas de `LacetaniaBackshotRollet/` | `LacetaniaBackshotRollet/CapturasQA/` |
+
+El proyecto de Unity **no se ha movido**, para no romper las rutas de Unity Hub de nadie. Todo sigue en el historial de Git.
+</details>

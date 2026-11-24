@@ -4,8 +4,8 @@ Context per a Claude Code. L'usuari parla en **català**: respon-li en català.
 
 ## El projecte
 - Joc de grup del mòdul de projecte intermodular (2n SMX): una mena de *Buckshot Roulette* ambientat a l'institut.
-  Repo GitHub privat `iuer0/joanramon-roulette`; còpia local a `~/LacetaniaBackshotRollet/` (no és un clon git).
-- Motor: Unity 6000.0.84f1 + URP. Projecte a `~/LacetaniaBackshotRollet/JuegoUnity/`.
+  Repo GitHub privat `iuer0/joanramon-roulette`; dins el repo, aquesta carpeta és `Animacions/` (a l'arrel).
+- Motor: Unity 6000.0.84f1 + URP. Projecte a `LacetaniaBackshotRollet/JuegoUnity/` (des de l'arrel del repo).
 - La feina de l'usuari: **les animacions in-game de l'adversari**. L'adversari serà el professor **Raül**
   (el model "Hinata" que surt ara al joc és provisional, una broma dels companys).
 - L'adversari està assegut a l'altra banda de la mesa, de cara a la càmera del jugador (vist de pit amunt).
@@ -16,7 +16,7 @@ Es fa amb un script de Blender que genera tota l'animació: `raul_disparar.py`.
 
 ### Com executar-lo (sense finestra)
 ```bash
-cd ~/LacetaniaBackshotRollet/Animacions
+cd <repo>/Animacions
 flatpak run org.blender.Blender -b "$PWD/Raul_final.blend" -P "$PWD/raul_disparar.py"
 ```
 (Blender 5.2 de Flathub. **Cal camins absoluts**: el flatpak no arrenca a la carpeta actual i amb camins relatius
@@ -34,8 +34,9 @@ Bucle de treball: executar → mirar previews (sobretot els primers plans de la 
 ### Fitxers
 - `Raul_final.blend`: model del Raül (Blender 5.2). Objecte malla `Mesh`, armadura `rig` (Rigify, 661 ossos),
   textures empaquetades. **És la cara d'una persona real: no publicar-lo enlloc sense permís.**
-  Origen: `models/profes/Raul_modelo_Blender.zip` del repo.
-- Pistola: `../JuegoUnity/Assets/Juego/Models/Arma/Extraido/2/model.fbx` (Luger P08).
+  Origen: `Blender/Personaje/Raul_final.blend` del repo (idèntic).
+- Pistola: `LacetaniaBackshotRollet/JuegoUnity/Assets/Juego/Models/Arma/Extraido/2/model.fbx` (Luger P08).
+  Els scripts la busquen tant amb l'estructura del repo com amb la còpia local antiga (`../JuegoUnity/...`).
 
 ### Fets del rig (Rigify estàndard)
 - El personatge mira cap a **-Y**; la seva esquerra és +X. Escala 1. Maluc a 1.02 m; braç 0.637 m.

@@ -50,7 +50,7 @@ Registro central de quién ha hecho qué en el proyecto. Las atribuciones tambi�
 **7. Integración y coordinación técnica**
 - Unió su menú y su escena de inicio con el juego del equipo (`LacetaniaBackshotRollet/JuegoUnity`): JUGAR → llegada al aula → partida. Comprobó que la validación del equipo seguía pasando y gestionó las uniones en Git sin pisar el trabajo de nadie (commits `079b608`, `9ad6132`).
 - Preparó para el animador del equipo la **vista exacta del jugador en Blender** (`Blender/Vista_Jugador/`), para que las animaciones se vean bien desde la cámara del juego.
-- Mantiene la documentación del proyecto (`INSTRUCCIONES.md`, `Docs/`).
+- Mantiene la documentación del proyecto (`Paquetes/SemestreFinal_v10/INSTRUCCIONES.md`, `Docs/`).
 
 ### Cómo se ha hecho
 
