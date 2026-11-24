@@ -267,7 +267,7 @@ Como el repositorio es privado, Git pide usuario y un **token de acceso** de Git
 | Persona | Rol principal |
 |---|---|
 | **Isaac** (*MasterMind*) | Dirección artística, menú principal, escena de llegada, modelo de Raúl e integración |
-| **Aymen** | Base principal del videojuego y funcionalidades iniciales |
+| **Ayman** | Base principal del videojuego y funcionalidades iniciales |
 | **César** | Recursos (sonidos), página web y presentación |
 | **Marc** (`iuer0`) | Desarrollo y animaciones de gameplay de Raúl |
 | **Manel** | Blender y apartado 3D: modelado y preparación de recursos |
