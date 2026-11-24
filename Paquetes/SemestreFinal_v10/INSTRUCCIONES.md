@@ -1,8 +1,10 @@
 # Semestre Final v10 (menú + partida unidos)
 
+> **Nota (reorganización del 24/11/2026):** este es el paquete del menú tal como se entregó. **Ya está integrado** en el juego, en `LacetaniaBackshotRollet/JuegoUnity/Assets/SemestreFinal/`: para jugar o desarrollar, usad ese proyecto (ver el [README principal](../../README.md)). Esta copia se conserva como referencia y para montarlo en un proyecto nuevo.
+
 Para el equipo y para cualquier asistente de IA que trabaje con estos archivos. Léelo antes de tocar nada.
 
-*Menú, escena de inicio, Raúl y dirección artística: **Designed and directed by Isaac | MasterMind**. Autoría completa en [`Docs/AUTORIA.md`](Docs/AUTORIA.md).*
+*Menú, escena de inicio, Raúl y dirección artística: **Designed and directed by Isaac | MasterMind**. Autoría completa en [`Docs/AUTORIA.md`](../../Docs/AUTORIA.md).*
 
 ## Novedades de la v10
 
@@ -13,9 +15,11 @@ Para el equipo y para cualquier asistente de IA que trabaje con estos archivos. 
 
 ## Qué hay en el repositorio
 
+> Rutas relativas a la **raíz del repositorio**. `Assets/` está ahora en `Paquetes/SemestreFinal_v10/Assets/`.
+
 | Carpeta / archivo | Qué es |
 |---|---|
-| `Assets/SemestreFinal/` + `Assets/SemestreFinal.meta` | Todo el código y los assets de Unity: menú, aula de profesores, Raúl animado, sonidos. Va dentro de `Assets/` del proyecto |
+| `Paquetes/SemestreFinal_v10/Assets/SemestreFinal/` + `.meta` | Todo el código y los assets de Unity: menú, aula de profesores, Raúl animado, sonidos. Va dentro de `Assets/` del proyecto |
 | `Docs/escenario-aula-profesores.md` | Diseño del aula de profesores (planta, luces, cámaras, llegada, Raúl, cámara de juego) |
 | `Docs/AUTORIA.md` | Registro central de autoría y contribuciones del equipo |
 | `Blender/Personaje/Raul_final.blend` | Modelo final de Raúl (Blender 5.2) con rig Rigify y todas las texturas empaquetadas |
@@ -25,7 +29,7 @@ Para el equipo y para cualquier asistente de IA que trabaje con estos archivos. 
 ## Montarlo en Unity (una vez)
 
 1. Proyecto **Universal 3D** con **Unity 6000.0.84f1** (la versión del equipo).
-2. Copiar `Assets/SemestreFinal/` **y** `Assets/SemestreFinal.meta` de este repositorio dentro de `Assets/` del proyecto. Los `.meta` son obligatorios: guardan las referencias entre archivos.
+2. Copiar `Assets/SemestreFinal/` **y** `Assets/SemestreFinal.meta` de esta carpeta (`Paquetes/SemestreFinal_v10/`) dentro de `Assets/` del proyecto. Los `.meta` son obligatorios: guardan las referencias entre archivos.
 3. En Unity:
    - **Window ▸ TextMeshPro ▸ Import TMP Essential Resources**.
    - **Semestre Final ▸ Apply Render Settings** (Render Scale 0,6 + escalado pixelado: es el aspecto retro).
@@ -102,7 +106,7 @@ Si faltan los FBX de Mixamo, el aula usa el modelo fijo `Raul_Sentado.fbx` (sin 
 
 ## Autoría
 
-- **Isaac | MasterMind**: dirección artística e identidad visual, menú principal, escena de inicio, Raúl (fotografías, Blender, Mixamo) e integración con el juego. Detalle y pruebas en [`Docs/AUTORIA.md`](Docs/AUTORIA.md).
+- **Isaac | MasterMind**: dirección artística e identidad visual, menú principal, escena de inicio, Raúl (fotografías, Blender, Mixamo) e integración con el juego. Detalle y pruebas en [`Docs/AUTORIA.md`](../../Docs/AUTORIA.md).
 - Las atribuciones también están en los propios recursos: cabecera de los scripts de `SemestreFinal`, metadatos de Unity (**Semestre Final ▸ Autoría ▸ Mostrar**) y `Blender/Personaje/AUTORIA.md`.
 - Dentro del juego hay unos pocos detalles de autor escondidos, como la lista de clase de CRÉDITOS. Son decorativos: no afectan a nada y cualquiera puede cambiarlos en los builders.
 

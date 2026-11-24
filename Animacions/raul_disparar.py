@@ -41,8 +41,10 @@ PREVIEW_FRAMES  = [1, 10, 15, 25, 33, 36, 48, 55, 57, 61, 68, 82, 90, 104]
 
 size_k_     = GUN_LENGTH / 0.245   # els ajustos en cm són per a GUN_LENGTH = 0.245
 HERE        = os.path.dirname(bpy.data.filepath) or os.path.expanduser("~")
-GUN_FBX     = os.path.normpath(os.path.join(HERE, "..", "JuegoUnity", "Assets", "Juego",
-                                            "Models", "Arma", "Extraido", "2", "model.fbx"))
+_GUN_REL    = ("JuegoUnity", "Assets", "Juego", "Models", "Arma", "Extraido", "2", "model.fbx")
+_GUN_CANDIDATES = [os.path.join(HERE, "..", "LacetaniaBackshotRollet", *_GUN_REL),   # estructura del repo
+                   os.path.join(HERE, "..", *_GUN_REL)]                              # còpia local antiga
+GUN_FBX     = os.path.normpath(next((p for p in _GUN_CANDIDATES if os.path.exists(p)), _GUN_CANDIDATES[0]))
 PREVIEW_DIR = os.path.join(HERE, "previews")
 os.makedirs(PREVIEW_DIR, exist_ok=True)
 LOG = []

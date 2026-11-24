@@ -1,3 +1,4 @@
+# ===== Unity (cualquier proyecto dentro del repo) =====
 [Ll]ibrary/
 [Tt]emp/
 [Oo]bj/
@@ -5,3 +6,38 @@
 [Uu]ser[Ss]ettings/
 [Bb]uild/
 [Bb]uilds/
+[Mm]emoryCaptures/
+[Rr]ecordings/
+.vs/
+.vscode/
+.idea/
+.gradle/
+*.csproj
+*.unityproj
+*.sln
+*.suo
+*.user
+*.pidb
+*.booproj
+*.svd
+*.pdb
+*.mdb
+*.opendb
+*.VC.db
+crashlytics-build.properties
+sysinfo.txt
+# Logs de Unity y de los scripts de build
+*.log
+
+# ===== Blender =====
+# Copias de seguridad automáticas (Raul_final.blend1, .blend2...)
+*.blend[0-9]
+*.blend[0-9][0-9]
+__pycache__/
+*.pyc
+
+# ===== Sistema operativo =====
+.DS_Store
+Thumbs.db
+desktop.ini
+*~
