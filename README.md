@@ -269,7 +269,7 @@ Como el repositorio es privado, Git pide usuario y un **token de acceso** de Git
 | **Isaac** (*MasterMind*) | Dirección artística, menú principal, escena de llegada, modelo de Raúl e integración |
 | **Ayman** | Base principal del videojuego y funcionalidades iniciales |
 | **César** | Recursos (sonidos), página web y presentación |
-| **Marc** (`iuer0`) | Desarrollo y animaciones de gameplay de Raúl |
+| **Marc Canal** ([`iuer0`](https://github.com/iuer0)) | Desarrollo del videojuego; animaciones de gameplay de Raúl (disparar, recámara vacía, dispararse, esposas, fumar) y su exportación a Unity; organización y documentación del repositorio |
 | **Manel** | Blender y apartado 3D: modelado y preparación de recursos |
 | **Bernat** (`Maxber`) | Organización, coordinación, seguimiento y capturas |
 
@@ -347,3 +347,7 @@ El proyecto de Unity **no se ha movido**, para no romper las rutas de Unity Hub 
 
 **Nombre del juego (24/11/2026):** el juego se llama **Raulette** (antes aparecía como *Última Bala* o *Lacetania Backshot Rollet*). Se ha cambiado en la documentación, los comentarios, el nombre del producto en Unity (`productName`) y el ejecutable (`Raulette.exe`). Las carpetas y los identificadores de código (`SemestreFinal`, menús `Lacetania ▸ …`) no se han tocado.
 </details>
+
+---
+
+<sub>Documentación y organización del repositorio: **Marc Canal** ([@iuer0](https://github.com/iuer0)).</sub>
