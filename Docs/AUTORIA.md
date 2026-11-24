@@ -39,7 +39,7 @@ Registro central de quién ha hecho qué en el proyecto. Las atribuciones tambi�
 **4. El profesor, Raúl**
 - **Fotografías originales** tomadas por Isaac (cara y ropa) y su **edición y preparación en Blender**: textura de la cara, ropa, camiseta, versiones sin becas ni zapatos para Mixamo, y pruebas de cabeza entre el 15 y el 20 de octubre (`AManoModeloCabezaRaul`, `RaulCabezasincoletal`, `Raul_nobecas_sinzapatos`…).
 - Hecho sobre la malla base CC0 *"Lowpoly Human Rigged"* (Blend Swap #91580). El personaje (cara, ropa, aspecto y preparación) es suyo.
-- **Su modelo es la base de todas las animaciones de Raúl del equipo**: las animaciones de disparo de Marc (`Animacions/Raul_disparar*.blend`) parten de `Raul_final.blend`.
+- **Su modelo es la base de todas las animaciones de los personajes del equipo**: las animaciones de disparo de Marc (`Animacions/Raul_disparar*.blend`) parten de `Raul_final.blend`.
 
 **5. Animaciones de Mixamo para la escena de inicio**
 - Subió el modelo a Mixamo, buscó y eligió las animaciones (aplauso sentado, reposo sentado, apoyarse) y las descargó para integrarlas en la llegada.
@@ -88,7 +88,7 @@ Roles resumidos por el equipo (orientativos):
 |---|---|
 | **Ayman** | Desarrollo de la base principal del videojuego; buena parte de la estructura y funcionalidades iniciales; adaptación de la base para convertirla en nuestro proyecto |
 | **César** | Colaboración inicial; búsqueda y aportación de recursos, sobre todo sonidos; página web del proyecto y su presentación |
-| **Marc** (GitHub: iuer0) | Desarrollo del videojuego; creación e integración de las animaciones del gameplay (Raúl disparando, recámara vacía…) |
+| **Marc** (GitHub: iuer0) | Desarrollo del videojuego; creación e integración de las animaciones de gameplay de los personajes (disparar, recámara vacía, dispararse, esposas, fumar…) |
 | **Manel** | Tareas de Blender y apartado 3D; modelado y preparación de recursos |
 | **Bernat** (GitHub: Maxber) | Organización del equipo, coordinación y seguimiento; capturas del proyecto |
 

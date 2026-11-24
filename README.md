@@ -4,7 +4,7 @@
 > El nombre juega con *roulette* y **Raúl**, el profesor que se sienta al otro lado de la mesa.
 > Proyecto del módulo de **Proyecto Intermodular** · 2.º de CFGM SMX · curso 2026‑2027.
 
-Dos jugadores se sientan frente a frente en la **sala de profesores** y se juegan la partida con una pistola, balas reales y de fogueo, y objetos con efectos. El rival de la mesa es un **profesor del instituto** modelado en 3D.
+Dos jugadores se sientan frente a frente en la **sala de profesores** y se juegan la partida con una pistola, balas reales y de fogueo, y objetos con efectos. El rival de la mesa es un **personaje del instituto** modelado en 3D: hay cuatro, tres profesores y un alumno.
 
 | | |
 |---|---|
@@ -98,8 +98,8 @@ joanramon-roulette/
 │   ├── CapturasQA/  VideoQA/     ← capturas y vídeos de pruebas
 │   └── EmojisDiscord/            ← emojis para el servidor de Discord del equipo
 │
-├── Animacions/                   ← animaciones de Raúl hechas por script (Blender → Unity)
-│   ├── raul_*.py                 ← un script por animación (genera el .blend)
+├── Animacions/                   ← animaciones de gameplay de los personajes, hechas por script (Blender → Unity)
+│   ├── raul_*.py                 ← un script por animación (genera el .blend; se llaman raul_* pero sirven para todos los personajes)
 │   ├── Raul_*.blend              ← resultados con la animación
 │   ├── exportar_unity.py         ← exporta una animación a FBX + eventos
 │   ├── Unity/                    ← FBX exportados + scripts para importarlos en Unity
@@ -107,10 +107,10 @@ joanramon-roulette/
 │   └── icones/                   ← iconos de Raúl (render_icona.py)
 │
 ├── Blender/                      ← archivos de trabajo de Blender
-│   ├── Personaje/                ← profesores: Raúl, Guille, JoanRa, Albert (.blend + FBX para Mixamo)
+│   ├── Personaje/                ← personajes (3 profesores y 1 alumno): Raúl, Guille, JoanRa, Albert (.blend + FBX para Mixamo)
 │   ├── Vista_Jugador/            ← el aula con la cámara exacta del jugador (para animar)
 │   ├── Objetos/                  ← animaciones de objetos: lupa, Monster, píldoras, teléfono
-│   └── Referencias/Fotos reales/ ← fotos de referencia de los profesores (ver §8)
+│   └── Referencias/Fotos reales/ ← fotos de referencia de los personajes (ver §8)
 │
 ├── Docs/                         ← documentación del proyecto
 │   ├── AUTORIA.md                ← quién ha hecho qué
@@ -131,8 +131,8 @@ joanramon-roulette/
 | `LacetaniaBackshotRollet/JuegoUnity/` | Proyecto de Unity completo (`Assets/`, `Packages/`, `ProjectSettings/`) | [`README.md`](LacetaniaBackshotRollet/JuegoUnity/README.md) |
 | `LacetaniaBackshotRollet/JuegoWindows/` | Build de Windows lista para jugar | — |
 | `LacetaniaBackshotRollet/Modelos/` | Modelos originales de arma, balas y objetos (adrenalina, esposas, teléfono, bebida, cigarrillos, lupa, píldoras) | — |
-| `Animacions/` | Scripts de Blender que generan las animaciones de Raúl y su exportación a Unity | [`Unity/LLEGEIX.md`](Animacions/Unity/LLEGEIX.md), [`CLAUDE.md`](Animacions/CLAUDE.md) |
-| `Blender/Personaje/` | Modelos finales de los profesores con rig, y FBX preparados para Mixamo | [`AUTORIA.md`](Blender/Personaje/AUTORIA.md) |
+| `Animacions/` | Scripts de Blender que generan las animaciones de gameplay de los personajes y su exportación a Unity | [`Unity/LLEGEIX.md`](Animacions/Unity/LLEGEIX.md), [`CLAUDE.md`](Animacions/CLAUDE.md) |
+| `Blender/Personaje/` | Modelos finales de los personajes (tres profesores y un alumno) con rig, y FBX preparados para Mixamo | [`AUTORIA.md`](Blender/Personaje/AUTORIA.md) |
 | `Blender/Vista_Jugador/` | Aula + cámara del jugador para animar viendo lo que verá el jugador | [`LEEME.md`](Blender/Vista_Jugador/LEEME.md) |
 | `Blender/Objetos/` | `.blend` de animaciones de objetos: `AnimacionLupa`, `AnimacionMonster`, `AnimacionPildoras`, `Telefono` | — |
 | `Docs/` | Autoría y diseño del escenario | [`AUTORIA.md`](Docs/AUTORIA.md), [`escenario-aula-profesores.md`](Docs/escenario-aula-profesores.md) |
@@ -185,18 +185,20 @@ Recomendado: hacer los cambios en el script generador y volver a generar. Si una
 
 ## 5. Flujos de trabajo
 
-### 5.1 Personajes (profesores)
+### 5.1 Personajes
 
 ```
 Fotos de referencia ──► Blender (modelo + rig Rigify) ──► FBX para Mixamo ──► Mixamo (animaciones) ──► Unity
    Blender/Referencias/     Blender/Personaje/*_final.blend   *_Mixamo.fbx                                Assets/SemestreFinal/Art/Characters/
 ```
 
-Personajes disponibles en `Blender/Personaje/`: **Raúl** (rival principal), **Guille**, **JoanRa** y **Albert**.
+Personajes disponibles en `Blender/Personaje/`: **Raúl**, **Guille**, **JoanRa** y **Albert** (tres profesores y un alumno).
 
-### 5.2 Animaciones de Raúl en la mesa (`Animacions/`)
+### 5.2 Animaciones de los personajes en la mesa (`Animacions/`)
 
-Las animaciones de gameplay de Raúl (disparar, recámara vacía, dispararse, esposado, fumar) se **generan con scripts de Python** para Blender, así se pueden rehacer y ajustar sin perder trabajo.
+Las animaciones de gameplay (disparar, recámara vacía, dispararse, esposado, fumar) se **generan con scripts de Python** para Blender, así se pueden rehacer y ajustar sin perder trabajo.
+
+> Los archivos se llaman `raul_*` / `Raul_*` porque se hicieron sobre el modelo de Raúl, pero son **las animaciones de todos los personajes**.
 
 | Script | Animación | Resultado |
 |---|---|---|
@@ -225,7 +227,7 @@ Genera `Unity/<Animación>.fbx` y `Unity/<Animación>.events.json` (los marcador
 
 ### 5.3 Animar viendo lo que ve el jugador
 
-`Blender/Vista_Jugador/Vista_Jugador_Raul.blend` tiene el aula y la **cámara exacta del jugador sentado**. Se trae el Raúl animado con *File ▸ Append* y se anima mirando por esa cámara. Detalles en [`LEEME.md`](Blender/Vista_Jugador/LEEME.md).
+`Blender/Vista_Jugador/Vista_Jugador_Raul.blend` tiene el aula y la **cámara exacta del jugador sentado**. Se trae el personaje animado con *File ▸ Append* y se anima mirando por esa cámara. Detalles en [`LEEME.md`](Blender/Vista_Jugador/LEEME.md).
 
 ---
 
@@ -269,7 +271,7 @@ Como el repositorio es privado, Git pide usuario y un **token de acceso** de Git
 | **Isaac** (*MasterMind*) | Dirección artística, menú principal, escena de llegada, modelo de Raúl e integración |
 | **Ayman** | Base principal del videojuego y funcionalidades iniciales |
 | **César** | Recursos (sonidos), página web y presentación |
-| **Marc Canal** ([`iuer0`](https://github.com/iuer0)) | Desarrollo del videojuego; animaciones de gameplay de Raúl (disparar, recámara vacía, dispararse, esposas, fumar) y su exportación a Unity; organización y documentación del repositorio |
+| **Marc Canal** ([`iuer0`](https://github.com/iuer0)) | Desarrollo del videojuego; animaciones de gameplay de los personajes (disparar, recámara vacía, dispararse, esposas, fumar) y su exportación a Unity; organización y documentación del repositorio |
 | **Manel** | Blender y apartado 3D: modelado y preparación de recursos |
 | **Bernat** (`Maxber`) | Organización, coordinación, seguimiento y capturas |
 
@@ -281,7 +283,7 @@ Detalle de las contribuciones y de los recursos de terceros: [`Docs/AUTORIA.md`]
 
 Este repositorio es **privado** y tiene que seguir siéndolo mientras contenga lo siguiente:
 
-- **Personas reales:** los modelos de los profesores (`Blender/Personaje/`, `Assets/SemestreFinal/Art/Characters/`) usan **fotos reales de sus caras**, y `Blender/Referencias/Fotos reales/` contiene las fotografías originales. Antes de enseñar el juego fuera de clase o publicarlo hay que tener **el permiso de cada profesor**.
+- **Personas reales:** los modelos de los personajes, profesores y un alumno (`Blender/Personaje/`, `Assets/SemestreFinal/Art/Characters/`) usan **fotos reales de sus caras**, y `Blender/Referencias/Fotos reales/` contiene las fotografías originales. Antes de enseñar el juego fuera de clase o publicarlo hay que tener **el permiso de cada persona**.
 - **Estampado de la camiseta de Raúl:** lleva la letra de una canción; habría que cambiarlo antes de publicar el juego.
 - **Modelos de terceros:** algunos recursos de `LacetaniaBackshotRollet/ModelImports/` y `Modelos/` son de terceros (por ejemplo, el personaje provisional *Hinata*). Revisad sus licencias antes de cualquier distribución, y retirad del juego los que no se puedan usar.
 
@@ -289,7 +291,7 @@ Este repositorio es **privado** y tiene que seguir siéndolo mientras contenga l
 
 ## 9. Estado y tareas pendientes
 
-**Estado (noviembre de 2026):** el juego **ya se ha presentado** y está en evaluación. La versión entregada incluye menú principal v10, llegada a la sala de profesores, partida completa con objetos, efectos y estética retro pixelada, build de Windows, modelos de cuatro profesores y animaciones de Raúl por script (disparar, dispararse, esposado, fumar).
+**Estado (noviembre de 2026):** el juego **ya se ha presentado** y está en evaluación. La versión entregada incluye menú principal v10, llegada a la sala de profesores, partida completa con objetos, efectos y estética retro pixelada, build de Windows, modelos de cuatro personajes (tres profesores y un alumno) y animaciones de los personajes por script (disparar, dispararse, esposado, fumar).
 
 A partir de aquí, lo que queda son **mejoras**:
 

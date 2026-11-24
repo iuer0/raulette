@@ -1,4 +1,6 @@
-# Animacions del Raül per a Unity
+# Animacions dels personatges per a Unity
+
+> Es diuen `Raul_*` perquè es van fer sobre el model del Raül, però serveixen per a tots els personatges.
 
 Fitxers generats a Blender amb `../exportar_unity.py` (no editar l'FBX a mà: es torna a generar).
 
