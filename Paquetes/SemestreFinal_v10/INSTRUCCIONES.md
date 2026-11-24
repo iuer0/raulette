@@ -106,7 +106,7 @@ Si faltan los FBX de Mixamo, el aula usa el modelo fijo `Raul_Sentado.fbx` (sin 
 
 ## Autoría
 
-- **Isaac | MasterMind**: dirección artística e identidad visual, menú principal, escena de inicio, Raúl (fotografías, Blender, Mixamo) e integración con el juego. Detalle y pruebas en [`Docs/AUTORIA.md`](../../Docs/AUTORIA.md).
+- **Isaac | MasterMind**: dirección artística e identidad visual, menú principal, escena de inicio, los cuatro personajes (fotografías, Blender, Mixamo) e integración con el juego. Detalle y pruebas en [`Docs/AUTORIA.md`](../../Docs/AUTORIA.md).
 - Las atribuciones también están en los propios recursos: cabecera de los scripts de `SemestreFinal`, metadatos de Unity (**Semestre Final ▸ Autoría ▸ Mostrar**) y `Blender/Personaje/AUTORIA.md`.
 - Dentro del juego hay unos pocos detalles de autor escondidos, como la lista de clase de CRÉDITOS. Son decorativos: no afectan a nada y cualquiera puede cambiarlos en los builders.
 

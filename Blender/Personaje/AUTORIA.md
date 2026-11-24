@@ -1,6 +1,8 @@
-# Raúl: autoría del personaje
+# Personajes: autoría (Raúl, Guille, JoanRa y Albert)
 
-**Created by Isaac | MasterMind**
+**Los cuatro personajes: created by Isaac | MasterMind**
+
+## Raúl (primer personaje)
 
 | Archivo | Qué es |
 |---|---|

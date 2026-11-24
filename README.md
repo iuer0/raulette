@@ -93,7 +93,7 @@ joanramon-roulette/
 │   ├── JuegoWindows/             ← build jugable (Raulette.exe)
 │   ├── Modelos/                  ← modelos fuente: arma, balas, objetos de habilidades
 │   ├── ModelImports/             ← modelos de terceros importados (y su script de conversión)
-│   ├── Musica/  Sonidos/         ← audio fuente (menú, partida, disparo, ambiente)
+│   ├── Musica/  Sonidos/         ← banda sonora (Marc) y efectos de sonido
 │   ├── Menu/                     ← copia antigua del menú (ver §9)
 │   ├── CapturasQA/  VideoQA/     ← capturas y vídeos de pruebas
 │   └── EmojisDiscord/            ← emojis para el servidor de Discord del equipo
@@ -107,7 +107,7 @@ joanramon-roulette/
 │   └── icones/                   ← iconos de Raúl (render_icona.py)
 │
 ├── Blender/                      ← archivos de trabajo de Blender
-│   ├── Personaje/                ← personajes (3 profesores y 1 alumno): Raúl, Guille, JoanRa, Albert (.blend + FBX para Mixamo)
+│   ├── Personaje/                ← personajes (3 profesores y 1 alumno) de Isaac: Raúl, Guille, JoanRa, Albert (.blend + FBX para Mixamo)
 │   ├── Vista_Jugador/            ← el aula con la cámara exacta del jugador (para animar)
 │   ├── Objetos/                  ← animaciones de objetos: lupa, Monster, píldoras, teléfono
 │   └── Referencias/Fotos reales/ ← fotos de referencia de los personajes (ver §8)
@@ -192,7 +192,7 @@ Fotos de referencia ──► Blender (modelo + rig Rigify) ──► FBX para M
    Blender/Referencias/     Blender/Personaje/*_final.blend   *_Mixamo.fbx                                Assets/SemestreFinal/Art/Characters/
 ```
 
-Personajes disponibles en `Blender/Personaje/`: **Raúl**, **Guille**, **JoanRa** y **Albert** (tres profesores y un alumno).
+Personajes disponibles en `Blender/Personaje/`: **Raúl**, **Guille**, **JoanRa** y **Albert** (tres profesores y un alumno). Los cuatro están modelados por **Isaac | MasterMind** a partir de sus fotografías de referencia, sobre una malla base CC0. Detalle en [`Blender/Personaje/AUTORIA.md`](Blender/Personaje/AUTORIA.md).
 
 ### 5.2 Animaciones de los personajes en la mesa (`Animacions/`)
 
@@ -268,12 +268,12 @@ Como el repositorio es privado, Git pide usuario y un **token de acceso** de Git
 
 | Persona | Rol principal |
 |---|---|
-| **Isaac** (*MasterMind*) | Dirección artística, menú principal, escena de llegada, modelo de Raúl e integración |
-| **Ayman** | Base principal del videojuego y funcionalidades iniciales |
-| **César** | Recursos (sonidos), página web y presentación |
-| **Marc Canal** ([`iuer0`](https://github.com/iuer0)) | Desarrollo del videojuego; animaciones de gameplay de los personajes (disparar, recámara vacía, dispararse, esposas, fumar) y su exportación a Unity; organización y documentación del repositorio |
+| **Isaac** (*MasterMind*) | Dirección artística; menú principal y escena de llegada; **modelos de los cuatro personajes** (Raúl, Guille, JoanRa y Albert); integración |
+| **Ayman** | **Desarrollador principal del juego** (junto con Bernat): base, estructura y funcionalidades de la partida |
+| **César** | **Documentación del desarrollo** del videojuego en una página web |
+| **Marc Canal** ([`iuer0`](https://github.com/iuer0)) | Desarrollo del videojuego; animaciones de gameplay de los personajes (disparar, recámara vacía, dispararse, esposas, fumar) y su exportación a Unity; **banda sonora** del videojuego; organización y documentación del repositorio |
 | **Manel** | Blender y apartado 3D: modelado y preparación de recursos |
-| **Bernat** (`Maxber`) | Organización, coordinación, seguimiento y capturas |
+| **Bernat** (`Maxber`) | **Desarrollador principal del juego** (junto con Ayman); además, organización, coordinación, seguimiento y capturas |
 
 Detalle de las contribuciones y de los recursos de terceros: [`Docs/AUTORIA.md`](Docs/AUTORIA.md). Si añades o cambias trabajo tuyo, apúntalo ahí.
 
