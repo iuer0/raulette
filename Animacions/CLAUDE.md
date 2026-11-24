@@ -1,4 +1,6 @@
-# Animacions del Raül (Raulette)
+# Animacions dels personatges (Raulette)
+
+> Els fitxers es diuen `raul_*` perquè es van fer sobre el model del Raül, però són les animacions de **tots els personatges** (3 professors i 1 alumne).
 
 Context per a Claude Code. L'usuari parla en **català**: respon-li en català.
 

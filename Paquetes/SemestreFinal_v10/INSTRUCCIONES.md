@@ -112,5 +112,5 @@ Si faltan los FBX de Mixamo, el aula usa el modelo fijo `Raul_Sentado.fbx` (sin 
 
 ## Pendiente
 
-- Importar las animaciones de Raúl con la pistola (las está haciendo un compañero en Blender con `Blender/Vista_Jugador/Vista_Jugador_Raul.blend`).
+- Importar las animaciones de los personajes con la pistola (las está haciendo un compañero en Blender con `Blender/Vista_Jugador/Vista_Jugador_Raul.blend`).
 - La coleta de Raúl.
