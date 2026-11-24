@@ -1,5 +1,5 @@
 # =============================================================================
-#  Raül — animació "Disparar-se" (Lacetania Backshot Rollet)       Blender 5.x
+#  Raül — animació "Disparar-se" (Raulette)       Blender 5.x
 # -----------------------------------------------------------------------------
 #  Variant de raul_disparar.py: el Raül es posa la pistola a la templa i es
 #  dispara (bala real, estil Buckshot Roulette: sense sang).

@@ -1,5 +1,5 @@
 # =============================================================================
-#  Raül — animació "Disparar" (Lacetania Backshot Rollet)          Blender 5.x
+#  Raül — animació "Disparar" (Raulette)          Blender 5.x
 # -----------------------------------------------------------------------------
 #  Ús:
 #    1. Obre  Animacions/Raul_final.blend  amb Blender.

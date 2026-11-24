@@ -18,7 +18,7 @@ namespace Lacetania.Roulette
 
         private void Start()
         {
-            AudioListener.volume = PlayerPrefs.GetFloat("UltimaBala_Volumen", 1f);
+            AudioListener.volume = PlayerPrefs.GetFloat("Raulette_Volumen", 1f);
             if (controller == null) controller = FindFirstObjectByType<MenuController>();
             if (controller != null) controller.OptionConfirmed += OnConfirmed;
             source = gameObject.AddComponent<AudioSource>();
@@ -57,7 +57,7 @@ namespace Lacetania.Roulette
             }
             if (!Mathf.Approximately(old, AudioListener.volume))
             {
-                PlayerPrefs.SetFloat("UltimaBala_Volumen", AudioListener.volume);
+                PlayerPrefs.SetFloat("Raulette_Volumen", AudioListener.volume);
                 WriteSettingsBoard();
             }
         }

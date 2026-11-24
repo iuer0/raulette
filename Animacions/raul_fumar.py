@@ -1,5 +1,5 @@
 # =============================================================================
-#  Raül — animació "Fumar" (Lacetania Backshot Rollet)              Blender 5.x
+#  Raül — animació "Fumar" (Raulette)              Blender 5.x
 # -----------------------------------------------------------------------------
 #  El Raül fa servir el cigarret (recupera 1 vida). ASSEGUT tota l'estona.
 #  Ús (sense finestra, camins absoluts):

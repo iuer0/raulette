@@ -1,5 +1,5 @@
 # =============================================================================
-#  Exporta una animació del Raül a FBX per a Unity (Lacetania Backshot Rollet)
+#  Exporta una animació del Raül a FBX per a Unity (Raulette)
 # -----------------------------------------------------------------------------
 #  Ús (s'obre el .blend que ha generat l'script de l'animació):
 #    flatpak run org.blender.Blender -b "$PWD/Raul_esposat.blend" -P "$PWD/exportar_unity.py"

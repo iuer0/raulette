@@ -1,10 +1,10 @@
-# Última Bala
+# Raulette
 
 Proyecto local para **Unity 6 6000.0.84f1**. Dos personas juegan por turnos en el mismo ordenador. La escena inicial es `Assets/SemestreFinal/Scenes/MainMenu.unity`; después viene la llegada al aula (`Assets/SemestreFinal/Scenes/AulaProfesores.unity`) y la partida está en `Assets/Juego/Scenes/Juego.unity`.
 
 ## Jugar
 
-Abre este directorio en Unity Hub con la versión indicada y pulsa **Play** (empieza siempre en el menú; se desactiva en **Semestre Final ▸ Play empieza en el menú**), o ejecuta `../JuegoWindows/UltimaBala.exe`. En el menú, elige **JUGAR**: tras un fundido a negro llega la escena del **aula de profesores** (`Assets/SemestreFinal/Scenes/AulaProfesores.unity`): el jugador entra, el profesor aplaude de espaldas, su silla gira y, al sentarse, la partida empieza en `Juego`. La llegada se salta con Espacio, Enter o Escape. El menú admite teclado (W/S, flechas, Enter) y ratón. Los ajustes de volumen se cambian directamente en la pizarra con clic o flechas izquierda/derecha.
+Abre este directorio en Unity Hub con la versión indicada y pulsa **Play** (empieza siempre en el menú; se desactiva en **Semestre Final ▸ Play empieza en el menú**), o ejecuta `../JuegoWindows/Raulette.exe`. En el menú, elige **JUGAR**: tras un fundido a negro llega la escena del **aula de profesores** (`Assets/SemestreFinal/Scenes/AulaProfesores.unity`): el jugador entra, el profesor aplaude de espaldas, su silla gira y, al sentarse, la partida empieza en `Juego`. La llegada se salta con Espacio, Enter o Escape. El menú admite teclado (W/S, flechas, Enter) y ratón. Los ajustes de volumen se cambian directamente en la pizarra con clic o flechas izquierda/derecha.
 
 Durante la partida, pulsa con el ratón **el arma sobre la mesa** y después pulsa al rival o **la cruz de tu lado** para disparar. Pulsa tus objetos físicos para usarlos; después de pulsar adrenalina, pulsa el objeto rival que quieres robar. Pulsa el arma otra vez para cancelar una elección o **Escape** para volver al menú. En cada cambio de turno entrega el control al otro jugador y pulsa **Espacio** cuando esté listo. Tras la victoria, **R** inicia una revancha.
 

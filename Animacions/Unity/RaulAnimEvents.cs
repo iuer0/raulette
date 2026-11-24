@@ -1,4 +1,4 @@
-// Lacetania Backshot Rollet · Receptor dels animation events de les animacions del Raül.
+// Raulette · Receptor dels animation events de les animacions del Raül.
 // Posa'l al mateix GameObject que l'Animator (l'arrel de l'FBX al prefab o a l'escena).
 // Events: CLIC1, CLIC2 i TIRADA (Raul_Emmanillat), DISPAR (Raul_Disparar)... Els noms surten dels
 // marcadors de la línia de temps de Blender (veure Animacions/exportar_unity.py).

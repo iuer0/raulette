@@ -73,7 +73,7 @@ namespace Lacetania.Editor
         public static void BuildWindows()
         {
             Validate();
-            string location = Path.GetFullPath(Path.Combine(Application.dataPath, "../../JuegoWindows/UltimaBala.exe"));
+            string location = Path.GetFullPath(Path.Combine(Application.dataPath, "../../JuegoWindows/Raulette.exe"));
             Directory.CreateDirectory(Path.GetDirectoryName(location));
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
