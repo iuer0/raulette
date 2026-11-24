@@ -1,4 +1,4 @@
-# Raulette
+# Manual de desarrollo para Raulette por iuer0
 
 > Videojuego por turnos inspirado en *Buckshot Roulette*, ambientado en el **Institut Lacetània** de noche.
 > El nombre juega con *roulette* y **Raúl**, el profesor que se sienta al otro lado de la mesa.
