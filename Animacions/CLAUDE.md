@@ -1,4 +1,4 @@
-# Animacions del Raül (Lacetania Backshot Rollet)
+# Animacions del Raül (Raulette)
 
 Context per a Claude Code. L'usuari parla en **català**: respon-li en català.
 

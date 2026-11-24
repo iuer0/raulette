@@ -1,5 +1,5 @@
 # =============================================================================
-#  Raül — animació "Disparar-se en buit" (Lacetania Backshot Rollet) Blender 5.x
+#  Raül — animació "Disparar-se en buit" (Raulette) Blender 5.x
 # -----------------------------------------------------------------------------
 #  Variant de raul_dispararse.py: el Raül es posa la pistola a la templa i
 #  estira el gallet, però la recambra és buida: només fa clic.

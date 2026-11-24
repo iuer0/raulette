@@ -1,6 +1,7 @@
-# Última Bala · Lacetania Backshot Rollet
+# Raulette
 
 > Videojuego por turnos inspirado en *Buckshot Roulette*, ambientado en el **Institut Lacetània** de noche.
+> El nombre juega con *roulette* y **Raúl**, el profesor que se sienta al otro lado de la mesa.
 > Proyecto del módulo de **Proyecto Intermodular** · 2.º de CFGM SMX · curso 2026‑2027.
 
 Dos jugadores se sientan frente a frente en la **sala de profesores** y se juegan la partida con una pistola, balas reales y de fogueo, y objetos con efectos. El rival de la mesa es un **profesor del instituto** modelado en 3D.
@@ -61,7 +62,7 @@ Reglas y controles completos: [`LacetaniaBackshotRollet/JuegoUnity/README.md`](L
 
 ### Jugar (sin Unity)
 
-Ejecutar **`LacetaniaBackshotRollet/JuegoWindows/UltimaBala.exe`** (Windows).
+Ejecutar **`LacetaniaBackshotRollet/JuegoWindows/Raulette.exe`** (Windows).
 Es la última compilación subida al repositorio; puede ir por detrás del código.
 
 ### Abrir el proyecto en Unity
@@ -87,9 +88,9 @@ joanramon-roulette/
 ├── README.md                     ← este archivo
 ├── .gitignore
 │
-├── LacetaniaBackshotRollet/      ← EL JUEGO (proyecto Unity + recursos fuente + build)
+├── LacetaniaBackshotRollet/      ← EL JUEGO (proyecto Unity + recursos fuente + build); nombre de carpeta histórico, ver §9
 │   ├── JuegoUnity/               ← proyecto de Unity: ábrelo desde aquí
-│   ├── JuegoWindows/             ← build jugable (UltimaBala.exe)
+│   ├── JuegoWindows/             ← build jugable (Raulette.exe)
 │   ├── Modelos/                  ← modelos fuente: arma, balas, objetos de habilidades
 │   ├── ModelImports/             ← modelos de terceros importados (y su script de conversión)
 │   ├── Musica/  Sonidos/         ← audio fuente (menú, partida, disparo, ambiente)
@@ -296,6 +297,8 @@ Este repositorio es **privado** y tiene que seguir siéndolo mientras contenga l
 - [ ] `LacetaniaBackshotRollet/Modelos/` y `JuegoUnity/Assets/Juego/Models/` tienen modelos duplicados (~300 MB). Decidir cuál es la fuente y quitar la otra copia.
 - [ ] `LacetaniaBackshotRollet/Menu/` es una copia antigua del menú; el bueno es `JuegoUnity/Assets/SemestreFinal/`. Borrarla si nadie la usa.
 - [ ] Publicar la build (`JuegoWindows/`) como **GitHub Release** en lugar de guardarla en el repositorio.
+- [ ] El título del menú (letras de cartulina del tablón) aún pone **«SEMESTRE FINAL»**. Para que ponga «RAULETTE» hay que cambiar `title` en `SemestreFinal/Editor/MainMenuSceneBuilder.cs` y regenerar la escena (**Semestre Final ▸ Build Main Menu Scene**), lo que borra los cambios hechos a mano en `MainMenu`.
+- [ ] La carpeta `LacetaniaBackshotRollet/` (nombre antiguo del proyecto) se podría renombrar a `Raulette/`: requiere que todo el equipo vuelva a añadir el proyecto en Unity Hub.
 
 <details>
 <summary>Reorganización del 24/11/2026 (qué se movió)</summary>
@@ -312,4 +315,6 @@ Este repositorio es **privado** y tiene que seguir siéndolo mientras contenga l
 | Hojas de pruebas sueltas de `LacetaniaBackshotRollet/` | `LacetaniaBackshotRollet/CapturasQA/` |
 
 El proyecto de Unity **no se ha movido**, para no romper las rutas de Unity Hub de nadie. Todo sigue en el historial de Git.
+
+**Nombre del juego (24/11/2026):** el juego se llama **Raulette** (antes aparecía como *Última Bala* o *Lacetania Backshot Rollet*). Se ha cambiado en la documentación, los comentarios, el nombre del producto en Unity (`productName`) y el ejecutable (`Raulette.exe`). Las carpetas y los identificadores de código (`SemestreFinal`, menús `Lacetania ▸ …`) no se han tocado.
 </details>

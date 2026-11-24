@@ -32,7 +32,7 @@ namespace SemestreFinal.Editor
     public static class AulaProfesoresBuilder
     {
         private const string ScenePath = "Assets/SemestreFinal/Scenes/AulaProfesores.unity";
-        /// <summary>Escena de la partida del proyecto del equipo (Última Bala). Si existe, la llegada termina pasando a ella.</summary>
+        /// <summary>Escena de la partida del proyecto del equipo (Raulette). Si existe, la llegada termina pasando a ella.</summary>
         private const string GameScenePath = "Assets/Juego/Scenes/Juego.unity";
         private const string ProfilePath = "Assets/SemestreFinal/Settings/VP_Instituto_Base.asset";
 

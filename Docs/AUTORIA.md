@@ -1,4 +1,4 @@
-# Autoría y contribuciones: Semestre Final / Última Bala
+# Autoría y contribuciones: Raulette (menú «Semestre Final»)
 
 Registro central de quién ha hecho qué en el proyecto. Las atribuciones también están **en los propios recursos**: en la cabecera de los scripts de `SemestreFinal`, en los metadatos de Unity (`userData` de los `.meta`, menú **Semestre Final ▸ Autoría**) y dentro del juego. No dependen solo de esta página.
 

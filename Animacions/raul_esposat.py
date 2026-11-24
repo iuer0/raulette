@@ -1,5 +1,5 @@
 # =============================================================================
-#  Raül — animació "Emmanillat" (Lacetania Backshot Rollet)       Blender 5.x
+#  Raül — animació "Emmanillat" (Raulette)       Blender 5.x
 # -----------------------------------------------------------------------------
 #  El jugador ha fet servir les esposes: s'enganxen SOLES als canells del Raül
 #  (assegut), que només hi reacciona, i perd el torn.

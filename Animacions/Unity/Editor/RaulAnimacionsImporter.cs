@@ -1,4 +1,4 @@
-// Lacetania Backshot Rollet · Importació de les animacions del Raül fetes a Blender
+// Raulette · Importació de les animacions del Raül fetes a Blender
 // (Animacions/exportar_unity.py). Si al costat de l'FBX hi ha <nom>.events.json, aquest script:
 //   - importa l'FBX com a Generic (no Humanoid: les mans han de coincidir exactament amb els objectes),
 //   - sense compressió d'animació (contactes mà-esposes / mà-pistola),
