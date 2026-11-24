@@ -289,15 +289,44 @@ Este repositorio es **privado** y tiene que seguir siéndolo mientras contenga l
 
 ## 9. Estado y tareas pendientes
 
-**Hecho:** menú principal v10 · llegada a la sala de profesores · partida completa con objetos · efectos y estética retro pixelada · build de Windows · modelos de cuatro profesores · animaciones de Raúl por script (disparar, dispararse, esposado, fumar).
+**Estado (noviembre de 2026):** el juego **ya se ha presentado** y está en evaluación. La versión entregada incluye menú principal v10, llegada a la sala de profesores, partida completa con objetos, efectos y estética retro pixelada, build de Windows, modelos de cuatro profesores y animaciones de Raúl por script (disparar, dispararse, esposado, fumar).
 
-**Pendiente / mejoras de organización:**
+A partir de aquí, lo que queda son **mejoras**:
 
-- [ ] Sustituir el personaje provisional *Hinata* por Raúl en la partida e integrar sus animaciones de `Animacions/Unity/`.
+### Errores conocidos
+
+- [ ] **Monster:** al usarla no se muestra la bala que revela.
+- [ ] **Lupa:** el personaje no coge el arma.
+- [ ] **Esposas:** arreglar la animación.
+
+### Partida y experiencia de juego
+
+- [ ] **Vidas:** que cada jugador vea sus vidas desde su propia perspectiva, en lugar de las dos barras en el mismo sitio.
+- [ ] **Final de partida:** cuando acierta la bala que termina la partida, que la pantalla se ponga en negro un momento y después se vea el modelo perdedor muerto.
+- [ ] **Tutorial animado** en lugar del tutorial de texto.
+- [ ] Valorar un **modo contra la CPU**.
+- [ ] Valorar **suavizar las transiciones entre músicas**.
+
+### Apartado visual
+
+- [ ] Mejorar el **escenario**.
+- [ ] Mejorar el **apartado gráfico** en general.
+- [ ] Actualizar la **mesa**.
+- [ ] Mejorar la **iluminación de las luces de las vidas**.
+- [ ] Valorar **pulir los modelos**.
+- [ ] Título del menú: las letras de cartulina del tablón aún ponen **«SEMESTRE FINAL»**. Para que pongan «RAULETTE» hay que cambiar `title` en `SemestreFinal/Editor/MainMenuSceneBuilder.cs` y regenerar la escena (**Semestre Final ▸ Build Main Menu Scene**), lo que borra los cambios hechos a mano en `MainMenu`.
+
+### Créditos, web y dominio
+
+- [ ] Actualizar los **créditos** del juego (y `Docs/AUTORIA.md`).
+- [ ] Retocar la **página web** (material en `Media/Pagina/`).
+- [ ] Crear, configurar y publicar un **dominio** para la página.
+
+### Mantenimiento del repositorio
+
 - [ ] `LacetaniaBackshotRollet/Modelos/` y `JuegoUnity/Assets/Juego/Models/` tienen modelos duplicados (~300 MB). Decidir cuál es la fuente y quitar la otra copia.
 - [ ] `LacetaniaBackshotRollet/Menu/` es una copia antigua del menú; el bueno es `JuegoUnity/Assets/SemestreFinal/`. Borrarla si nadie la usa.
 - [ ] Publicar la build (`JuegoWindows/`) como **GitHub Release** en lugar de guardarla en el repositorio.
-- [ ] El título del menú (letras de cartulina del tablón) aún pone **«SEMESTRE FINAL»**. Para que ponga «RAULETTE» hay que cambiar `title` en `SemestreFinal/Editor/MainMenuSceneBuilder.cs` y regenerar la escena (**Semestre Final ▸ Build Main Menu Scene**), lo que borra los cambios hechos a mano en `MainMenu`.
 - [ ] La carpeta `LacetaniaBackshotRollet/` (nombre antiguo del proyecto) se podría renombrar a `Raulette/`: requiere que todo el equipo vuelva a añadir el proyecto en Unity Hub.
 
 <details>
