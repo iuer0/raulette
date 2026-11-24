@@ -657,7 +657,7 @@ namespace SemestreFinal.Editor
             Notice(tablon, "Lista_Clase_Creditos", CreditsSheet, new Vector2(0.4f, 0.56f), -1.4f, Pal.Papel,
                 "<nobr><b>LISTA DE CLASE · 2º B</b></nobr>\n<size=65%>SEMESTRE FINAL</size>\n\n" +
                 "<size=78%>1. <b>Isaac | MasterMind</b>\n<size=80%>    dirección artística, menú,\n    escena de inicio, Raúl</size>\n" +
-                "2. Aymen  <size=80%>· base del juego</size>\n" +
+                "2. Ayman  <size=80%>· base del juego</size>\n" +
                 "3. César  <size=80%>· sonidos y web</size>\n" +
                 "4. Marc  <size=80%>· animaciones de juego</size>\n" +
                 "5. Manel  <size=80%>· modelado 3D</size>\n" +

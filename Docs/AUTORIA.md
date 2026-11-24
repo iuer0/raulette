@@ -86,7 +86,7 @@ Roles resumidos por el equipo (orientativos):
 
 | Persona | Contribución |
 |---|---|
-| **Aymen** | Desarrollo de la base principal del videojuego; buena parte de la estructura y funcionalidades iniciales; adaptación de la base para convertirla en nuestro proyecto |
+| **Ayman** | Desarrollo de la base principal del videojuego; buena parte de la estructura y funcionalidades iniciales; adaptación de la base para convertirla en nuestro proyecto |
 | **César** | Colaboración inicial; búsqueda y aportación de recursos, sobre todo sonidos; página web del proyecto y su presentación |
 | **Marc** (GitHub: iuer0) | Desarrollo del videojuego; creación e integración de las animaciones del gameplay (Raúl disparando, recámara vacía…) |
 | **Manel** | Tareas de Blender y apartado 3D; modelado y preparación de recursos |
