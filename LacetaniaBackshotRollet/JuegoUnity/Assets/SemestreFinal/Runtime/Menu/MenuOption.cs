@@ -1,6 +1,3 @@
-// Semestre Final · Diseñado y dirigido por Isaac | MasterMind: idea, dirección artística, decisiones de diseño
-// y contenido original (fotografías, modelo de Raúl, animaciones y sonidos elegidos por él). Implementado con
-// asistencia de IA (Claude) siguiendo sus indicaciones. Autoría completa: Docs/AUTORIA.md.
 using TMPro;
 using UnityEngine;
 using UnityEngine.Events;
@@ -59,6 +56,14 @@ namespace SemestreFinal.Menu
         public Transform CameraDestination => cameraDestination;
         public Vector2 Size => size;
         public bool IsSelected { get; private set; }
+
+        public Pose PaperCloseUp()
+        {
+            var folio = paper != null ? paper : transform;
+            Vector3 center = folio.position;
+            Vector3 position = center - folio.forward * (size.y * 1.38f);
+            return new Pose(position, Quaternion.LookRotation(center - position, Vector3.up));
+        }
 
         private float selection, punch, noiseSeed;
         private Vector3 paperBasePosition, paperBaseScale, decorationBaseScale;

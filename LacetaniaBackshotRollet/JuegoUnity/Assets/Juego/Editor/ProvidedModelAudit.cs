@@ -8,7 +8,7 @@ namespace Lacetania.Editor
     {
         public static void Run()
         {
-            foreach (string name in new[] { "FINALLY.fbx", "T34_85_low.fbx", "Hinata_Game.obj" })
+            foreach (string name in new[] { "FINALLY.fbx", "T34_85_low.fbx", "Guille_Final.fbx" })
             {
                 foreach (string guid in AssetDatabase.FindAssets("t:Model", new[] { "Assets/Juego/Models" }))
                 {

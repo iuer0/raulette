@@ -1,0 +1,108 @@
+{
+  "materials": [
+    {
+      "name": "Material",
+      "color": [
+        0.800000011920929,
+        0.800000011920929,
+        0.800000011920929,
+        1.0
+      ],
+      "texture": "",
+      "roughness": 0.85,
+      "metallic": 0,
+      "clampTexture": false
+    },
+    {
+      "name": "Textura en cara, no cabeza.001",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "texture": "Albert_1.png",
+      "roughness": 0.5,
+      "metallic": 0.0,
+      "clampTexture": false
+    },
+    {
+      "name": "Cabeza Seca",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "texture": "Albert_2.png",
+      "roughness": 0.5,
+      "metallic": 0.0,
+      "clampTexture": false
+    },
+    {
+      "name": "Ropa_Camiseta.001",
+      "color": [
+        0.15592646598815918,
+        0.14702726900577545,
+        0.06480326503515244,
+        1.0
+      ],
+      "texture": "",
+      "roughness": 0.8999999761581421,
+      "metallic": 0.0,
+      "clampTexture": false
+    },
+    {
+      "name": "Ropa_Pantalon.001",
+      "color": [
+        0.2015562504529953,
+        0.03688944876194,
+        0.02518685907125473,
+        1.0
+      ],
+      "texture": "",
+      "roughness": 0.8999999761581421,
+      "metallic": 0.0,
+      "clampTexture": false
+    },
+    {
+      "name": "Ropa_Zapatillas.001",
+      "color": [
+        0.02518685907125473,
+        0.03560131415724754,
+        0.03189603239297867,
+        1.0
+      ],
+      "texture": "",
+      "roughness": 0.6000000238418579,
+      "metallic": 0.0,
+      "clampTexture": false
+    },
+    {
+      "name": "Ropa_Suela.001",
+      "color": [
+        0.7605245113372803,
+        0.7454041838645935,
+        0.7011018991470337,
+        1.0
+      ],
+      "texture": "",
+      "roughness": 0.699999988079071,
+      "metallic": 0.0,
+      "clampTexture": false
+    },
+    {
+      "name": "Piel_Cuerpo.001",
+      "color": [
+        0.4592110812664032,
+        0.3319627046585083,
+        0.2612937092781067,
+        1.0
+      ],
+      "texture": "",
+      "roughness": 0.6000000238418579,
+      "metallic": 0.0,
+      "clampTexture": false
+    }
+  ]
+}
