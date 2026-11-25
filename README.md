@@ -323,6 +323,7 @@ A partir de aquí, lo que queda son **mejoras**:
 
 - [ ] Actualizar los **créditos** del juego (y `Docs/AUTORIA.md`).
 - [ ] Retocar la **página web** (material en `Media/Pagina/`).
+- [ ] **Ordenar correctamente la página web** (estructura y orden de las secciones).
 - [ ] Crear, configurar y publicar un **dominio** para la página.
 
 ### Mantenimiento del repositorio
