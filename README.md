@@ -307,6 +307,7 @@ A partir de aquí, lo que queda son **mejoras**:
 - [ ] **Final de partida:** cuando acierta la bala que termina la partida, que la pantalla se ponga en negro un momento y después se vea el modelo perdedor muerto.
 - [ ] **Tutorial animado** en lugar del tutorial de texto.
 - [ ] Valorar un **modo contra la CPU**.
+- [ ] Añadir a los miembros del **equipo de desarrollo como personajes jugables**.
 - [ ] Valorar **suavizar las transiciones entre músicas**.
 
 ### Apartado visual
