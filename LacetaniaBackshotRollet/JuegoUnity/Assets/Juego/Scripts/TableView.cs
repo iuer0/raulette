@@ -4,13 +4,17 @@ using UnityEngine;
 
 namespace Lacetania.Roulette
 {
-    // Animaciones provisionales legibles, sin depender de clips externos.
+    // Presentación de mesa y sincronización de los personajes con cada acción.
+    [DefaultExecutionOrder(-1000)]
     public sealed class TableView : MonoBehaviour
     {
+        public RaulAnimation raul;
+        public RaulAnimation guille;
         public Transform gun;
         public Transform gunModel;
         public Transform[] players = new Transform[2];
         public Transform firstPersonArms;
+        public Transform firstPersonRaulArms;
         public Transform muzzleFlash;
         public Light flashLight;
         public Transform[] bulletProps;
@@ -19,6 +23,7 @@ namespace Lacetania.Roulette
         public Camera tableCamera;
         public Transform[] seats = new Transform[2];
         public TableCameraRig cameraRig;
+        public ItemAnimationPlayback itemPlayback;
         public SelfHitOverlay selfHitOverlay;
         public Transform[] lifeTokens;
         public Transform[] lifeBars = new Transform[2];
@@ -38,27 +43,78 @@ namespace Lacetania.Roulette
         private Quaternion gunRotation;
         private static readonly Quaternion ModelRestRotation = Quaternion.Euler(0, 0, 88f);
         private Coroutine active;
+        private Coroutine hitReaction;
+        private Coroutine roomRecovery;
         private int seatIndex = -1;
         private bool showingLoadPreview;
+        private bool presentingSeat;
+        internal bool EntranceActive;
+        private RoomLighting roomLighting;
+        private Rigidbody droppedWeapon;
+        private CapsuleCollider impactBody;
+        private PhysicsMaterial gunPhysics;
 
         private void Awake()
         {
+            if (TryGetComponent<CharacterSeatSetup>(out var selection)) selection.Apply(this);
             if (gun != null) { gunHome = gun.localPosition; gunRotation = gun.localRotation; }
             if (gunModel != null) gunModel.localRotation = ModelRestRotation;
             if (muzzleFlash != null) muzzleFlash.gameObject.SetActive(false);
             if (flashLight != null) flashLight.enabled = false;
+            roomLighting = new RoomLighting();
         }
 
         public void Fire(int shooter, int target, bool live, int healthAfter, Action onShot, Action onFinished)
         {
             if (active != null) StopCoroutine(active);
+            ClearDroppedWeapon();
             active = StartCoroutine(FireMotion(shooter, target, live, healthAfter, onShot, onFinished));
         }
 
         public void ResetFigures()
         {
+            if(TryGetComponent<SmokingResidue>(out var residue))residue.Clear();
+            if (itemPlayback != null) itemPlayback.Cancel();
+            if (active != null) StopCoroutine(active);
+            active = null;
+            if (hitReaction != null) StopCoroutine(hitReaction);
+            hitReaction = null;
+            ClearDroppedWeapon();
+            if (roomRecovery != null) StopCoroutine(roomRecovery);
+            roomRecovery = Mathf.Approximately(roomLighting.Level, 1) ? null : StartCoroutine(RestoreRoom());
+            if (cameraRig != null) cameraRig.ResetHit();
+            foreach (var emitter in new[] { guille != null ? guille.flash : null, raul != null ? raul.flash : null, muzzleFlash })
+                if (emitter != null) emitter.GetComponent<MuzzleParticles>().Clear();
             foreach (var figure in players)
                 if (figure != null && figure.TryGetComponent<PlayerHitEffect>(out var effect)) effect.ResetPose();
+            if (raul != null) raul.ResetPose();
+            if (guille != null) guille.ResetPose();
+        }
+
+        private IEnumerator RestoreRoom()
+        {
+            float from = roomLighting.Level;
+            const float seconds = .48f;
+            for (float elapsed = 0; elapsed < seconds; elapsed += Time.deltaTime)
+            {
+                roomLighting.SetLevel(Mathf.Lerp(from, 1, Mathf.SmoothStep(0, 1, elapsed / seconds)));
+                yield return null;
+            }
+            roomLighting.SetLevel(1);
+            roomRecovery = null;
+        }
+
+        public void ShowDefeated(int player)
+        {
+            if (active != null) StopCoroutine(active);
+            var actor = player == 0 ? guille : raul;
+            actor.gameObject.SetActive(true);
+            PresentSeat(false);
+            HideLoadPreview();
+            cameraRig.ShowDefeated(actor);
+            if (actor.TryGetComponent<PlayerHitEffect>(out var hit) && hit.Collapsed) return;
+            actor.ResetPose();
+            active = StartCoroutine(actor.Slump());
         }
 
         public void Manipulate()
@@ -102,6 +158,8 @@ namespace Lacetania.Roulette
 
         public void SetSeat(int player)
         {
+            if (raul != null) { raul.ResetPose(); raul.GetComponent<Collider>().enabled = true; }
+            if (guille != null) { guille.ResetPose(); guille.GetComponent<Collider>().enabled = true; }
             if (tableCamera == null || seats == null || player < 0 || player >= seats.Length || seats[player] == null) return;
             if (cameraRig != null && seatIndex != player) cameraRig.SetSeat(player, seatIndex < 0 || !Application.isPlaying);
             else if (cameraRig == null) tableCamera.transform.SetPositionAndRotation(seats[player].position, seats[player].rotation);
@@ -109,26 +167,128 @@ namespace Lacetania.Roulette
             if (players != null)
                 for (int i = 0; i < players.Length; i++)
                     if (players[i] != null) players[i].gameObject.SetActive(i != player);
-            if (firstPersonArms != null) firstPersonArms.gameObject.SetActive(player == 0);
+            PresentSeat(true);
+        }
+
+        private void PresentSeat(bool activeSeat)
+        {
+            presentingSeat = activeSeat;
+            UpdateFirstPersonArms();
+        }
+
+        private void LateUpdate() => UpdateFirstPersonArms();
+
+        private void UpdateFirstPersonArms()
+        {
+            // The cropped arm meshes belong to the seated POV only. Side shots,
+            // travel between seats and reload close-ups can expose the mesh cuts.
+            bool show = !EntranceActive && presentingSeat && seatIndex >= 0 && tableCamera != null && seats[seatIndex] != null &&
+                (tableCamera.transform.position - seats[seatIndex].position).sqrMagnitude < .045f * .045f &&
+                Quaternion.Angle(tableCamera.transform.rotation, seats[seatIndex].rotation) < 4f;
+            SetArmVisibility(firstPersonArms, show && seatIndex == 0);
+            SetArmVisibility(firstPersonRaulArms, show && seatIndex == 1);
+        }
+
+        private static void SetArmVisibility(Transform arms, bool visible)
+        {
+            if (arms != null && arms.gameObject.activeSelf != visible) arms.gameObject.SetActive(visible);
         }
 
         public void RefreshHealth(MatchState state)
         {
+            for(int player=0;player<2;player++)
+            {
+                var actor=player==0?guille:raul;
+                if(actor!=null)
+                {
+                    var cuffs=actor.GetComponent<HandcuffPose>()??actor.gameObject.AddComponent<HandcuffPose>();
+                    cuffs.SetCuffed(state.skipNext[player] && !state.MatchOver && !state.awaitingNextRound);
+                }
+            }
             if (state == null || lifeTokens == null) return;
             for (int player = 0; player < 2; player++)
                 for (int i = 0; i < 6; i++)
                 {
                     int index = player * 6 + i;
-                    if (index < lifeTokens.Length && lifeTokens[index] != null)
-                        lifeTokens[index].gameObject.SetActive(i < state.players[player].health);
+                    if (index >= lifeTokens.Length || lifeTokens[index] == null) continue;
+                    var token = lifeTokens[index];
+                    bool on = i < state.players[player].health;
+                    if (token.TryGetComponent<LifePilot>(out var pilot)) pilot.SetPowered(on);
+                    else token.gameObject.SetActive(on);
                 }
+        }
+
+        public void ResetLifeIndicators()
+        {
+            foreach (var token in lifeTokens)
+                if (token != null && token.TryGetComponent<LifePilot>(out var pilot))
+                    pilot.ResetPilot();
         }
 
         public void Aim(int shooter)
         {
             if (active != null) StopCoroutine(active);
+            var actor = shooter == 0 ? guille : raul;
+            if (actor != null)
+            {
+                active = StartCoroutine(CharacterAimMotion(shooter, actor));
+                return;
+            }
             if (cameraRig != null) cameraRig.Aim(shooter);
             active = StartCoroutine(AimMotion(shooter));
+        }
+
+        public void PreviewTarget(int shooter,int target)
+        {
+            if(active!=null)StopCoroutine(active);
+            var actor = shooter == 0 ? guille : raul;
+            if(actor!=null)
+            {
+                if(cameraRig!=null)cameraRig.CharacterAction(shooter,target==shooter);
+                active=StartCoroutine(actor.PreviewTarget(target==shooter,.4f,holdSelfAim:true));
+            }
+            else active=StartCoroutine(PreviewGunTarget(shooter,target));
+        }
+
+        private IEnumerator PreviewGunTarget(int shooter,int target)
+        {
+            if(gun==null)yield break;
+            Vector3 point=target==shooter ? seats[shooter].position-Vector3.up*.12f :
+                players[target].position+Vector3.up*1.26f;
+            Quaternion start=gun.rotation;
+            Quaternion aim=Quaternion.LookRotation(point-gun.position,Vector3.up);
+            for(float elapsed=0;elapsed<.4f;elapsed+=Time.deltaTime)
+            {
+                gun.rotation=Quaternion.Slerp(start,aim,Mathf.SmoothStep(0,1,elapsed/.4f));
+                yield return null;
+            }
+            gun.rotation=aim;
+        }
+
+        public IEnumerator PresentItemUse(GameObject model, ItemKind kind, int player, Action onEffect = null)
+        {
+            if (itemPlayback != null && itemPlayback.Supports(kind))
+            {
+                var actor = player == 0 ? guille : raul;
+                PresentSeat(false);
+                if (cameraRig != null) cameraRig.ItemAction(actor);
+                yield return itemPlayback.Play(kind, actor, model, onEffect,
+                    () => { if (cameraRig != null) cameraRig.SetSeat(player); });
+                yield break;
+            }
+            if(model==null){yield return new WaitForSeconds(.65f);yield break;}
+            Transform visual=model.transform;
+            Vector3 position=visual.localPosition;
+            Quaternion rotation=visual.localRotation;
+            for(float elapsed=0;elapsed<.65f;elapsed+=Time.deltaTime)
+            {
+                if(visual==null)yield break;
+                float lift=Mathf.Sin(Mathf.PI*elapsed/.65f);
+                visual.localPosition=position+Vector3.up*(.035f*lift);
+                visual.localRotation=rotation*Quaternion.Euler(0,12f*lift,7f*lift);
+                yield return null;
+            }
+            if(visual!=null)visual.SetLocalPositionAndRotation(position,rotation);
         }
 
         public void ReturnOverview()
@@ -140,7 +300,7 @@ namespace Lacetania.Roulette
 
         public void FocusItem(Vector3 point)
         {
-            if (cameraRig != null) cameraRig.Focus(point + Vector3.up * .10f, .74f, .55f, .38f);
+            if (cameraRig != null) cameraRig.Focus(point+Vector3.up*.04f,.40f,.23f,.38f);
         }
 
         public void FocusHealth(int player)
@@ -151,7 +311,11 @@ namespace Lacetania.Roulette
 
         public void PresentReload()
         {
-            if (cameraRig != null && gun != null) cameraRig.Focus(gun.position + Vector3.up * .1f, 1.20f, .88f, .42f);
+            if (cameraRig != null && gun != null)
+            {
+                Vector3 center = gun.parent != null ? gun.parent.TransformPoint(gunHome) : gunHome;
+                cameraRig.Focus(center + Vector3.up * .04f, .50f, .38f, .42f);
+            }
             Manipulate();
         }
 
@@ -187,7 +351,7 @@ namespace Lacetania.Roulette
                     var bounds = renderers[0].bounds;
                     foreach (var r in renderers) bounds.Encapsulate(r.bounds);
                     float largest = Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z);
-                    float displaySize = kind == ItemKind.Porro ? .29f : .32f;
+                    float displaySize = kind == ItemKind.Porro ? .095f : .115f;
                     if (largest > .0001f) model.transform.localScale *= displaySize / largest;
                     renderers = model.GetComponentsInChildren<Renderer>();
                     bounds = renderers[0].bounds;
@@ -296,6 +460,120 @@ namespace Lacetania.Roulette
         }
 
 
+        private IEnumerator CharacterAimMotion(int shooter, RaulAnimation actor)
+        {
+            players[shooter].gameObject.SetActive(true);
+            players[shooter].GetComponent<Collider>().enabled = false;
+            PresentSeat(false);
+            if (cameraRig != null) cameraRig.CharacterAction(shooter, false);
+            actor.Sample(1);
+            // Bring the tabletop gun into the supplied pickup position before
+            // switching to the gun baked with the hands in Blender.
+            Vector3 from = gun.position;
+            Vector3 pickup = actor.animatedGun.position;
+            for (float t = 0; t < .24f; t += Time.deltaTime)
+            {
+                gun.position = Vector3.Lerp(from, pickup, Mathf.SmoothStep(0, 1, t / .24f));
+                yield return null;
+            }
+            gun.gameObject.SetActive(false);
+            actor.ShowGun(true);
+            yield return actor.Move(RaulAnimation.AimFrame, 44f / 30f);
+        }
+
+        private IEnumerator CharacterFireMotion(int shooter, RaulAnimation actor, int target, bool live, int healthAfter, Action onShot, Action onFinished)
+        {
+            players[shooter].gameObject.SetActive(true);
+            PresentSeat(false);
+            gun.gameObject.SetActive(false);
+            actor.ShowGun(true);
+            if (cameraRig != null) cameraRig.CharacterAction(shooter, target == shooter);
+            bool self = target == shooter;
+            // Also handles a target click made during the pickup animation.
+            if (actor.frame < RaulAnimation.AimFrame)
+                yield return actor.Move(RaulAnimation.AimFrame, (RaulAnimation.AimFrame - actor.frame) / 30f, self);
+            yield return actor.Move(RaulAnimation.ShotFrame, 10f / 30f, self);
+            onShot?.Invoke();
+            actor.flash.GetComponent<MuzzleParticles>().Fire(live, self);
+            bool dropped = live && self;
+            bool survives = healthAfter > 0;
+            if (live)
+            {
+                var victim = target == 0 ? guille : raul;
+                Vector3 right = (victim.rightUpperArm.position - victim.leftUpperArm.position).normalized;
+                if (dropped)
+                {
+                    if (selfHitOverlay != null) selfHitOverlay.Trigger();
+                    ReleaseWeapon(actor, right);
+                }
+                if (cameraRig != null) cameraRig.FocusHit(victim, self ? right : -right, self);
+                if (victim.TryGetComponent<PlayerHitEffect>(out var effect))
+                    hitReaction = StartCoroutine(effect.Play(survives, roomLighting,
+                        dropped ? actor.PrepareRelaxedPose() : null, cameraRig != null ? cameraRig.RecoverFromHit : null));
+            }
+            if (!dropped)
+            {
+                yield return actor.Move(104, 49f / 30f, self);
+                actor.ResetPose();
+            }
+            if (hitReaction != null) yield return hitReaction;
+            hitReaction = null;
+
+            if (!live || survives)
+            {
+                if (!live && cameraRig != null && seatIndex >= 0) cameraRig.SetSeat(seatIndex);
+                yield return ManipulateMotion();
+            }
+            onFinished?.Invoke();
+        }
+
+        private void ReleaseWeapon(RaulAnimation actor, Vector3 outward)
+        {
+            Transform held = actor.animatedGun;
+            var mesh = held.GetComponent<MeshFilter>().sharedMesh;
+            Vector3 scale = held.lossyScale;
+            var loose = new GameObject("Pistola_soltada");
+            loose.transform.SetPositionAndRotation(held.TransformPoint(mesh.bounds.center), held.rotation);
+            var visual = new GameObject("Modelo_pistola");
+            visual.transform.SetParent(loose.transform);
+            visual.transform.SetPositionAndRotation(held.position, held.rotation);
+            visual.transform.localScale = scale;
+            visual.AddComponent<MeshFilter>().sharedMesh = mesh;
+            visual.AddComponent<MeshRenderer>().sharedMaterials = held.GetComponent<MeshRenderer>().sharedMaterials;
+            var shape = loose.AddComponent<BoxCollider>();
+            shape.size = Vector3.Scale(mesh.bounds.size, new Vector3(Mathf.Abs(scale.x), Mathf.Abs(scale.y), Mathf.Abs(scale.z)));
+            if (gunPhysics == null) gunPhysics = new PhysicsMaterial("Pistola_acero") { dynamicFriction = .42f, staticFriction = .52f, bounciness = .24f };
+            shape.sharedMaterial = gunPhysics;
+            impactBody = actor.gameObject.AddComponent<CapsuleCollider>();
+            impactBody.center = new Vector3(0, 1.13f, 0);
+            impactBody.radius = .135f;
+            impactBody.height = .57f;
+            actor.ShowGun(false);
+            droppedWeapon = loose.AddComponent<Rigidbody>();
+            droppedWeapon.mass = .84f;
+            droppedWeapon.collisionDetectionMode = CollisionDetectionMode.ContinuousDynamic;
+            droppedWeapon.interpolation = RigidbodyInterpolation.Interpolate;
+            Vector3 towardAisle = Vector3.ProjectOnPlane(outward, Vector3.up).normalized;
+            droppedWeapon.linearVelocity = towardAisle * 2.45f - actor.model.forward * .24f + Vector3.up * .42f;
+            droppedWeapon.angularVelocity = actor.model.forward * 5.6f + Vector3.up * 2.1f;
+        }
+
+        private void ClearDroppedWeapon()
+        {
+            if (droppedWeapon != null)
+            {
+                droppedWeapon.gameObject.SetActive(false);
+                Destroy(droppedWeapon.gameObject);
+                droppedWeapon = null;
+            }
+            if (impactBody != null)
+            {
+                impactBody.enabled = false;
+                Destroy(impactBody);
+                impactBody = null;
+            }
+        }
+
         private IEnumerator AimMotion(int shooter)
         {
             if (gun == null) yield break;
@@ -303,8 +581,8 @@ namespace Lacetania.Roulette
             Quaternion fromRotation = gun.localRotation;
             Quaternion modelFrom = gunModel != null ? gunModel.localRotation : Quaternion.identity;
             float sign = shooter == 0 ? -1f : 1f;
-            Vector3 to = gunHome + new Vector3(0, .32f, sign * .38f);
-            Vector3 enemy = players[1 - shooter].position + Vector3.up * 1.0f;
+            Vector3 to = gunHome + new Vector3(0,.16f, sign * .18f);
+            Vector3 enemy = players[1 - shooter].position + Vector3.up*1.26f;
             Quaternion aim = Quaternion.LookRotation(enemy - to, Vector3.up);
             for (float elapsed = 0; elapsed < .42f; elapsed += Time.deltaTime)
             {
@@ -319,6 +597,12 @@ namespace Lacetania.Roulette
 
         private IEnumerator FireMotion(int shooter, int target, bool live, int healthAfter, Action onShot, Action onFinished)
         {
+            var actor = shooter == 0 ? guille : raul;
+            if (actor != null)
+            {
+                yield return CharacterFireMotion(shooter, actor, target, live, healthAfter, onShot, onFinished);
+                yield break;
+            }
             if (gun == null)
             {
                 onShot?.Invoke();
@@ -326,10 +610,10 @@ namespace Lacetania.Roulette
                 yield break;
             }
             float sign = shooter == 0 ? -1f : 1f;
-            Vector3 held = gunHome + new Vector3(0, .39f, sign * .47f);
+            Vector3 held = gunHome + new Vector3(0,.20f,sign*.24f);
             Vector3 targetPoint = shooter == target
-                ? seats[shooter].position - Vector3.up * .45f
-                : players[target].position + Vector3.up * 1.1f;
+                ? seats[shooter].position - Vector3.up*.12f
+                : players[target].position + Vector3.up*1.26f;
             Quaternion aimRotation = Quaternion.LookRotation(targetPoint - held, Vector3.up);
             Vector3 start = gun.localPosition;
             Quaternion startRotation = gun.localRotation;
@@ -355,10 +639,9 @@ namespace Lacetania.Roulette
                 yield return null;
             }
             gun.SetLocalPositionAndRotation(held, aimRotation);
-            if (muzzleFlash != null) muzzleFlash.gameObject.SetActive(live);
-            if (flashLight != null) flashLight.enabled = live;
+            if (muzzleFlash != null) muzzleFlash.GetComponent<MuzzleParticles>().Fire(live);
             onShot?.Invoke();
-            Vector3 recoiled = held - gun.forward * .17f + Vector3.up * .035f;
+            Vector3 recoiled = held - gun.forward*.065f + Vector3.up * .035f;
             Quaternion recoilRotation = aimRotation * Quaternion.Euler(-9f, 0, 0);
             gun.SetLocalPositionAndRotation(recoiled, recoilRotation);
             Coroutine hitReaction = null;
@@ -370,13 +653,11 @@ namespace Lacetania.Roulette
             else if (live && players != null && target < players.Length && players[target] != null)
             {
                 var effect = players[target].GetComponent<PlayerHitEffect>();
-                hitReaction = StartCoroutine(effect != null ? effect.Play(healthAfter > 0) : HitMotion(players[target]));
+                hitReaction = StartCoroutine(effect != null ? effect.Play(healthAfter > 0, roomLighting) : HitMotion(players[target]));
             }
             yield return new WaitForSeconds(.10f);
-            if (muzzleFlash != null) muzzleFlash.gameObject.SetActive(false);
-            if (flashLight != null) flashLight.enabled = false;
             if (live && shooter != target && cameraRig != null && players[target] != null)
-                cameraRig.Focus(players[target].position + Vector3.up * .78f, 1.75f, .67f, .30f);
+                cameraRig.Focus(players[target].position + Vector3.up*1.10f,.80f,.30f,.30f);
             for (float elapsed = 0; elapsed < .28f; elapsed += Time.deltaTime)
             {
                 float t = Mathf.SmoothStep(0, 1, elapsed / .28f);
@@ -398,6 +679,18 @@ namespace Lacetania.Roulette
 
         private IEnumerator ManipulateMotion()
         {
+            var actor = seatIndex == 0 ? guille : raul;
+            if (actor != null && actor.frame > 1.01f)
+            {
+                yield return actor.Move(104, .55f);
+                actor.ResetPose();
+            }
+            ClearDroppedWeapon();
+            if (gun != null) gun.gameObject.SetActive(true);
+            PresentSeat(true);
+            if (raul != null) raul.GetComponent<Collider>().enabled = true;
+            if (guille != null) guille.GetComponent<Collider>().enabled = true;
+            if (players != null && seatIndex >= 0 && players[seatIndex] != null) players[seatIndex].gameObject.SetActive(false);
             if (gun == null) yield break;
             Vector3 from = gun.localPosition;
             Quaternion fromRot = gun.localRotation;
@@ -411,6 +704,12 @@ namespace Lacetania.Roulette
             }
             gun.localPosition = gunHome; gun.localRotation = gunRotation;
             if (gunModel != null) gunModel.localRotation = ModelRestRotation;
+        }
+
+        private void OnDestroy()
+        {
+            ClearDroppedWeapon();
+            if (gunPhysics != null) Destroy(gunPhysics);
         }
 
         private IEnumerator HitMotion(Transform figure)

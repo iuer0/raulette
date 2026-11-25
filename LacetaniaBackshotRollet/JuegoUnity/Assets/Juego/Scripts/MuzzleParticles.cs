@@ -8,20 +8,27 @@ namespace Lacetania.Roulette
         public Material fireMaterial, smokeMaterial;
         public Light burstLight;
         private GameObject pool;
+        private Material flameMaterial;
         private ParticleSystem flame, sparks, smoke;
         private float firedAt;
+        private float peak;
+        private Vector3 origin;
+        private bool smokePending;
+        private const float FlashSeconds = .14f;
         public ParticleSystem Smoke => smoke;
         public ParticleSystem Flame => flame;
 
-        private void OnEnable()
+        public void Fire(bool live, bool closeToBody = false)
         {
-            if (!Application.isPlaying) return;
+            gameObject.SetActive(true);
             if (pool == null)
             {
                 pool = new GameObject(name + "_Particulas");
-                flame = Create("Fuego", fireMaterial, .075f, .025f, .9f, 12);
-                sparks = Create("Ascuas", fireMaterial, .24f, .003f, .8f, 16);
-                smoke = Create("Humo", smokeMaterial, 1.65f, .027f, .035f, 24);
+                flameMaterial = new Material(Resources.Load<Shader>("Fogonazo"));
+                flame = Create("Fuego", flameMaterial, .15f, .094f, .68f, 20);
+                flame.transform.localPosition = Vector3.forward * .032f;
+                sparks = Create("Ascuas", fireMaterial, .29f, .004f, 1.45f, 28);
+                smoke = Create("Humo", smokeMaterial, 2.1f, .026f, .10f, 40);
                 var main = sparks.main;
                 main.gravityModifier = .2f;
                 var smokeMain = smoke.main;
@@ -30,7 +37,7 @@ namespace Lacetania.Roulette
                 velocity.enabled = true;
                 velocity.space = ParticleSystemSimulationSpace.World;
                 velocity.x = new ParticleSystem.MinMaxCurve(-.012f, .012f);
-                velocity.y = new ParticleSystem.MinMaxCurve(.045f, .075f);
+                velocity.y = new ParticleSystem.MinMaxCurve(.055f, .085f);
                 velocity.z = new ParticleSystem.MinMaxCurve(-.012f, .012f);
                 var noise = smoke.noise;
                 noise.enabled = true;
@@ -39,28 +46,42 @@ namespace Lacetania.Roulette
                 noise.scrollSpeed = .25f;
                 var size = smoke.sizeOverLifetime;
                 size.enabled = true;
-                size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0, .5f, 1, 4f));
+                size.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.EaseInOut(0, .6f, 1, 4.8f));
                 Fade(flame, new Color(1f, .72f, .26f, .9f));
                 var fireGradient = new Gradient();
                 fireGradient.SetKeys(new[] {
                     new GradientColorKey(new Color(1f, .9f, .65f), 0),
                     new GradientColorKey(new Color(1f, .34f, .035f), .4f),
                     new GradientColorKey(new Color(.3f, .05f, .01f), 1) },
-                    new[] { new GradientAlphaKey(0, 0), new GradientAlphaKey(.9f, .08f), new GradientAlphaKey(0, 1) });
+                    new[] { new GradientAlphaKey(.95f, 0), new GradientAlphaKey(.75f, .25f), new GradientAlphaKey(0, 1) });
                 var fireColor = flame.colorOverLifetime;
                 fireColor.color = fireGradient;
                 Fade(sparks, new Color(1f, .46f, .12f, 1f));
-                Fade(smoke, new Color(.40f, .43f, .46f, .24f));
+                Fade(smoke, new Color(.43f, .45f, .47f, .20f));
             }
-            pool.transform.SetPositionAndRotation(transform.position, transform.rotation);
+            origin = transform.position;
+            pool.transform.SetPositionAndRotation(origin, transform.rotation);
+            if (!live)
+            {
+                EmitSmoke(12);
+                gameObject.SetActive(false);
+                return;
+            }
+
             flame.Play();
             sparks.Play();
-            smoke.Play();
-            flame.Emit(5);
-            sparks.Emit(7);
-            smoke.Emit(9);
+            flame.Emit(13);
+            sparks.Emit(17);
             firedAt = Time.time;
-            if (burstLight != null) { burstLight.intensity = .65f; burstLight.enabled = true; }
+            smokePending = true;
+            peak = 1.25f;
+            if (closeToBody) peak *= .68f;
+            if (burstLight != null)
+            {
+                burstLight.range = 1.05f;
+                burstLight.intensity = peak;
+                burstLight.enabled = true;
+            }
         }
 
         private ParticleSystem Create(string label, Material material, float lifetime, float size, float speed, int limit)
@@ -88,10 +109,10 @@ namespace Lacetania.Roulette
             shape.angle = label == "Ascuas" ? 18f : 7f;
             var renderer = system.GetComponent<ParticleSystemRenderer>();
             renderer.sharedMaterial = material;
-            if (label != "Humo")
+            if (label == "Ascuas")
             {
                 renderer.renderMode = ParticleSystemRenderMode.Stretch;
-                renderer.lengthScale = label == "Fuego" ? 1.5f : 2f;
+                renderer.lengthScale = 2f;
                 renderer.velocityScale = .04f;
             }
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
@@ -109,13 +130,51 @@ namespace Lacetania.Roulette
             color.color = gradient;
         }
 
-        private void Update()
+        private void LateUpdate()
         {
+            float age = Time.time - firedAt;
+            // A dense plume at the muzzle would hide the first frames of the flame.
+            if (smokePending && age >= .075f)
+            {
+                smokePending = false;
+                EmitSmoke(18);
+            }
+            float remaining = 1f - age / FlashSeconds;
+            if (remaining <= 0)
+            {
+                gameObject.SetActive(false);
+                return;
+            }
             if (burstLight != null)
-                burstLight.intensity = .65f * Mathf.Pow(Mathf.Clamp01(1f - (Time.time - firedAt) / .07f), 2);
+            {
+                burstLight.transform.position = origin;
+                burstLight.intensity = peak * remaining * remaining;
+            }
         }
 
-        private void OnDisable() { if (burstLight != null) burstLight.enabled = false; }
-        private void OnDestroy() { if (pool != null) Destroy(pool); }
+        private void EmitSmoke(int count)
+        {
+            smoke.Play();
+            smoke.Emit(count);
+        }
+
+        public void Clear()
+        {
+            if (pool != null)
+                foreach (var system in new[] { flame, sparks, smoke })
+                    system.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            gameObject.SetActive(false);
+        }
+
+        private void OnDisable()
+        {
+            smokePending = false;
+            if (burstLight != null) burstLight.enabled = false;
+        }
+        private void OnDestroy()
+        {
+            if (pool != null) Destroy(pool);
+            if (flameMaterial != null) Destroy(flameMaterial);
+        }
     }
 }

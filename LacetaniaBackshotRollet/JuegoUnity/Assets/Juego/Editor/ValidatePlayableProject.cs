@@ -27,6 +27,7 @@ namespace Lacetania.Editor
         public static void BuildFullRelease()
         {
             BuildPlayableProject.Build();
+            CaptureViews();
             BuildWindows();
         }
 
@@ -77,7 +78,7 @@ namespace Lacetania.Editor
             Directory.CreateDirectory(Path.GetDirectoryName(location));
             var report = BuildPipeline.BuildPlayer(new BuildPlayerOptions
             {
-                scenes = new[] { "Assets/SemestreFinal/Scenes/MainMenu.unity", "Assets/SemestreFinal/Scenes/AulaProfesores.unity", "Assets/Juego/Scenes/Juego.unity" },
+                scenes = new[] { "Assets/SemestreFinal/Scenes/MainMenu.unity", "Assets/Juego/Scenes/Juego.unity" },
                 locationPathName = location,
                 target = BuildTarget.StandaloneWindows64,
                 options = BuildOptions.None
@@ -92,6 +93,17 @@ namespace Lacetania.Editor
             var game = EditorSceneManager.OpenScene("Assets/Juego/Scenes/Juego.unity", OpenSceneMode.Single);
             var screen = UnityEngine.Object.FindFirstObjectByType<GameScreen>();
             Check(screen != null && screen.tableView != null && screen.audioManager != null, "Sistemas de juego sin asignar");
+            Check(GameObject.Find("Aula_Profesores_Referencia") != null && GameObject.Find("Mesa_De_Juego") != null,
+                  "Falta el aula importada o su mesa de juego");
+            Check(GameObject.Find("Mesa_tablero") == null && GameObject.Find("Pared_trasera") == null &&
+                  GameObject.Find("Rival_Profesor") == null && GameObject.Find("Jugador1_Placeholder") == null,
+                  "Escenario provisional o personaje duplicado presentes");
+            var board=GameObject.Find("Mesa_De_Juego").transform.Find("Tablero").GetComponent<Renderer>().bounds;
+            Check(Mathf.Abs(board.size.x-1.05f)<.01f && Mathf.Abs(board.size.z-1.30f)<.01f &&
+                  Mathf.Abs(board.max.y-.9005f)<.01f,"La escala real del aula ha cambiado");
+            foreach(var slot in screen.tableView.itemSlots)
+                Check(Mathf.Abs(slot.transform.position.x)<.4f && Mathf.Abs(slot.transform.position.z)<.52f,
+                      "Objeto fuera de la nueva mesa");
             Check(screen.tableView.gun != null && screen.tableView.players[0] != null && screen.tableView.players[1] != null, "Visuales principales sin asignar");
             Check(screen.tableView.tableCamera != null && screen.tableView.seats.Length == 2 &&
                   screen.tableView.itemSlots != null && screen.tableView.itemSlots.Length == 16,
@@ -116,18 +128,25 @@ namespace Lacetania.Editor
                   "Balas rojas/azules sin la textura suministrada");
             Check(screen.tableView.itemModels != null && screen.tableView.itemModels.Length == 7,
                   "Inventario de modelos incompleto");
-            for (int item = 0; item < 7; item++)
+            for (int item = 1; item < 7; item++)
                 Check(screen.tableView.itemModels[item] != null, "Modelo de objeto ausente: " + (ItemKind)item);
-            Check(screen.tableView.players[0].name.Contains("Hinata") &&
-                  screen.tableView.players[1].name.Contains("T34") &&
-                  screen.tableView.players[0].GetComponentInChildren<Renderer>(true) != null &&
-                  screen.tableView.players[1].GetComponentInChildren<Renderer>(true) != null &&
-                  screen.tableView.players[0].GetComponent<HinataIdleAnimation>() != null,
-                  "Personajes suministrados sin colocar");
-            Check(GameObject.Find("Plataforma_tanque") == null &&
-                  screen.tableView.firstPersonArms != null &&
-                  screen.tableView.firstPersonArms.GetComponentInChildren<Renderer>(true) != null,
-                  "La tarima del tanque sigue presente o faltan los brazos visibles de J1");
+            Check(screen.tableView.players[0].name.Contains("Guille_Final") && screen.tableView.guille != null &&
+                  screen.tableView.guille.take != null && screen.tableView.guille.animatedGun != null &&
+                  screen.tableView.guille.opponent == screen.tableView.players[1] &&
+                  screen.tableView.guille.flash != null && screen.tableView.guille.flashLight != null &&
+                  screen.tableView.players[1].name.Contains("Raul_Final") &&
+                  screen.tableView.raul != null && screen.tableView.raul.take != null &&
+                  screen.tableView.raul.animatedGun != null && screen.tableView.raul.head != null &&
+                  screen.tableView.raul.rightUpperArm != null && screen.tableView.raul.rightForearm != null &&
+                  screen.tableView.raul.rightHand != null && screen.tableView.raul.muzzle != null &&
+                  screen.tableView.raul.muzzleAim != null && screen.tableView.firstPersonRaulArms != null &&
+                  screen.tableView.raul.flash != null && screen.tableView.raul.flashLight != null &&
+                  Mathf.Abs(screen.tableView.raul.take.length - 103f / 30f) < .08f,
+                  "Modelo final de Raúl o animación incompletos");
+            Check(GameObject.Find("Jugador_2_T34") == null && GameObject.Find("Plataforma_tanque") == null &&
+                  !screen.tableView.players[1].GetComponent<PlayerHitEffect>().isVehicle &&
+                  screen.tableView.firstPersonArms != null,
+                  "El tanque provisional sigue en la escena o faltan los brazos de J1");
             for (int p = 0; p < 2; p++)
             {
                 var renderers = screen.tableView.players[p].GetComponentsInChildren<Renderer>(true);
@@ -136,22 +155,53 @@ namespace Lacetania.Editor
                 {
                     bounds.Encapsulate(renderer.bounds);
                     foreach (var material in renderer.sharedMaterials)
-                        Check(material != null && material.mainTexture != null,
-                              "Personaje sin textura: J" + (p + 1));
+                        Check(material != null && material.shader != null && material.shader.isSupported,
+                              "Material de personaje inválido: J" + (p + 1));
                 }
-                Check(p == 0 ? bounds.center.z < -1.3f : bounds.center.z > 1.8f,
+                Check(p == 0 ? bounds.center.z < -.7f : bounds.center.z > .7f,
                       "El modelo de J" + (p + 1) + " está fuera de su asiento");
-                Check(bounds.size.x < 2.9f && bounds.max.y < 2.65f && bounds.min.y > -.25f,
+                Check(bounds.size.x < 2.9f && bounds.max.y < 2.65f && bounds.min.y > (p == 1 ? -.4f : -.25f),
                       "Escala incorrecta del modelo de J" + (p + 1));
             }
+            var guilleSkin=screen.tableView.guille.model.GetComponentInChildren<SkinnedMeshRenderer>();
+            Check(guilleSkin != null && guilleSkin.bones.Length > 20 && guilleSkin.sharedMesh.vertexCount > 1000,
+                  "Malla o esqueleto de Guille incompletos");
+            foreach (string name in new[] { "Cabeza Seca", "Material.004", "Logo_Pierna", "Nuca_NuevoColor" })
+                Check(Array.Exists(guilleSkin.sharedMaterials, material =>
+                    material != null && material.name == name && material.mainTexture != null),
+                    "Textura de Guille V2.5 ausente: " + name);
+            foreach (var actor in new[] { screen.tableView.guille, screen.tableView.raul })
+            {
+                var muzzle = actor.flash.GetComponent<MuzzleParticles>();
+                Check(muzzle != null && muzzle.fireMaterial != null && muzzle.smokeMaterial != null && muzzle.burstLight == actor.flashLight,
+                      "Efecto de partículas del arma incompleto");
+                Check(actor.flash.GetComponentsInChildren<MeshRenderer>(true).Length == 0, "Fogonazo geométrico antiguo presente");
+                var hit = actor.GetComponent<PlayerHitEffect>();
+                Check(hit.chair != null && hit.defibrillator != null && hit.defibrillator.character == actor &&
+                      hit.defibrillator.contacts.Length == 2 && hit.defibrillator.contacts[0] != null && hit.defibrillator.contacts[1] != null &&
+                      hit.defibrillator.cameraRig == screen.tableView.cameraRig, "Silla o desfibrilador sin conectar");
+                foreach (var paddle in hit.defibrillator.paddles)
+                    Check(paddle.GetComponentInChildren<MeshRenderer>() != null, "Malla de pala ausente tras guardar la escena");
+            }
+            Check(UnityEngine.Object.FindFirstObjectByType<LampFlicker>() != null, "Parpadeo ambiental ausente");
             Check(screen.tableView.itemModels[(int)ItemKind.Porro].name == "Cigarrillo" &&
                   screen.tableView.itemMaterials[(int)ItemKind.Porro].mainTexture != null &&
                   screen.tableView.itemModels[(int)ItemKind.Porro].GetComponent<MeshFilter>().sharedMesh.vertexCount >= 64 &&
                   screen.tableView.itemModels[(int)ItemKind.Porro].GetComponent<MeshFilter>().sharedMesh.bounds.size.y > .9f,
                   "Cigarrillo suministrado o textura sin asignar");
             var ammoPreview = new MatchState(); ammoPreview.StartMatch();
+            ammoPreview.magazine.Clear();
+            for (int i = 0; i < 8; i++) ammoPreview.magazine.Add(i < 4 ? Shell.Live : Shell.Blank);
             screen.tableView.ShowLoadPreview(ammoPreview);
-            Check(screen.tableView.bulletProps[0].gameObject.activeSelf, "Las balas no aparecen durante la carga");
+            float surface = AulaEnvironment.TableSurfaceHeight(GameObject.Find("Mesa_De_Juego").transform);
+            foreach (var shell in screen.tableView.bulletProps)
+            {
+                Check(shell.gameObject.activeSelf, "Falta una bala durante la carga completa");
+                float bottom = float.PositiveInfinity;
+                foreach (var renderer in shell.GetComponentsInChildren<Renderer>())
+                    if (renderer.enabled) bottom = Mathf.Min(bottom, renderer.bounds.min.y);
+                Check(Mathf.Abs(bottom - surface) < .001f, "La bala no está apoyada en el tablero: " + shell.name);
+            }
             screen.tableView.HideLoadPreview();
             foreach (var shell in screen.tableView.bulletProps)
                 Check(!shell.gameObject.activeSelf, "Las balas siguen visibles durante el turno");
@@ -159,24 +209,24 @@ namespace Lacetania.Editor
             {
                 screen.tableView.SetSeat(player);
                 Physics.SyncTransforms();
-                CheckRay(screen.tableView.tableCamera, screen.tableView.gun.position + Vector3.up * .16f,
+                CheckRay(screen.tableView.tableCamera, screen.tableView.gun.position+Vector3.up*.04f,
                          WorldHotspot.Role.Gun, "Arma fuera de alcance");
                 var ownTarget = UnityEngine.Object.FindObjectsByType<WorldHotspot>(FindObjectsInactive.Include, FindObjectsSortMode.None);
                 foreach (var spot in ownTarget)
                     if (spot.role == WorldHotspot.Role.SelfTarget && spot.owner == player)
                         CheckRay(screen.tableView.tableCamera, spot.transform.position + Vector3.up * .02f,
                                  WorldHotspot.Role.SelfTarget, "Marca propia inaccesible");
-                CheckRay(screen.tableView.tableCamera, screen.tableView.players[1 - player].position + Vector3.up * 1.5f,
+                CheckRay(screen.tableView.tableCamera, screen.tableView.players[1-player].position+Vector3.up*1.26f,
                          WorldHotspot.Role.Body, "Rival inaccesible");
                 CheckRay(screen.tableView.tableCamera, screen.tableView.itemSlots[player * 8].transform.position + Vector3.up * .03f,
                          WorldHotspot.Role.Item, "Objeto propio inaccesible");
-                CheckRay(screen.tableView.tableCamera, screen.tableView.itemSlots[player * 8].transform.position + Vector3.up * .14f,
+                CheckRay(screen.tableView.tableCamera, screen.tableView.itemSlots[player * 8].transform.position+Vector3.up*.07f,
                          WorldHotspot.Role.Item, "Modelo del objeto propio inaccesible");
                 CheckRay(screen.tableView.tableCamera, screen.tableView.itemSlots[(1 - player) * 8].transform.position + Vector3.up * .03f,
                          WorldHotspot.Role.Item, "Objeto rival inaccesible");
             }
-            Check(screen.audioManager.gameMusic != null && screen.audioManager.alternateGameMusic != null &&
-                  screen.audioManager.gameMusic != screen.audioManager.alternateGameMusic &&
+            Check(screen.audioManager.gameMusic != null && screen.audioManager.gameMusic.name.StartsWith("Piano Black") &&
+                  screen.audioManager.endingMusic != null && screen.audioManager.endingMusic.name.StartsWith("Liquid Smooth") &&
                   screen.audioManager.shotLive != null && screen.audioManager.shotLive.length < .8f &&
                   screen.audioManager.shotBlank != null,
                   "Música de partida o sonidos de disparo sin asignar");
@@ -184,13 +234,14 @@ namespace Lacetania.Editor
             var menu = EditorSceneManager.OpenScene("Assets/SemestreFinal/Scenes/MainMenu.unity", OpenSceneMode.Single);
             var bridge = UnityEngine.Object.FindFirstObjectByType<MenuConnection>();
             Check(bridge != null && bridge.controller != null && bridge.menuMusic != null, "Conexión del menú incompleta");
+            Check(bridge.creditsMusic != null && bridge.creditsMusic.name == "Dystopia" && bridge.creditsMusic != bridge.menuMusic,
+                "Falta la pista independiente de créditos");
             var options = new SerializedObject(bridge.controller).FindProperty("options");
             Check(options != null && options.arraySize >= 2, "Opciones del menú perdidas");
             foreach (var label in UnityEngine.Object.FindObjectsByType<TMP_Text>(FindObjectsInactive.Include, FindObjectsSortMode.None))
                 Check(label.font != null, "Fuente de menú perdida: " + label.name);
             CheckNoMissingScripts(menu);
-            // Menú, aula de profesores (llegada) y partida.
-            Check(EditorBuildSettings.scenes.Length == 3 && Array.TrueForAll(EditorBuildSettings.scenes, s => s.enabled), "Escenas no incluidas en la compilación");
+            Check(EditorBuildSettings.scenes.Length == 2 && EditorBuildSettings.scenes[0].enabled && EditorBuildSettings.scenes[1].enabled, "Escenas no incluidas en la compilación");
             Check(screen.tableView.bulletProps != null && screen.tableView.bulletProps.Length == 8, "Balas visuales no asignadas");
 
             var rules = new MatchState(); rules.StartMatch();
@@ -209,6 +260,34 @@ namespace Lacetania.Editor
             rules.magazine.Clear(); rules.magazine.Add(Shell.Live);
             rules.Shoot(false);
             Check(rules.currentPlayer == 0, "Esposas no saltaron el turno rival");
+
+            rules=new MatchState();rules.StartMatch();
+            rules.magazine.Clear();rules.magazine.AddRange(new[]{Shell.Live,Shell.Blank,Shell.Blank});
+            Check(rules.Shoot(false) && rules.awaitingReload && rules.magazine.Count==2 && !rules.CanAct,
+                  "La última bala real no inició recarga con fogueo restante");
+            Check(!rules.Shoot(true) && rules.magazine.Count==2,"Se pudo disparar fogueo después de agotar las reales");
+            rules.LoadMagazine();
+            Check(rules.magazine.Contains(Shell.Live) && !rules.awaitingReload,"La recarga no repuso balas reales");
+            rules.magazine.Clear();rules.magazine.AddRange(new[]{Shell.Live,Shell.Blank});
+            rules.players[rules.currentPlayer].items.Clear();rules.players[rules.currentPlayer].items.Add(ItemKind.Bebida);
+            Check(rules.UseItem(rules.currentPlayer,0) && rules.awaitingReload && rules.magazine.Count==1,
+                  "Expulsar la última real no inició recarga");
+            rules=new MatchState();rules.StartMatch();rules.players[1].health=1;rules.players[0].roundWins=1;
+            rules.magazine.Clear();rules.magazine.AddRange(new[]{Shell.Live,Shell.Blank});
+            Check(rules.Shoot(false) && rules.MatchOver && !rules.awaitingReload,
+                  "La recarga de fogueo se antepuso al final de partida");
+
+            var loads = new MatchState();
+            for (int i = 0; i < 600; i++)
+            {
+                loads.LoadMagazine();
+                bool balanced = loads.liveLoaded == loads.blankLoaded && loads.liveLoaded >= 1 && loads.liveLoaded <= 4;
+                bool uneven = loads.liveLoaded + loads.blankLoaded == 6 && Mathf.Abs(loads.liveLoaded - loads.blankLoaded) == 2;
+                Check(balanced || uneven, "La carga contiene una combinación fuera de rango");
+                Check(loads.magazine.FindAll(shell => shell == Shell.Live).Count == loads.liveLoaded &&
+                    loads.magazine.FindAll(shell => shell == Shell.Blank).Count == loads.blankLoaded,
+                    "La carga anunciada no coincide con las balas del cargador");
+            }
 
             for (int run = 0; run < 100; run++)
             {

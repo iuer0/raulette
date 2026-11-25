@@ -1,6 +1,3 @@
-// Semestre Final · Diseñado y dirigido por Isaac | MasterMind: idea, dirección artística, decisiones de diseño
-// y contenido original (fotografías, modelo de Raúl, animaciones y sonidos elegidos por él). Implementado con
-// asistencia de IA (Claude) siguiendo sus indicaciones. Autoría completa: Docs/AUTORIA.md.
 using SemestreFinal.Core;
 using UnityEngine;
 
@@ -61,6 +58,16 @@ namespace SemestreFinal.Lighting
         public float CurrentLevel { get; private set; } = 1f;
 
         public Mode CurrentMode => mode;
+        private float introductionLevel = -1;
+        public float IntroductionBaseline => mode == Mode.Dead ? 0 : mode == Mode.Partial ? partialLevel : 1;
+        public bool Controls(Light source) => System.Array.IndexOf(lights, source) >= 0;
+
+        public void SetIntroductionLevel(float level)
+        {
+            introductionLevel = level;
+            if (level >= 0) Apply(level);
+            else { smoothed = CurrentLevel; previousLevel = smoothed; overshoot = 0; }
+        }
 
         private System.Random rng;
         private float[] baseIntensities;
@@ -116,6 +123,7 @@ namespace SemestreFinal.Lighting
 
         private void Update()
         {
+            if (introductionLevel >= 0) { Apply(introductionLevel); return; }
             float dt = useUnscaledTime ? Time.unscaledDeltaTime : Time.deltaTime;
             float time = useUnscaledTime ? Time.unscaledTime : Time.time;
 

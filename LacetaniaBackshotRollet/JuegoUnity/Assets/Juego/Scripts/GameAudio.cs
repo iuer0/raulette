@@ -5,7 +5,7 @@ namespace Lacetania.Roulette
 {
     public sealed class GameAudio : MonoBehaviour
     {
-        public AudioClip gameMusic, alternateGameMusic, shotLive, shotBlank, click, item, reload, hurt;
+        public AudioClip gameMusic, endingMusic, shotLive, shotBlank, click, item, reload, hurt;
         private AudioSource music;
         private AudioSource effects;
         private AudioSource gunshot;
@@ -14,6 +14,8 @@ namespace Lacetania.Roulette
         private Coroutine shotFade;
         private Coroutine damageCue;
         private Coroutine musicRecovery;
+        private Coroutine endingTransition;
+        private float musicVolume, effectsVolume;
 
         private void Awake()
         {
@@ -21,14 +23,60 @@ namespace Lacetania.Roulette
             effects = gameObject.AddComponent<AudioSource>();
             gunshot = gameObject.AddComponent<AudioSource>();
             impact = gameObject.AddComponent<AudioSource>();
-            music.loop = true;
-            music.volume = .30f;
             music.playOnAwake = false;
             effects.playOnAwake = gunshot.playOnAwake = impact.playOnAwake = false;
-            music.clip = alternateGameMusic != null && Random.Range(0, 2) == 1
-                ? alternateGameMusic : gameMusic;
-            if (music.clip != null) music.Play();
+            musicVolume = .30f * GamePreferences.Music;
+            effectsVolume = GamePreferences.Effects;
+            effects.volume = impact.volume = effectsVolume;
+            PlayGameMusic();
             electricZap = CreateElectricZap();
+        }
+
+        public void PlayGameMusic()
+        {
+            StopMusicTransitions();
+            music.Stop();
+            music.clip = gameMusic;
+            music.loop = true;
+            music.volume = musicVolume;
+            if (gameMusic != null) music.Play();
+        }
+
+        public void PlayEndingMusic()
+        {
+            StopMusicTransitions();
+            endingTransition = StartCoroutine(TransitionToEnding());
+        }
+
+        private void StopMusicTransitions()
+        {
+            if (musicRecovery != null) StopCoroutine(musicRecovery);
+            if (endingTransition != null) StopCoroutine(endingTransition);
+            musicRecovery = endingTransition = null;
+        }
+
+        private IEnumerator TransitionToEnding()
+        {
+            float startVolume = music.volume;
+            const float fadeOut = .45f;
+            const float fadeIn = .8f;
+            for (float elapsed = 0; elapsed < fadeOut; elapsed += Time.unscaledDeltaTime)
+            {
+                music.volume = Mathf.Lerp(startVolume, 0, elapsed / fadeOut);
+                yield return null;
+            }
+            music.Stop();
+            music.clip = endingMusic;
+            music.loop = false;
+            music.volume = 0;
+            if (endingMusic != null) music.Play();
+            for (float elapsed = 0; elapsed < fadeIn; elapsed += Time.unscaledDeltaTime)
+            {
+                music.volume = Mathf.Lerp(0, musicVolume, elapsed / fadeIn);
+                yield return null;
+            }
+            music.volume = musicVolume;
+            endingTransition = null;
         }
 
         public void Play(AudioClip clip)
@@ -42,7 +90,7 @@ namespace Lacetania.Roulette
             gunshot.clip = live ? shotLive : shotBlank;
             if (gunshot.clip != null)
             {
-                gunshot.volume = live ? 1f : .80f;
+                gunshot.volume = (live ? 1f : .80f) * effectsVolume;
                 gunshot.Play();
                 shotFade = StartCoroutine(FadeShot(live ? .53f : .32f));
             }
@@ -55,14 +103,15 @@ namespace Lacetania.Roulette
 
         private IEnumerator DuckMusic()
         {
-            music.volume = .08f;
+            float ducked = musicVolume * (.08f / .30f);
+            music.volume = ducked;
             yield return new WaitForSeconds(.55f);
             for (float elapsed = 0; elapsed < .55f; elapsed += Time.deltaTime)
             {
-                music.volume = Mathf.Lerp(.08f, .30f, elapsed / .55f);
+                music.volume = Mathf.Lerp(ducked, musicVolume, elapsed / .55f);
                 yield return null;
             }
-            music.volume = .30f;
+            music.volume = musicVolume;
             musicRecovery = null;
         }
 
@@ -82,15 +131,20 @@ namespace Lacetania.Roulette
 
         private IEnumerator DelayedDamageCue(bool atSelf)
         {
-            yield return new WaitForSeconds(atSelf ? .22f : .57f);
-            AudioClip cue = atSelf ? hurt : electricZap;
+            yield return new WaitForSeconds(.22f);
+            AudioClip cue = atSelf ? hurt : null;
             if (cue != null)
             {
                 impact.clip = cue;
-                impact.volume = atSelf ? .50f : .42f;
+                impact.volume = .50f * effectsVolume;
                 impact.Play();
             }
             damageCue = null;
+        }
+
+        public void Discharge()
+        {
+            if (electricZap != null) impact.PlayOneShot(electricZap, .32f);
         }
 
         private static AudioClip CreateElectricZap()

@@ -27,7 +27,6 @@ namespace Lacetania.Editor
             EditorBuildSettings.scenes = new[]
             {
                 new EditorBuildSettingsScene("Assets/SemestreFinal/Scenes/MainMenu.unity", true),
-                new EditorBuildSettingsScene("Assets/SemestreFinal/Scenes/AulaProfesores.unity", true), // Llegada antes de la partida.
                 new EditorBuildSettingsScene("Assets/Juego/Scenes/Juego.unity", true)
             };
             AssetDatabase.SaveAssets();
@@ -50,13 +49,76 @@ namespace Lacetania.Editor
                 pipeline = UniversalRenderPipelineAsset.Create(renderer);
                 AssetDatabase.CreateAsset(pipeline, pipelinePath);
             }
-            // Efecto retro (pixelado) del menú y del aula, ahora en todo el juego: se renderiza al 60 % y se
-            // amplía sin suavizar. Mismos valores que SemestreFinal/Editor/InstitutoRenderSetup.
-            pipeline.renderScale = .6f;
-            pipeline.upscalingFilter = UpscalingFilterSelection.Point;
-            EditorUtility.SetDirty(pipeline);
             GraphicsSettings.defaultRenderPipeline = pipeline;
             QualitySettings.renderPipeline = pipeline;
+            var serializedPipeline = new SerializedObject(pipeline);
+            const string finaleRendererPath = Root + "/Materials/FinaleRenderer.asset";
+            var finaleRenderer = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(finaleRendererPath);
+            if (finaleRenderer == null)
+            {
+                finaleRenderer = UnityEngine.Object.Instantiate(renderer);
+                AssetDatabase.CreateAsset(finaleRenderer, finaleRendererPath);
+            }
+            var serializedFinaleRenderer = new SerializedObject(finaleRenderer);
+            serializedFinaleRenderer.FindProperty("postProcessData").objectReferenceValue =
+                AssetDatabase.LoadAssetAtPath<PostProcessData>("Packages/com.unity.render-pipelines.universal/Runtime/Data/PostProcessData.asset");
+            serializedFinaleRenderer.ApplyModifiedPropertiesWithoutUndo();
+            var renderers = serializedPipeline.FindProperty("m_RendererDataList");
+            renderers.arraySize = Mathf.Max(renderers.arraySize, TableCameraRig.RetroRendererIndex + 1);
+            renderers.GetArrayElementAtIndex(MatchFinale.RendererIndex).objectReferenceValue = finaleRenderer;
+            renderers.GetArrayElementAtIndex(TableCameraRig.RetroRendererIndex).objectReferenceValue = RetroLook.ConfigureRenderer(renderer);
+            serializedPipeline.FindProperty("m_AdditionalLightShadowsSupported").boolValue = true;
+            serializedPipeline.FindProperty("m_SoftShadowsSupported").boolValue = true;
+            serializedPipeline.ApplyModifiedPropertiesWithoutUndo();
+            pipeline.shadowDistance = 18f;
+            EditorUtility.SetDirty(pipeline);
+        }
+
+        [MenuItem("Lacetania/Actualizar aspecto retro")]
+        public static void UpdateRetroLook()
+        {
+            var scene = EditorSceneManager.OpenScene(Root + "/Scenes/Juego.unity", OpenSceneMode.Single);
+            ConfigurePipeline();
+            foreach (var root in scene.GetRootGameObjects())
+                if (root.name == "Linea_centro" || root.name == "Circulo_tiza")
+                    UnityEngine.Object.DestroyImmediate(root);
+            var view = UnityEngine.Object.FindFirstObjectByType<TableView>();
+            var table = GameObject.Find("Mesa_De_Juego").transform;
+            var previewSurface = table.Find("Superficie_Pintada");
+            if (previewSurface != null) UnityEngine.Object.DestroyImmediate(previewSurface.gameObject);
+            RetroLook.Apply(view.tableCamera, table);
+            TeacherDeskLook.Apply(view);
+            EditorSceneManager.SaveScene(scene);
+            AssetDatabase.SaveAssets();
+            var menu = EditorSceneManager.OpenScene("Assets/SemestreFinal/Scenes/MainMenu.unity", OpenSceneMode.Single);
+            ApplyRetroMenu();
+            EditorSceneManager.SaveScene(menu);
+            AssetDatabase.SaveAssets();
+        }
+
+        [MenuItem("Lacetania/Ajustar balas y fluorescentes")]
+        public static void UpdateTableDetails()
+        {
+            var scene = EditorSceneManager.OpenScene(Root + "/Scenes/Juego.unity", OpenSceneMode.Single);
+            var view = UnityEngine.Object.FindFirstObjectByType<TableView>();
+            AulaEnvironment.SeatRounds(GameObject.Find("Mesa_De_Juego").transform, view.bulletProps);
+            CinematicEffects.ConfigureCeilingLights(GameObject.Find("Aula_Profesores_Referencia").transform);
+            EditorSceneManager.SaveScene(scene);
+        }
+
+        private static void ApplyRetroMenu()
+        {
+            var camera = Camera.main;
+            camera.GetUniversalAdditionalCameraData().SetRenderer(TableCameraRig.RetroRendererIndex);
+            EditorUtility.SetDirty(camera.GetUniversalAdditionalCameraData());
+            RetroLook.DressMenu(GameObject.Find("Tablon_Menu").transform);
+            var doorTransform = GameObject.Find("Puerta_Salida").transform;
+            RetroLook.LightDoor(doorTransform);
+            var door = doorTransform.position;
+            var destination = GameObject.Find("Destino_Aula").transform;
+            destination.position = new Vector3(door.x, 1.48f, door.z - 1.72f);
+            destination.LookAt(new Vector3(door.x, 1.34f, door.z));
+            EntranceArtSetup.ApplyToMenu();
         }
 
         private static void ConnectMenu()
@@ -68,15 +130,11 @@ namespace Lacetania.Editor
             if (bridge == null) bridge = controller.gameObject.AddComponent<MenuConnection>();
             bridge.controller = controller;
             bridge.menuMusic = FindClip("End of the Road");
-            // El menú v10 ya coloca la pizarra y su cámara lejos del pilar A: se usa su destino tal cual.
-            var settingsView = GameObject.Find("Destino_Pizarra");
-            if (settingsView == null) throw new Exception("Falta el destino de cámara de ajustes.");
-            var board = GameObject.Find("Pizarra_Tablero");
-            if (board == null) throw new Exception("Falta la pizarra de ajustes.");
+            bridge.creditsMusic = FindClip("Dystopia");
+            ApplyRetroMenu();
             var settingsLamp = GameObject.Find("Luz_pizarra_ajustes");
             if (settingsLamp == null) settingsLamp = new GameObject("Luz_pizarra_ajustes");
-            // A medio camino entre la cámara y la pizarra, algo por encima (como antes, pero siguiendo a la pizarra).
-            settingsLamp.transform.position = Vector3.Lerp(board.transform.position, settingsView.transform.position, .5f) + Vector3.up * .4f;
+            settingsLamp.transform.position = new Vector3(4.1f, 1.9f, 4.85f);
             var boardLight = settingsLamp.GetComponent<Light>();
             if (boardLight == null) boardLight = settingsLamp.AddComponent<Light>();
             boardLight.type = LightType.Point;
@@ -85,7 +143,24 @@ namespace Lacetania.Editor
             boardLight.shadows = LightShadows.None;
             var serializedController = new SerializedObject(controller);
             serializedController.FindProperty("confirmClip").objectReferenceValue = FindClip("button01");
+            var options = serializedController.FindProperty("options");
+            for (int i = options.arraySize - 1; i >= 0; i--)
+            {
+                var entry = options.GetArrayElementAtIndex(i);
+                if (!(entry.objectReferenceValue is MenuOption option) || option.OptionKind != MenuOption.Kind.PrivateMatch)
+                    continue;
+                entry.objectReferenceValue = null;
+                options.DeleteArrayElementAtIndex(i);
+                UnityEngine.Object.DestroyImmediate(option.gameObject);
+            }
             serializedController.ApplyModifiedPropertiesWithoutUndo();
+            for (int i = 0; i < options.arraySize; i++)
+            {
+                var option = (MenuOption)options.GetArrayElementAtIndex(i).objectReferenceValue;
+                Vector3 position = option.transform.localPosition;
+                position.y = .40f - i * .27f;
+                option.transform.localPosition = position;
+            }
             EditorSceneManager.MarkSceneDirty(scene);
             EditorSceneManager.SaveScene(scene);
         }
@@ -94,8 +169,8 @@ namespace Lacetania.Editor
         {
             var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(.22f, .225f, .21f);
-            RenderSettings.fog = true;
+            RenderSettings.ambientLight = new Color(.28f,.29f,.30f);
+            RenderSettings.fog = false;
             RenderSettings.fogColor = new Color(.035f, .026f, .026f);
             RenderSettings.fogDensity = .025f;
 
@@ -109,43 +184,20 @@ namespace Lacetania.Editor
             Material blue = Mat("Azul", new Color(.07f, .13f, .16f));
             Material skin = Mat("PielProvisional", new Color(.39f, .31f, .26f));
 
-            Cube("Suelo", new Vector3(0, -.09f, 0), new Vector3(18, .16f, 18), floor);
-            Cube("Pared_trasera", new Vector3(0, 2.5f, 5), new Vector3(18, 5.1f, .12f), black);
-            Cube("Pared_delantera", new Vector3(0, 2.5f, -5), new Vector3(18, 5.1f, .12f), black);
-            Cube("Pared_izquierda", new Vector3(-6, 2.5f, 0), new Vector3(.12f, 5.1f, 12), black);
-            Cube("Pared_derecha", new Vector3(6, 2.5f, 0), new Vector3(.12f, 5.1f, 12), black);
-            Cube("Mesa_tablero", new Vector3(0, .68f, 0), new Vector3(4.1f, .16f, 3.45f), wood);
-            Cube("Mesa_borde_delante", new Vector3(0, .64f, -1.74f), new Vector3(4.25f, .12f, .08f), metal);
-            Cube("Mesa_borde_detras", new Vector3(0, .64f, 1.74f), new Vector3(4.25f, .12f, .08f), metal);
-            for (int x = -1; x <= 1; x += 2)
-                for (int z = -1; z <= 1; z += 2)
-                    Cube("Pata_mesa", new Vector3(x * 1.78f, .3f, z * 1.4f), new Vector3(.13f, .6f, .13f), metal);
-            // Líneas físicas pintadas sobre la mesa, como zonas de juego.
-            Cube("Linea_centro", new Vector3(0, .764f, 0), new Vector3(3.4f, .003f, .012f), chalk);
-            for (int i = 0; i < 64; i++)
-            {
-                float a = i * Mathf.PI * 2f / 64f;
-                float r = 1.0f;
-                var tick = Cube("Circulo_tiza", new Vector3(Mathf.Sin(a) * r, .766f, Mathf.Cos(a) * r),
-                                new Vector3(.010f, .002f, .11f), chalk);
-                tick.transform.rotation = Quaternion.Euler(0, i * 360f / 64f, 0);
-            }
-            for (int x = -1; x <= 1; x += 2)
-                Cube("Linea_lateral", new Vector3(x * 1.78f, .764f, 0), new Vector3(.012f, .003f, 3.1f), chalk);
-
+            var tableOrigin = AulaEnvironment.Create(scene);
             var camObj = new GameObject("Camara_mesa"); camObj.tag = "MainCamera";
             var cam = camObj.AddComponent<Camera>();
-            cam.fieldOfView = 64; cam.nearClipPlane = .05f; cam.farClipPlane = 40;
+            cam.fieldOfView = 66; cam.nearClipPlane = .025f; cam.farClipPlane = 60;
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(.025f, .02f, .02f);
             camObj.AddComponent<AudioListener>();
             var seats = new Transform[2];
             seats[0] = new GameObject("Vista_jugador_1").transform;
-            seats[0].position = new Vector3(0, 2.35f, -2.85f);
-            seats[0].LookAt(new Vector3(0, .82f, .28f));
+            seats[0].position = new Vector3(0, 1.45f, -1.10f);
+            seats[0].LookAt(new Vector3(0, 1.01f, .08f));
             seats[1] = new GameObject("Vista_jugador_2").transform;
-            seats[1].position = new Vector3(0, 2.35f, 2.85f);
-            seats[1].LookAt(new Vector3(0, .82f, -.28f));
+            seats[1].position = new Vector3(0, 1.45f, 1.10f);
+            seats[1].LookAt(new Vector3(0, 1.01f, -.08f));
             camObj.transform.SetPositionAndRotation(seats[0].position, seats[0].rotation);
             var cameraRig = camObj.AddComponent<TableCameraRig>();
             cameraRig.sceneCamera = cam;
@@ -153,48 +205,10 @@ namespace Lacetania.Editor
             var selfHitOverlay = camObj.AddComponent<SelfHitOverlay>();
 
             var figures = new Transform[2];
-            figures[0] = FigureFromModel("Jugador_1_Hinata", new Vector3(0, -.25f, -1.48f),
-                                         FindModel("Hinata_Game.obj"), 2.10f, 0f,
-                                         new[] { TexturedMat("Hinata_PielYRopa", "Hinata_BaseColor.jpg", Color.white) },
-                                         Vector3.one);
-            // The supplied tank now rests on the room floor. The tabletop may
-            // naturally hide its lower tracks rather than a raised wooden slab.
-            figures[1] = FigureFromModel("Jugador_2_T34", new Vector3(0, 0f, 2.35f),
-                                         FindModel("T34_85_low.fbx"), 2.48f, 90f,
-                                         TankMaterials(), new Vector3(.84f, 1.60f, 1.20f));
-            var ownArmsModel = FindModel("Hinata_Brazos.obj");
-            if (ownArmsModel == null) throw new Exception("Falta la malla de los brazos de Hinata");
-            var ownArms = (GameObject)PrefabUtility.InstantiatePrefab(ownArmsModel);
-            ownArms.name = "Brazos_propios_J1";
-            var fullHinata = figures[0].GetChild(0);
-            // Lift the camera-only copy slightly above the table so both
-            // forearms remain visible instead of being clipped by its top.
-            ownArms.transform.SetPositionAndRotation(fullHinata.position + new Vector3(0, .09f, .07f), fullHinata.rotation);
-            ownArms.transform.localScale = fullHinata.lossyScale;
-            foreach (var collider in ownArms.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(collider);
-            var forearmSkin = Mat("Hinata_AntebrazosJ1", new Color(.67f, .48f, .38f));
-            forearmSkin.shader = Shader.Find("Universal Render Pipeline/Unlit");
-            forearmSkin.SetColor("_BaseColor", new Color(.67f, .48f, .38f));
-            EditorUtility.SetDirty(forearmSkin);
-            foreach (var renderer in ownArms.GetComponentsInChildren<Renderer>(true))
-            {
-                renderer.sharedMaterial = forearmSkin;
-                renderer.shadowCastingMode = ShadowCastingMode.Off;
-            }
-            for (int side = -1; side <= 1; side += 2)
-            {
-                // Smooth camera-only forearm joins the real hand mesh to the
-                // lower frame; no collider can steal clicks from the table.
-                var forearm = GameObject.CreatePrimitive(PrimitiveType.Capsule);
-                forearm.name = side < 0 ? "Antebrazo_J1_izquierdo" : "Antebrazo_J1_derecho";
-                forearm.transform.position = new Vector3(side * .46f, .845f, -1.57f);
-                forearm.transform.rotation = Quaternion.Euler(90f, 0, side * -4f);
-                forearm.transform.localScale = new Vector3(.085f, .83f, .085f);
-                forearm.transform.SetParent(ownArms.transform, true);
-                forearm.GetComponent<Renderer>().sharedMaterial = forearmSkin;
-                UnityEngine.Object.DestroyImmediate(forearm.GetComponent<Collider>());
-            }
-            ownArms.SetActive(false);
+            figures[0] = GuilleImport.Create();
+            figures[1] = RaulImport.Create();
+            var raulArms = RaulImport.CreateFirstPersonArms(figures[1]);
+            var guilleArms = GuilleImport.CreateFirstPersonArms(figures[0]);
             var electric = Mat("DescargaCian", new Color(.28f, .88f, 1f));
             electric.EnableKeyword("_EMISSION");
             electric.SetColor("_EmissionColor", new Color(.45f, 2.0f, 3.0f));
@@ -202,17 +216,7 @@ namespace Lacetania.Editor
             {
                 var hit = figures[p].gameObject.AddComponent<PlayerHitEffect>();
                 hit.sparkMaterial = electric;
-                hit.isVehicle = p == 1;
-            }
-            for (int side = -1; side <= 1; side += 2)
-            {
-                Cube("Aparato_de_mesa", new Vector3(side * 2.35f, .90f, 2.05f), new Vector3(.55f, .60f, .32f), black);
-                var dial = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
-                dial.name = "Dial_del_aparato";
-                dial.transform.position = new Vector3(side * 2.35f, .94f, 1.87f);
-                dial.transform.rotation = Quaternion.Euler(90, 0, 0);
-                dial.transform.localScale = new Vector3(.23f, .03f, .23f);
-                dial.GetComponent<Renderer>().sharedMaterial = metal;
+                hit.isVehicle = false;
             }
             for (int p = 0; p < 2; p++)
             {
@@ -221,32 +225,29 @@ namespace Lacetania.Editor
             }
             for (int p = 0; p < 2; p++)
             {
-                float z = p == 0 ? -1.47f : 1.47f;
+                float z = p == 0 ? -.535f : .535f;
                 var root = new GameObject("Marca_TU_J" + (p + 1)).transform;
-                root.position = new Vector3(0, .785f, z);
-                var target = Cube("Zona_clicable", root.position, new Vector3(.57f, .018f, .28f), black);
+                root.position = new Vector3(0,.944f,z);
+                var target = Cube("Zona_clicable", root.position, new Vector3(.18f,.008f,.09f), black);
                 target.transform.SetParent(root, true);
+                target.GetComponent<Renderer>().enabled = false;
                 var spot = root.gameObject.AddComponent<WorldHotspot>();
                 spot.role = WorldHotspot.Role.SelfTarget; spot.owner = p;
-                var markA = Cube("Marca_cruz_A", root.position + new Vector3(0, .024f, 0), new Vector3(.30f, .012f, .035f), chalk);
-                markA.transform.SetParent(root, true);
-                var markB = Cube("Marca_cruz_B", root.position + new Vector3(0, .024f, 0), new Vector3(.035f, .012f, .19f), chalk);
-                markB.transform.SetParent(root, true);
             }
 
             var gun = new GameObject("Arma_animada").transform;
-            gun.position = new Vector3(0, .81f, 0);
+            gun.position = new Vector3(0,.92f,-.035f);
             gun.rotation = Quaternion.Euler(0, 13, 0);
             var gunHit = gun.gameObject.AddComponent<BoxCollider>();
-            gunHit.center = new Vector3(0, .11f, 0); gunHit.size = new Vector3(.75f, .25f, .6f);
+            gunHit.center = new Vector3(0,.03f,0); gunHit.size = new Vector3(.27f,.06f,.19f);
             var gunSpot = gun.gameObject.AddComponent<WorldHotspot>(); gunSpot.role = WorldHotspot.Role.Gun;
             var gunVisual = new GameObject("Soporte_modelo_pistola").transform;
             gunVisual.SetParent(gun, false);
-            gunVisual.localPosition = new Vector3(0, .22f, 0);
+            gunVisual.localPosition = new Vector3(0,.065f,0);
             var gunPrefab = FindModel("model.fbx");
             if (gunPrefab != null)
             {
-                var instance = Fit(gunPrefab, gunVisual, 1.08f, false, true);
+                var instance = Fit(gunPrefab, gunVisual, .28f, false, true);
                 instance.name = "Pistola_proporcionada";
                 foreach (var importedCamera in instance.GetComponentsInChildren<Camera>(true)) importedCamera.enabled = false;
                 var gunRenderers = instance.GetComponentsInChildren<Renderer>();
@@ -272,21 +273,36 @@ namespace Lacetania.Editor
             // El destello sigue la boca del arma, también cuando el modelo gira al apuntar.
             var flashObj = new GameObject("Fogonazo");
             flashObj.transform.SetParent(gunPrefab != null ? gunVisual : gun, false);
-            flashObj.transform.localPosition = new Vector3(0, gunPrefab != null ? .26f : .12f,
-                                                           gunPrefab != null ? .62f : .77f);
+            flashObj.transform.localPosition = new Vector3(0, gunPrefab != null ? .067f : .12f,
+                                                           gunPrefab != null ? .161f : .77f);
+            flashObj.AddComponent<MuzzleParticles>();
             var flashLight = flashObj.AddComponent<Light>(); flashLight.type = LightType.Point;
             flashLight.range = .60f; flashLight.intensity = 1.8f;
             flashLight.color = new Color(1f, .60f, .25f);
             flashLight.shadows = LightShadows.None;
             flashObj.SetActive(false);
+            if(gunPrefab!=null)
+            {
+                gunVisual.localRotation=Quaternion.Euler(0,0,88f);
+                bool first=true;Bounds restBounds=default;
+                foreach(var renderer in gunVisual.GetComponentsInChildren<Renderer>())
+                    if(renderer.enabled)
+                    {
+                        if(first){restBounds=renderer.bounds;first=false;}else restBounds.Encapsulate(renderer.bounds);
+                    }
+                // Rest on the actual classroom surface rather than hovering at
+                // the old table's display offset.
+                if(!first)gunVisual.position+=Vector3.up*(.906f-restBounds.min.y);
+                Debug.Log("[Aula] Arma apoyada sobre la mesa; espesor="+restBounds.size.y);
+            }
 
             var rounds = new Transform[8];
             var bulletPrefab = FindModel("9mm.fbx");
             for (int i = 0; i < rounds.Length; i++)
             {
                 var anchor = new GameObject("Bala_visible_" + (i + 1)).transform;
-                anchor.position = new Vector3(-.7f + i * .2f, .80f, .36f);
-                if (bulletPrefab != null) Fit(bulletPrefab, anchor, .18f, true);
+                anchor.position = new Vector3(i<4 ? -.215f : .215f,.914f,-.09f+(i%4)*.06f);
+                if (bulletPrefab != null) Fit(bulletPrefab, anchor, .045f, true);
                 else
                 {
                     var round = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
@@ -296,23 +312,27 @@ namespace Lacetania.Editor
                 }
                 rounds[i] = anchor;
             }
+            AulaEnvironment.SeatRounds(tableOrigin, rounds);
 
             var slots = new WorldHotspot[16];
             for (int p = 0; p < 2; p++)
                 for (int i = 0; i < 8; i++)
                 {
-                    float z = p == 0 ? -1.03f : 1.03f;
+                    // Fill the outside corners first, alternating sides from each seat.
+                    float side = (i % 2 == p) ? -1f : 1f;
+                    float x = side * (i < 4 ? .33f : .13f);
+                    float z = (p == 0 ? -1 : 1) * (.49f - (i / 2 % 2) * .18f);
                     var root = new GameObject($"Objeto_J{p + 1}_{i + 1}").transform;
-                    root.position = new Vector3(-1.5f + i * .43f, .79f, z);
-                    var card = Cube("Ficha_clicable", root.position + Vector3.up * .12f,
-                                    new Vector3(.40f, .30f, .52f), tray);
+                    root.position = new Vector3(x,.908f,z);
+                    var card = Cube("Ficha_clicable", root.position+Vector3.up*.0375f,
+                                    new Vector3(.18f,.075f,.155f), tray);
                     card.transform.SetParent(root, true);
                     card.GetComponent<Renderer>().enabled = false;
                     var spot = root.gameObject.AddComponent<WorldHotspot>();
                     spot.role = WorldHotspot.Role.Item; spot.owner = p; spot.index = i;
                     spot.modelAnchor = new GameObject("Modelo_objeto").transform;
                     spot.modelAnchor.SetParent(root, false);
-                    spot.modelAnchor.localPosition = new Vector3(0, .05f, p == 0 ? .12f : -.12f);
+                    spot.modelAnchor.localPosition = new Vector3(0,.006f,0);
                     slots[p * 8 + i] = spot;
                 }
 
@@ -324,86 +344,68 @@ namespace Lacetania.Editor
                                       Mat("VidaJugador2", new Color(.92f, .47f, .27f)) };
             for (int p = 0; p < 2; p++)
             {
-                float x = p == 0 ? -1.94f : 1.94f;
+                float x = p == 0 ? -.435f : .435f;
                 var bar = new GameObject("Vidas_J" + (p + 1)).transform;
-                bar.position = new Vector3(x, .80f, 0);
+                bar.position = new Vector3(x,.915f,0);
                 lifeBars[p] = bar;
                 Primitive("Soporte_vidas", PrimitiveType.Cube, bar, Vector3.zero,
-                          new Vector3(.19f, .055f, 1.53f), metal);
+                          new Vector3(.055f,.014f,.44f), metal);
                 for (int i = 0; i < 6; i++)
                 {
-                    Vector3 place = new Vector3(0, .055f, -.58f + i * .232f);
+                    Vector3 place = new Vector3(0,.015f,-.17f+i*.068f);
                     Primitive("Casilla_vida", PrimitiveType.Cylinder, bar, place,
-                              new Vector3(.087f, .012f, .087f), inactiveLife);
+                              new Vector3(.025f,.004f,.025f), inactiveLife);
                     var life = GameObject.CreatePrimitive(PrimitiveType.Sphere);
                     life.name = "Vida_" + (i + 1);
                     life.transform.SetParent(bar, false);
-                    life.transform.localPosition = place + Vector3.up * .027f;
-                    life.transform.localScale = new Vector3(.09f, .032f, .09f);
+                    life.transform.localPosition = place + Vector3.up*.008f;
+                    life.transform.localScale = new Vector3(.027f,.012f,.027f);
                     life.GetComponent<Renderer>().sharedMaterial = activeLife[p];
                     lifeTokens[p * 6 + i] = life.transform;
                 }
             }
 
-            var lightObj = new GameObject("Lámpara_sobre_mesa");
-            lightObj.transform.position = new Vector3(0, 3.7f, -.3f);
-            lightObj.transform.LookAt(new Vector3(0, .70f, 0));
-            var light = lightObj.AddComponent<Light>(); light.type = LightType.Spot;
-            light.range = 9; light.spotAngle = 78; light.intensity = 5.2f;
-            light.color = new Color(1, .90f, .78f);
-            Cube("Lámpara_carcasa", new Vector3(0, 3.67f, -.3f), new Vector3(1.3f, .13f, .35f), black);
-            for (int i = -1; i <= 1; i += 2)
+            // Keep the source fluorescents; add soft fills for readable faces and items.
+            for(int p=0;p<2;p++)
             {
-                var side = new GameObject("Luz_roja_ambiente");
-                side.transform.position = new Vector3(i * 3.6f, 2.2f, 0);
-                var point = side.AddComponent<Light>(); point.type = LightType.Point;
-                point.range = 5; point.intensity = .42f; point.color = new Color(1, .20f, .12f);
+                var fill=new GameObject("Relleno_partida_J"+(p+1)).AddComponent<Light>();
+                fill.transform.position=new Vector3(p==0 ? -.6f:.6f,1.9f,p==0 ? -.4f:.4f);
+                fill.type=LightType.Point;fill.range=2.8f;fill.intensity=.35f;
+                fill.color=new Color(.95f,.96f,1f);fill.shadows=LightShadows.None;
             }
-            for (int p = 0; p < 2; p++)
-            {
-                float sign = p == 0 ? -1 : 1;
-                var key = new GameObject("Luz_de_personaje_" + (p + 1));
-                key.transform.position = new Vector3(sign * 1.7f, 2.5f, sign * 1.0f);
-                key.transform.LookAt(new Vector3(0, 1.25f, p == 0 ? -1.48f : 2.35f));
-                var spot = key.AddComponent<Light>(); spot.type = LightType.Spot;
-                spot.range = 5; spot.spotAngle = 70; spot.intensity = 1.6f;
-                spot.color = p == 0 ? new Color(.62f, .76f, .83f) : new Color(1, .55f, .39f);
-                var objectsLight = new GameObject("Luz_de_objetos_" + (p + 1));
-                objectsLight.transform.position = new Vector3(0, 1.65f, sign * 1.3f);
-                var point = objectsLight.AddComponent<Light>(); point.type = LightType.Point;
-                point.range = 3.4f; point.intensity = 1.2f;
-                point.color = new Color(1, .94f, .83f);
-            }
-            var fill = new GameObject("Luz_de_relleno_frontal");
-            fill.transform.position = new Vector3(0, 2.65f, -2.15f);
-            fill.transform.LookAt(new Vector3(0, .9f, 0));
-            var fillSpot = fill.AddComponent<Light>(); fillSpot.type = LightType.Spot;
-            fillSpot.range = 6f; fillSpot.spotAngle = 95f; fillSpot.intensity = 1.35f;
-            fillSpot.color = new Color(.73f, .84f, 1f);
-            var tankLight = new GameObject("Luz_del_tanque");
-            tankLight.transform.position = new Vector3(-.7f, 2.65f, 1.65f);
-            tankLight.transform.LookAt(new Vector3(0, 1.05f, 2.35f));
-            var tankSpot = tankLight.AddComponent<Light>();
-            tankSpot.type = LightType.Spot;
-            tankSpot.range = 4.2f; tankSpot.spotAngle = 55f; tankSpot.intensity = 2.15f;
-            tankSpot.color = new Color(.80f, .89f, 1f);
-            tankSpot.shadows = LightShadows.None;
-            var tankFill = new GameObject("Relleno_del_tanque");
-            tankFill.transform.position = new Vector3(0, 2.00f, 2.55f);
-            var tankPoint = tankFill.AddComponent<Light>();
-            tankPoint.type = LightType.Point; tankPoint.range = 1.9f; tankPoint.intensity = 2.2f;
-            tankPoint.color = new Color(.85f, .90f, 1f); tankPoint.shadows = LightShadows.None;
-
             var systems = new GameObject("Sistemas");
             var audio = systems.AddComponent<GameAudio>();
             audio.gameMusic = FindClip("Piano Black");
-            audio.alternateGameMusic = FindClip("Blade x Into The Void");
+            audio.endingMusic = FindClip("Liquid Smooth (Lumatone Version)");
             audio.shotLive = FindClip("DisparoRealCorto");
             audio.shotBlank = FindClip("Disparo Falso"); audio.click = FindClip("button01");
             audio.item = FindClip("Clic03"); audio.reload = FindClip("button04"); audio.hurt = FindClip("Latidos");
             var view = systems.AddComponent<TableView>();
             view.gun = gun; view.gunModel = gunPrefab != null ? gunVisual : null;
-            view.players = figures; view.firstPersonArms = ownArms.transform; view.muzzleFlash = flashObj.transform;
+            view.raul = figures[1].GetComponent<RaulAnimation>();
+            view.raul.opponent = figures[0];
+            view.guille = figures[0].GetComponent<RaulAnimation>();
+            view.guille.opponent = figures[1];
+            var raulFlash = UnityEngine.Object.Instantiate(flashObj, figures[1]);
+            raulFlash.name = "Fogonazo_Raul";
+            raulFlash.transform.localPosition = Vector3.zero;
+            raulFlash.transform.localRotation = Quaternion.identity;
+            raulFlash.transform.localScale = Vector3.one * .55f;
+            view.raul.flash = raulFlash.transform;
+            view.raul.flashLight = raulFlash.GetComponent<Light>();
+            view.raul.SetFlash(false);
+            view.raul.Sample(1);
+            var guilleFlash = UnityEngine.Object.Instantiate(flashObj, figures[0]);
+            guilleFlash.name = "Fogonazo_Guille";
+            guilleFlash.transform.localPosition = Vector3.zero;
+            guilleFlash.transform.localRotation = Quaternion.identity;
+            guilleFlash.transform.localScale = Vector3.one * .55f;
+            view.guille.flash = guilleFlash.transform;
+            view.guille.flashLight = guilleFlash.GetComponent<Light>();
+            view.guille.SetFlash(false);
+            view.guille.Sample(1);
+            view.firstPersonRaulArms = raulArms;
+            view.players = figures; view.firstPersonArms = guilleArms; view.muzzleFlash = flashObj.transform;
             view.flashLight = flashLight; view.bulletProps = rounds; view.tableCamera = cam;
             view.selfHitOverlay = selfHitOverlay;
             view.liveShellMaterial = TexturedMat("BalaRealRoja", "Bullet_9mm_low_DefaultMaterial_BaseColor.png", new Color(.98f, .28f, .20f));
@@ -412,12 +414,12 @@ namespace Lacetania.Editor
             view.blankShellMaterial.SetFloat("_Metallic", .36f);
             view.seats = seats; view.itemSlots = slots; view.cameraRig = cameraRig;
             view.lifeTokens = lifeTokens; view.lifeBars = lifeBars;
-            view.itemModels = new[] { FindModel("syringe.fbx"), FindModel("White Monster color mm.obj"), FindModel("Handcuffs.obj"),
+            view.itemModels = new[] { (GameObject)null, FindModel("White Monster color mm.obj"), FindModel("Handcuffs.obj"),
                                       FindModel("lupa-sketchfab.fbx"), FindModel("pillbottle.fbx"), FindModel("CP.obj"),
                                       AssetDatabase.LoadAssetAtPath<GameObject>(Root + "/Prefabs/Cigarrillo.prefab") };
             view.itemMaterials = new[]
             {
-                TexturedMat("Objeto_Adrenalina", "syringeColor.png", Color.white),
+                null,
                 TexturedMat("Objeto_Bebida", "White Monster color mm_1.jpeg", Color.white),
                 TexturedMat("Objeto_Esposas", "gltf_embedded_0.png", Color.white),
                 Mat("Objeto_Lupa", new Color(.16f, .17f, .17f)),
@@ -436,6 +438,13 @@ namespace Lacetania.Editor
             view.jointTipMaterial = Mat("PorroPunta", new Color(.13f, .25f, .10f));
             var screen = systems.AddComponent<GameScreen>(); screen.audioManager = audio; screen.tableView = view;
             CinematicEffects.Configure(view);
+            RetroLook.Apply(cam, tableOrigin);
+            TeacherDeskLook.Apply(view);
+            ItemAnimationImport.Configure(view);
+            CharacterSelectionSetup.Configure(view);
+            FinalRoomBuilder.Configure();
+            PrefabUtility.SaveAsPrefabAsset(figures[0].gameObject,
+                "Assets/Juego/Models/Personajes/Guille/Guille_Final.prefab");
             EditorSceneManager.SaveScene(scene, Root + "/Scenes/Juego.unity");
         }
 
@@ -553,72 +562,6 @@ namespace Lacetania.Editor
             else mat.mainTexture = texture;
             EditorUtility.SetDirty(mat);
             return mat;
-        }
-
-        private static Material[] TankMaterials()
-        {
-            string[] parts = { "Detalles", "Modulos", "T34" };
-            var result = new Material[parts.Length];
-            for (int i = 0; i < parts.Length; i++)
-            {
-                string prefix = "T34_85_low_T_" + parts[i] + ".001_";
-                var material = TexturedMat("Tanque_" + parts[i], prefix + "BaseColor.jpeg", Color.white);
-                material.SetFloat("_Metallic", .30f);
-                material.SetFloat("_Smoothness", .25f);
-                foreach (var guid in AssetDatabase.FindAssets("t:Texture2D", new[] { Root + "/Models/Personajes/T34" }))
-                {
-                    string path = AssetDatabase.GUIDToAssetPath(guid);
-                    if (!Path.GetFileName(path).Equals(prefix + "Normal.jpeg", StringComparison.OrdinalIgnoreCase)) continue;
-                    if (AssetImporter.GetAtPath(path) is TextureImporter importer && importer.textureType != TextureImporterType.NormalMap)
-                    {
-                        importer.textureType = TextureImporterType.NormalMap;
-                        importer.SaveAndReimport();
-                    }
-                    material.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(path));
-                    material.EnableKeyword("_NORMALMAP");
-                    break;
-                }
-                EditorUtility.SetDirty(material);
-                result[i] = material;
-            }
-            return result;
-        }
-
-        private static Transform FigureFromModel(string name, Vector3 at, GameObject model,
-                                                 float largestDimension, float yaw, Material[] materials,
-                                                 Vector3 shape)
-        {
-            if (model == null) throw new Exception("Falta el modelo suministrado para " + name);
-            var root = new GameObject(name).transform;
-            root.position = at;
-            var instance = (GameObject)PrefabUtility.InstantiatePrefab(model);
-            instance.transform.SetParent(root, false);
-            instance.transform.localRotation = Quaternion.Euler(0, yaw, 0);
-            foreach (var camera in instance.GetComponentsInChildren<Camera>(true)) camera.enabled = false;
-            foreach (var light in instance.GetComponentsInChildren<Light>(true)) light.enabled = false;
-            foreach (var collider in instance.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(collider);
-            var renderers = instance.GetComponentsInChildren<Renderer>(true);
-            if (renderers.Length == 0) throw new Exception("El modelo " + name + " no tiene mallas visibles");
-            Bounds bounds = renderers[0].bounds;
-            foreach (var renderer in renderers) bounds.Encapsulate(renderer.bounds);
-            instance.transform.localScale *= largestDimension / Mathf.Max(bounds.size.x, bounds.size.y, bounds.size.z);
-            instance.transform.localScale = Vector3.Scale(instance.transform.localScale, shape);
-            bounds = renderers[0].bounds;
-            foreach (var renderer in renderers) bounds.Encapsulate(renderer.bounds);
-            instance.transform.position += new Vector3(at.x - bounds.center.x, at.y + .035f - bounds.min.y,
-                                                        at.z - bounds.center.z);
-            foreach (var renderer in renderers)
-            {
-                var assigned = renderer.sharedMaterials;
-                for (int i = 0; i < assigned.Length; i++) assigned[i] = materials[Mathf.Min(i, materials.Length - 1)];
-                renderer.sharedMaterials = assigned;
-                renderer.shadowCastingMode = name.Contains("T34") ? ShadowCastingMode.Off : ShadowCastingMode.On;
-            }
-            var hit = root.gameObject.AddComponent<BoxCollider>();
-            hit.center = name.Contains("T34") ? new Vector3(0, .80f, 0) : new Vector3(0, 1.10f, -.10f);
-            hit.size = name.Contains("T34") ? new Vector3(1.45f, 1.60f, 1.84f) : new Vector3(.92f, 2.25f, .45f);
-            if (name.Contains("Hinata")) root.gameObject.AddComponent<HinataIdleAnimation>().visual = instance.transform;
-            return root;
         }
 
         private static void BuildCigarettePrefab()

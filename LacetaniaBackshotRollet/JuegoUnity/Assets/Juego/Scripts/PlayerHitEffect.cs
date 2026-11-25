@@ -3,96 +3,104 @@ using UnityEngine;
 
 namespace Lacetania.Roulette
 {
-    // Caída, descarga y recuperación del personaje alcanzado por una bala real.
     public sealed class PlayerHitEffect : MonoBehaviour
     {
         public Material sparkMaterial;
         public bool isVehicle;
-        private Vector3 restPosition;
-        private Quaternion restRotation;
+        public Transform chair;
+        public DefibrillatorSequence defibrillator;
+        private Vector3 restPosition, chairPosition, pivot;
+        private Quaternion restRotation, chairRotation;
+        public bool Collapsed { get; private set; }
 
         private void Awake()
         {
-            restPosition = transform.localPosition;
-            restRotation = transform.localRotation;
+            restPosition = transform.position;
+            restRotation = transform.rotation;
+            if (chair == null) return;
+            chairPosition = chair.position;
+            chairRotation = chair.rotation;
+            // Rear feet form the common pivot. Body and chair keep their relative pose.
+            pivot = chairPosition + Vector3.forward * (Mathf.Sign(restPosition.z) * .20f);
         }
 
         public void ResetPose()
         {
-            transform.SetLocalPositionAndRotation(restPosition, restRotation);
+            StopAllCoroutines();
+            Collapsed = false;
+            transform.SetPositionAndRotation(restPosition, restRotation);
+            if (chair != null) chair.SetPositionAndRotation(chairPosition, chairRotation);
+            if (defibrillator != null) defibrillator.ResetSequence();
         }
 
-        public IEnumerator Play(bool survives)
+        private void Pose(float angle)
         {
-            Vector3 fallen = restPosition + Vector3.down * (isVehicle ? .10f : .42f) +
-                             Vector3.forward * (Mathf.Sign(restPosition.z) * (isVehicle ? .08f : .24f));
-            Quaternion fallenRotation = restRotation * Quaternion.Euler(Mathf.Sign(restPosition.z) *
-                                                                         (isVehicle ? 14f : 52f), 0, 0);
-            for (float elapsed = 0; elapsed < .32f; elapsed += Time.deltaTime)
+            Quaternion tilt = Quaternion.Euler(Mathf.Sign(restPosition.z) * angle, 0, 0);
+            transform.SetPositionAndRotation(pivot + tilt * (restPosition - pivot), tilt * restRotation);
+            if (chair != null)
+                chair.SetPositionAndRotation(pivot + tilt * (chairPosition - pivot), tilt * chairRotation);
+        }
+
+        internal IEnumerator Play(bool survives, RoomLighting room, System.Action<float> relax = null,
+            System.Action<float> recoverCamera = null)
+        {
+            const float dark = .40f;
+            const float restTilt = 7.5f;
+            var actor = GetComponent<RaulAnimation>();
+            for (float elapsed = 0; elapsed < .49f; elapsed += Time.deltaTime)
             {
-                float t = Mathf.SmoothStep(0, 1, elapsed / .32f);
-                transform.SetLocalPositionAndRotation(Vector3.Lerp(restPosition, fallen, t),
-                    Quaternion.Slerp(restRotation, fallenRotation, t));
+                // A sharp impulse followed by the weight settling into the chair.
+                float rise = Mathf.SmoothStep(0, 1, Mathf.Clamp01(elapsed / .13f));
+                float settle = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.13f, .49f, elapsed));
+                Pose(Mathf.Lerp(0, 12f, rise) - (12f - restTilt) * settle);
+                relax?.Invoke(Mathf.SmoothStep(0, 1, elapsed / .49f));
+                room.SetLevel(Mathf.Lerp(1, dark, Mathf.SmoothStep(0, 1, elapsed / .72f)));
                 yield return null;
             }
-            transform.SetLocalPositionAndRotation(fallen, fallenRotation);
-            yield return new WaitForSeconds(.25f);
-
-            var discharge = new GameObject("Descarga_reanimacion").transform;
-            discharge.SetParent(transform, false);
-            var light = discharge.gameObject.AddComponent<Light>();
-            light.type = LightType.Point;
-            light.color = new Color(.28f, .80f, 1f);
-            light.range = 1.6f;
-            light.intensity = 0;
-            light.shadows = LightShadows.None;
-            discharge.localPosition = new Vector3(0, isVehicle ? .43f : .75f, 0);
-            var bolts = new LineRenderer[4];
-            for (int i = 0; i < bolts.Length; i++)
+            Pose(restTilt);
+            relax?.Invoke(1);
+            var limp = actor != null ? actor.PrepareLimpPose() : null;
+            for (float elapsed = 0; elapsed < .50f; elapsed += Time.deltaTime)
             {
-                var bolt = new GameObject("Arco_electrico_" + (i + 1)).AddComponent<LineRenderer>();
-                bolt.transform.SetParent(discharge, false);
-                bolt.useWorldSpace = false;
-                bolt.positionCount = 5;
-                bolt.startWidth = .018f;
-                bolt.endWidth = .007f;
-                bolt.numCapVertices = 2;
-                bolt.sharedMaterial = sparkMaterial;
-                bolt.startColor = new Color(.56f, .94f, 1f);
-                bolt.endColor = new Color(.08f, .57f, 1f);
-                bolts[i] = bolt;
-            }
-
-            for (float elapsed = 0; elapsed < .47f; elapsed += Time.deltaTime)
-            {
-                float fade = Mathf.Sin(Mathf.PI * elapsed / .47f);
-                light.intensity = Mathf.Max(0, fade * (2.0f + .6f * Mathf.Sin(elapsed * 72f)));
-                transform.localPosition = fallen + Vector3.right * (Mathf.Sin(elapsed * 68f) * .025f * fade);
-                for (int i = 0; i < bolts.Length; i++)
-                {
-                    float a = (i + elapsed * 5f) * Mathf.PI * .5f;
-                    for (int point = 0; point < 5; point++)
-                    {
-                        float h = -.48f + point * .24f;
-                        float wiggle = point == 0 || point == 4 ? 0 : Random.Range(-.13f, .13f);
-                        bolts[i].SetPosition(point, new Vector3(Mathf.Cos(a) * (.30f + wiggle), h,
-                            Mathf.Sin(a) * (.24f + wiggle)));
-                    }
-                }
+                limp?.Invoke(Mathf.SmoothStep(0, 1, elapsed / .50f) * .85f);
+                room.SetLevel(Mathf.Lerp(1, dark, Mathf.SmoothStep(0, 1, Mathf.Clamp01((elapsed + .49f) / .72f))));
                 yield return null;
             }
-            Destroy(discharge.gameObject);
-            transform.SetLocalPositionAndRotation(fallen, fallenRotation);
-            if (!survives) yield break;
-
-            for (float elapsed = 0; elapsed < .48f; elapsed += Time.deltaTime)
+            limp?.Invoke(.85f);
+            room.SetLevel(dark);
+            if (defibrillator != null)
             {
-                float t = Mathf.SmoothStep(0, 1, elapsed / .48f);
-                transform.SetLocalPositionAndRotation(Vector3.Lerp(fallen, restPosition, t),
-                    Quaternion.Slerp(fallenRotation, restRotation, t));
+                yield return defibrillator.Deploy();
+                defibrillator.BeginDischarge();
+            }
+            const float recovery = 1.16f;
+            if (survives) recoverCamera?.Invoke(recovery);
+            for (float elapsed = 0; elapsed < .30f; elapsed += Time.deltaTime)
+            {
+                float envelope = Mathf.Sin(Mathf.PI * elapsed / .30f);
+                float pulse = envelope * (.72f + .28f * Mathf.Sin(elapsed * 45f));
+                Pose(restTilt + 2.5f * pulse);
+                limp?.Invoke(.85f - .48f * pulse);
+                if (defibrillator != null) defibrillator.HoldContact(pulse);
+                room.SetLevel(Mathf.Lerp(dark, survives ? 1f : .64f, Mathf.SmoothStep(0, 1, elapsed / recovery)));
                 yield return null;
             }
-            ResetPose();
+            Pose(restTilt);
+            limp?.Invoke(.85f);
+            var retract = defibrillator != null ? defibrillator.Retract() : null;
+            for (float elapsed = .30f; elapsed < recovery; elapsed += Time.deltaTime)
+            {
+                if (retract != null && !retract.MoveNext()) retract = null;
+                float weight = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(.30f, recovery, elapsed));
+                Pose(Mathf.Lerp(restTilt, survives ? 0 : restTilt, weight));
+                limp?.Invoke(Mathf.Lerp(.85f, survives ? 0 : 1, weight));
+                room.SetLevel(Mathf.Lerp(dark, survives ? 1f : .64f, Mathf.SmoothStep(0, 1, elapsed / recovery)));
+                yield return null;
+            }
+            room.SetLevel(survives ? 1 : .64f);
+            limp?.Invoke(survives ? 0 : 1);
+            Collapsed = !survives;
+            if (survives) ResetPose();
         }
     }
 }

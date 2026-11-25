@@ -62,9 +62,16 @@ namespace Lacetania.Roulette
         public void LoadMagazine()
         {
             magazine.Clear();
-            int count = UnityEngine.Random.Range(4, 9);
-            liveLoaded = UnityEngine.Random.Range(1, count);
-            blankLoaded = count - liveLoaded;
+            if (UnityEngine.Random.value < .15f)
+            {
+                liveLoaded = UnityEngine.Random.Range(0, 2) == 0 ? 2 : 4;
+                blankLoaded = 6 - liveLoaded;
+            }
+            else
+            {
+                liveLoaded = UnityEngine.Random.Range(1, 5);
+                blankLoaded = liveLoaded;
+            }
             for (int i = 0; i < liveLoaded; i++) magazine.Add(Shell.Live);
             for (int i = 0; i < blankLoaded; i++) magazine.Add(Shell.Blank);
             for (int i = magazine.Count - 1; i > 0; i--)
@@ -74,9 +81,11 @@ namespace Lacetania.Roulette
             }
             loadNumber++;
             awaitingReload = false;
-            for (int p = 0; p < 2; p++)
-                for (int i = 0; i < 2 && players[p].items.Count < 8; i++)
-                    players[p].items.Add((ItemKind)UnityEngine.Random.Range(0, 7));
+            if (round > 1)
+                for (int p = 0; p < 2; p++)
+                    for (int i = 0; i < 2 && players[p].items.Count < 8; i++)
+                        // Keep legacy enum values stable; adrenaline is retired.
+                        players[p].items.Add((ItemKind)UnityEngine.Random.Range(1, 7));
             message = $"RECARGA: {liveLoaded} reales y {blankLoaded} de fogueo. Orden desconocido.";
         }
 
@@ -92,8 +101,15 @@ namespace Lacetania.Roulette
             if (players[target].health == 0) { EndRound(currentPlayer == target ? Other : currentPlayer); return true; }
             // Un fogueo a uno mismo conserva el turno; los demás disparos lo ceden.
             if (!atSelf || lastDamage) PassTurn();
-            if (magazine.Count == 0) awaitingReload = true;
+            CheckReload();
             return true;
+        }
+
+        private void CheckReload()
+        {
+            // A charge ends as soon as it contains no live rounds, even when
+            // blank rounds are still physically left in the magazine.
+            awaitingReload=!magazine.Contains(Shell.Live);
         }
 
         public void PassTurn()
@@ -122,7 +138,7 @@ namespace Lacetania.Roulette
                 case ItemKind.Bebida:
                     var ejected = magazine[0]; magazine.RemoveAt(0);
                     message = $"Jugador {currentPlayer + 1} expulsa una bala: " + (ejected == Shell.Live ? "REAL." : "FOGUEO.");
-                    if (magazine.Count == 0) awaitingReload = true;
+                    CheckReload();
                     break;
                 case ItemKind.Esposas:
                     skipNext[Other] = true; cuffUsedThisTurn = true;

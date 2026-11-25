@@ -1,6 +1,3 @@
-// Semestre Final · Diseñado y dirigido por Isaac | MasterMind: idea, dirección artística, decisiones de diseño
-// y contenido original (fotografías, modelo de Raúl, animaciones y sonidos elegidos por él). Implementado con
-// asistencia de IA (Claude) siguiendo sus indicaciones. Autoría completa: Docs/AUTORIA.md.
 using System;
 using System.IO;
 using System.Linq;
@@ -118,45 +115,29 @@ namespace SemestreFinal.Editor
             EditorApplication.update += CaptureStep;
         }
 
-        private static double startTime = -1, stepTime;
-        private static int step, stepFrame;
+        private static double startTime = -1;
+        private static int shot;
 
         private static void CaptureStep()
         {
             if (!EditorApplication.isPlaying) return;
-            double now = EditorApplication.timeSinceStartup;
-            if (startTime < 0) startTime = stepTime = now;
-
+            if (startTime < 0) startTime = EditorApplication.timeSinceStartup;
+            double t = EditorApplication.timeSinceStartup - startTime;
             var controller = UnityEngine.Object.FindAnyObjectByType<MenuController>();
-            var rig = UnityEngine.Object.FindAnyObjectByType<MenuCameraRig>();
             string tag = SessionState.GetString(CaptureTagKey, "captura");
 
-            // Se espera a que la cámara termine de moverse y a unos fotogramas más (no a un tiempo fijo):
-            // al cargar, la compilación de shaders puede frenar los primeros fotogramas.
-            bool settled = rig != null && !rig.IsBlending && Time.frameCount - stepFrame > 45 && now - stepTime > 1.5;
-
-            if (now - startTime > 180) { Debug.LogError("[Instituto] Capturas: tiempo agotado."); Finish(); return; }
-            if (!settled) return;
-
-            switch (step)
+            // 0: tablón (JUGAR seleccionado) · 1: tras confirmar JUGAR · 2: AJUSTES (pizarra) · fin.
+            if (shot == 0 && t > 3.0) { Shoot($"{tag}_1_tablon"); controller.Confirm(controller.Selected); shot++; }
+            else if (shot == 1 && t > 6.0) { Shoot($"{tag}_2_jugar"); controller.ReturnHome(); shot++; }
+            else if (shot == 2 && t > 8.5) { controller.Select(2, instant: true); shot++; }
+            else if (shot == 3 && t > 9.5) { Shoot($"{tag}_3_tablon_ajustes"); controller.Confirm(controller.Selected); shot++; }
+            else if (shot == 4 && t > 12.5)
             {
-                // JUGAR ya no se confirma aquí: carga la escena del aula (PlayLauncher) y se acabarían las capturas.
-                case 0: Shoot($"{tag}_1_tablon"); controller.Select(1, instant: true); break; // AJUSTES es la segunda opción.
-                case 1: Shoot($"{tag}_3_tablon_ajustes"); controller.Confirm(controller.Selected); break;
-                case 2: Shoot($"{tag}_4_ajustes"); controller.ReturnHome(); break;
-                case 3: controller.Select(2, instant: true); controller.Confirm(controller.Selected); break; // CRÉDITOS.
-                default: Shoot($"{tag}_5_creditos"); Finish(); return;
+                Shoot($"{tag}_4_ajustes");
+                SessionState.SetBool(CaptureKey, false);
+                EditorApplication.update -= CaptureStep;
+                EditorApplication.Exit(0);
             }
-            step++;
-            stepFrame = Time.frameCount;
-            stepTime = now;
-        }
-
-        private static void Finish()
-        {
-            SessionState.SetBool(CaptureKey, false);
-            EditorApplication.update -= CaptureStep;
-            EditorApplication.Exit(0);
         }
 
         private static void Shoot(string name)

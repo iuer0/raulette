@@ -1,6 +1,3 @@
-// Semestre Final · Diseñado y dirigido por Isaac | MasterMind: idea, dirección artística, decisiones de diseño
-// y contenido original (fotografías, modelo de Raúl, animaciones y sonidos elegidos por él). Implementado con
-// asistencia de IA (Claude) siguiendo sus indicaciones. Autoría completa: Docs/AUTORIA.md.
 using System;
 using System.Collections;
 using System.Collections.Generic;
@@ -48,6 +45,18 @@ namespace SemestreFinal.Menu
         public event Action<MenuOption> OptionConfirmed;
 
         public MenuOption Selected => index >= 0 && index < options.Count ? options[index] : null;
+        public bool IsAtDestination => atDestination;
+        public bool IsCameraMoving => cameraRig != null && cameraRig.IsBlending;
+        public bool InputBlocked { get; set; }
+        public bool IsQuitting => quitting;
+        public bool DeferPlayEntrance { get; set; }
+        public bool PaperPresentation { get; set; }
+        public void SelectOption(MenuOption option) => Select(options.IndexOf(option));
+
+        public void SetEffectsVolume(float volume)
+        {
+            if (sfxSource != null) sfxSource.volume = volume;
+        }
 
         private int index = -1;
         private bool atDestination;
@@ -70,7 +79,7 @@ namespace SemestreFinal.Menu
 
         private void Update()
         {
-            if (quitting || options.Count == 0) return;
+            if (InputBlocked || quitting || options.Count == 0) return;
             if (cameraRig != null && cameraRig.IsBlending) return;
 
             if (atDestination)
@@ -82,9 +91,9 @@ namespace SemestreFinal.Menu
             int direction = ReadNavigation();
             if (direction != 0) Select((index + direction + options.Count) % options.Count);
 
-            HandlePointer();
+            if (!PaperPresentation) HandlePointer();
 
-            if (SubmitPressed()) Confirm(options[index]);
+            if (!atDestination && !quitting && SubmitPressed()) Confirm(options[index]);
         }
 
         public void Select(int newIndex, bool instant = false)
@@ -100,9 +109,11 @@ namespace SemestreFinal.Menu
 
         public void Confirm(MenuOption option)
         {
+            if (InputBlocked || quitting) return;
             option.Confirm();
             if (sfxSource != null && confirmClip != null) sfxSource.PlayOneShot(confirmClip);
             OptionConfirmed?.Invoke(option);
+            if (option.OptionKind == MenuOption.Kind.Play && DeferPlayEntrance) return;
 
             if (option.OptionKind == MenuOption.Kind.Quit)
             {
@@ -110,11 +121,24 @@ namespace SemestreFinal.Menu
                 return;
             }
 
+            BeginPlayEntrance(option);
+        }
+
+        public void BeginPlayEntrance(MenuOption option)
+        {
+            if (PaperPresentation && cameraRig != null)
+            {
+                atDestination=true;
+                var home=cameraRig.HomePose;
+                cameraRig.BlendTo(new Pose(home.position+home.rotation*Vector3.forward*.16f,home.rotation));
+                return;
+            }
             if (option.CameraDestination != null && cameraRig != null)
             {
                 atDestination = true;
                 if (aro != null) aro.SetState(AroHorario.State.Hidden);
-                cameraRig.BlendTo(option.CameraDestination);
+                if (option.OptionKind == MenuOption.Kind.Credits) cameraRig.BlendTo(option.PaperCloseUp());
+                else cameraRig.BlendTo(option.CameraDestination);
             }
         }
 
@@ -129,8 +153,14 @@ namespace SemestreFinal.Menu
         private IEnumerator QuitRoutine(MenuOption option)
         {
             quitting = true;
+            InputBlocked = true;
             if (aro != null) aro.SetState(AroHorario.State.Hidden);
-            if (option.CameraDestination != null && cameraRig != null) cameraRig.BlendTo(option.CameraDestination);
+            if (PaperPresentation && cameraRig != null)
+            {
+                var home=cameraRig.HomePose;
+                cameraRig.BlendTo(new Pose(home.position+home.rotation*Vector3.forward*.12f,home.rotation));
+            }
+            else if (option.CameraDestination != null && cameraRig != null) cameraRig.BlendTo(option.CameraDestination);
 
             yield return new WaitForSecondsRealtime(quitDelay * 0.6f);
             if (exitLight != null) exitLight.SetMode(FluorescentFlicker.Mode.Dead);
