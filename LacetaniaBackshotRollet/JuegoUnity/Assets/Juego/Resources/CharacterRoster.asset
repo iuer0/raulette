@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 84dbdea3a74e32349b7223193a5c7118, type: 3}
+  m_Name: CharacterRoster
+  m_EditorClassIdentifier: 
+  characters:
+  - id: guille
+    displayName: Guille
+    portrait: {fileID: 2800000, guid: a67153b56b4037d46ad868c10363dce9, type: 3}
+  - id: raul
+    displayName: "Ra\xFAl"
+    portrait: {fileID: 2800000, guid: c0914951efa9a984c858add2014b5ed0, type: 3}
+  - id: joan_ramon
+    displayName: Joan Ramon
+    portrait: {fileID: 2800000, guid: 35968a1e0cef28047b3d436ce7e2747c, type: 3}
+  - id: albert
+    displayName: Albert
+    portrait: {fileID: 2800000, guid: 7ea02c994331d0b428595ac85d85cdaa, type: 3}

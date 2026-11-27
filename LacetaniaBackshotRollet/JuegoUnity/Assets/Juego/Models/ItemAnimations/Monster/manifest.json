@@ -1,0 +1,19 @@
+{
+  "key": "Monster",
+  "fps": 24,
+  "frames": 168,
+  "materials": [
+    {
+      "name": "Item_Monster_0",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "metallic": 0.0,
+      "roughness": 0.0,
+      "texture": "existing-monster"
+    }
+  ]
+}
