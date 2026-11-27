@@ -305,6 +305,7 @@ A partir de aquí, lo que queda son **mejoras**:
 - [ ] **Lupa:** el personaje no coge el arma.
 - [ ] **Esposas:** arreglar la animación.
 - [ ] **Teléfono:** animar el objeto.
+- [ ] **Mechero:** tras fumarse el cigarro, el mechero se queda en la mano del personaje. Arreglar el bug.
 
 ### Partida y experiencia de juego
 
@@ -312,6 +313,8 @@ A partir de aquí, lo que queda son **mejoras**:
 - [ ] **Final de partida:** cuando acierta la bala que termina la partida, que la pantalla se ponga en negro un momento y después se vea el modelo perdedor muerto.
 - [ ] **Tutorial animado** en lugar del tutorial de texto.
 - [ ] Valorar un **modo contra la CPU**.
+- [ ] Añadir un **objeto nuevo** que, si la siguiente bala es real, haga **2 de daño**.
+- [ ] Añadir **pequeñas animaciones o feedbacks** al recibir objetos, para que no pasen desapercibidos.
 - [ ] Añadir a los miembros del **equipo de desarrollo como personajes jugables**.
 - [ ] Valorar **suavizar las transiciones entre músicas**.
 - [ ] Valorar que las **frases que explican los eventos** salgan en la **esquina inferior izquierda**, como si fueran logs.
