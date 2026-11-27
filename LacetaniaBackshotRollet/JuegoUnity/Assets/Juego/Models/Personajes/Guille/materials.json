@@ -1,0 +1,147 @@
+{
+  "materials": [
+    {
+      "name": "Cabeza Seca",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "texture": "Guille_0.png",
+      "roughness": 0.5,
+      "metallic": 0.0,
+      "clampTexture": false
+    },
+    {
+      "name": "Material.001",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "texture": "Guille_1.png",
+      "roughness": 0.5,
+      "metallic": 0.0,
+      "clampTexture": false
+    },
+    {
+      "name": "Ropa_Camiseta",
+      "color": [
+        0.00802319310605526,
+        0.00802319310605526,
+        0.009134058840572834,
+        1.0
+      ],
+      "texture": "",
+      "roughness": 0.8999999761581421,
+      "metallic": 0.0,
+      "clampTexture": false
+    },
+    {
+      "name": "Ropa_Chandal",
+      "color": [
+        0.010960093699395657,
+        0.012286487966775894,
+        0.016807375475764275,
+        1.0
+      ],
+      "texture": "",
+      "roughness": 0.949999988079071,
+      "metallic": 0.0,
+      "clampTexture": false
+    },
+    {
+      "name": "Ropa_Zapatillas",
+      "color": [
+        0.7758222222328186,
+        0.7605245113372803,
+        0.715693473815918,
+        1.0
+      ],
+      "texture": "",
+      "roughness": 0.550000011920929,
+      "metallic": 0.0,
+      "clampTexture": false
+    },
+    {
+      "name": "Ropa_Suela",
+      "color": [
+        0.5840784311294556,
+        0.5583403706550598,
+        0.5028864741325378,
+        1.0
+      ],
+      "texture": "",
+      "roughness": 0.699999988079071,
+      "metallic": 0.0,
+      "clampTexture": false
+    },
+    {
+      "name": "Piel_Cuerpo",
+      "color": [
+        0.47514164447784424,
+        0.20335257053375244,
+        0.10373559594154358,
+        1.0
+      ],
+      "texture": "",
+      "roughness": 0.6000000238418579,
+      "metallic": 0.0,
+      "clampTexture": false
+    },
+    {
+      "name": "Material.002",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "texture": "Guille_7.png",
+      "roughness": 0.5,
+      "metallic": 0.0,
+      "clampTexture": false
+    },
+    {
+      "name": "Nuca_NuevoColor",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "texture": "Guille_8.png",
+      "roughness": 0.5,
+      "metallic": 0.0,
+      "clampTexture": false
+    },
+    {
+      "name": "Material.004",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "texture": "Guille_9.png",
+      "roughness": 1.0,
+      "metallic": 0.0,
+      "clampTexture": false
+    },
+    {
+      "name": "Logo_Pierna",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "texture": "Guille_10.png",
+      "roughness": 1.0,
+      "metallic": 0.0,
+      "clampTexture": true
+    }
+  ]
+}
