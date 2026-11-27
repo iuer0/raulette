@@ -313,6 +313,7 @@ A partir de aquí, lo que queda son **mejoras**:
 - [ ] Valorar un **modo contra la CPU**.
 - [ ] Añadir a los miembros del **equipo de desarrollo como personajes jugables**.
 - [ ] Valorar **suavizar las transiciones entre músicas**.
+- [ ] Valorar que las **frases que explican los eventos** salgan en la **esquina inferior izquierda**, como si fueran logs.
 - [ ] Añadir una opción de **volumen general** (control de volumen global en los ajustes).
 
 ### Apartado visual
