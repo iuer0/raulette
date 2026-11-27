@@ -313,6 +313,7 @@ A partir de aquí, lo que queda son **mejoras**:
 - [ ] Valorar un **modo contra la CPU**.
 - [ ] Añadir a los miembros del **equipo de desarrollo como personajes jugables**.
 - [ ] Valorar **suavizar las transiciones entre músicas**.
+- [ ] Añadir una opción de **volumen general** (control de volumen global en los ajustes).
 
 ### Apartado visual
 
@@ -321,6 +322,7 @@ A partir de aquí, lo que queda son **mejoras**:
 - [ ] Actualizar la **mesa**.
 - [ ] Mejorar la **iluminación de las luces de las vidas**.
 - [ ] Valorar **pulir los modelos**.
+- [ ] **Retocar el modelo de Raúl.**
 - [ ] Título del menú: las letras de cartulina del tablón aún ponen **«SEMESTRE FINAL»**. Para que pongan «RAULETTE» hay que cambiar `title` en `SemestreFinal/Editor/MainMenuSceneBuilder.cs` y regenerar la escena (**Semestre Final ▸ Build Main Menu Scene**), lo que borra los cambios hechos a mano en `MainMenu`.
 
 ### Créditos, web y dominio
