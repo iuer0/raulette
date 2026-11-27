@@ -304,6 +304,7 @@ A partir de aquí, lo que queda son **mejoras**:
 - [ ] **Monster:** al usarla no se muestra la bala que revela.
 - [ ] **Lupa:** el personaje no coge el arma.
 - [ ] **Esposas:** arreglar la animación.
+- [ ] **Teléfono:** animar el objeto.
 
 ### Partida y experiencia de juego
 
