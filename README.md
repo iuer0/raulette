@@ -306,6 +306,7 @@ A partir de aquí, lo que queda son **mejoras**:
 - [ ] **Esposas:** arreglar la animación.
 - [ ] **Teléfono:** animar el objeto.
 - [ ] **Mechero:** tras fumarse el cigarro, el mechero se queda en la mano del personaje. Arreglar el bug.
+- [ ] **Botón de salir** al acabar una partida: cierra el juego en lugar de volver al menú principal. Arreglarlo.
 
 ### Partida y experiencia de juego
 
