@@ -1,0 +1,43 @@
+{
+  "key": "Lupa",
+  "fps": 30,
+  "frames": 155,
+  "materials": [
+    {
+      "name": "Item_Lupa_0",
+      "color": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.6636414527893066,
+      "texture": ""
+    },
+    {
+      "name": "Item_Lupa_1",
+      "color": [
+        0.0,
+        0.0,
+        0.0,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.0,
+      "texture": ""
+    },
+    {
+      "name": "Item_Lupa_2",
+      "color": [
+        1.0,
+        1.0,
+        1.0,
+        1.0
+      ],
+      "metallic": 0.0,
+      "roughness": 0.0,
+      "texture": ""
+    }
+  ]
+}

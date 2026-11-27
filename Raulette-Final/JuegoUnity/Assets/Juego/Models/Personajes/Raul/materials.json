@@ -1,0 +1,144 @@
+{
+  "materials": [
+    {
+      "name": "Material",
+      "color": [
+        0.5,
+        0.5,
+        0.5,
+        1
+      ],
+      "texture": ""
+    },
+    {
+      "name": "Textura en cara, no cabeza",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "texture": "Raul_1.png"
+    },
+    {
+      "name": "Cabeza Seca",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "texture": "Raul_2.png"
+    },
+    {
+      "name": "lado derecho",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "texture": "Raul_3.png"
+    },
+    {
+      "name": "Lado izquierdo",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "texture": "Raul_4.png"
+    },
+    {
+      "name": "Atrah",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "texture": "Raul_5.png"
+    },
+    {
+      "name": "VersionFinalRaul",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "texture": "Raul_6.png"
+    },
+    {
+      "name": "Ropa_Camiseta",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "texture": "Raul_7.png"
+    },
+    {
+      "name": "Ropa_Vaqueros",
+      "color": [
+        0.04817182570695877,
+        0.10224173218011856,
+        0.2015562504529953,
+        1.0
+      ],
+      "texture": ""
+    },
+    {
+      "name": "Ropa_Zapatillas",
+      "color": [
+        0.00802319310605526,
+        0.00802319310605526,
+        0.009134058840572834,
+        1.0
+      ],
+      "texture": ""
+    },
+    {
+      "name": "Ropa_Suela",
+      "color": [
+        0.10702310502529144,
+        0.10702310502529144,
+        0.10224173218011856,
+        1.0
+      ],
+      "texture": ""
+    },
+    {
+      "name": "Piel_Cuerpo",
+      "color": [
+        0.5520114302635193,
+        0.32314321398735046,
+        0.23074005544185638,
+        1.0
+      ],
+      "texture": ""
+    },
+    {
+      "name": "Ropa_Munequera",
+      "color": [
+        0.0043914420530200005,
+        0.0043914420530200005,
+        0.005181516520678997,
+        1.0
+      ],
+      "texture": ""
+    },
+    {
+      "name": "Marca Camiseta",
+      "color": [
+        1,
+        1,
+        1,
+        1
+      ],
+      "texture": "Raul_13.png"
+    }
+  ]
+}

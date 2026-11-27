@@ -1,0 +1,16 @@
+RAULETTE 1.0.0 — Windows 64 bits
+
+Extrae toda esta carpeta y abre Raulette.exe.
+Mantén Raulette_Data, MonoBleedingEdge y las DLL junto al ejecutable.
+No copies únicamente el archivo EXE.
+
+El tutorial explica el juego antes de la primera partida.
+Ratón: elegir personaje, objetos y objetivo; otro clic sobre el objetivo dispara.
+Cambiar objetivo: texto de la parte inferior.
+Escape: cancelar selección o regresar al menú según el estado de la partida.
+Mantener Espacio: saltar la introducción de arranque.
+Los ajustes de vídeo y de sonido están en el menú principal.
+Vídeo: resolución, Hz compatibles en pantalla completa, límite de FPS y V-Sync.
+Con V-Sync activado, los FPS se sincronizan con el monitor; se conserva tu límite para cuando lo desactives.
+
+Personajes: Guille, Raúl, Joan Ramon y Albert. Cada jugador elige uno distinto.
