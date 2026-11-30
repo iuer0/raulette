@@ -118,6 +118,7 @@ joanramon-roulette/
 │   ├── Pagina/                   ← fotos y vídeos de la página del proyecto
 │   ├── Capturas/Inicio/          ← capturas de los primeros prototipos
 │   ├── Capturas/QA/              ← capturas de pruebas del juego
+│   ├── Capturas/Final/           ← capturas de la versión final (v1.0.0)
 │   ├── Videos/QA/                ← vídeos de pruebas del juego
 │   └── EmojisDiscord/            ← emojis para el servidor de Discord del equipo
 │
