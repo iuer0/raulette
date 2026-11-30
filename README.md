@@ -56,6 +56,8 @@ Dos jugadores se sientan frente a frente en la **sala de profesores** y se juega
 
 Reglas y controles completos: `LacetaniaBackshotRollet/JuegoUnity/README.md`.
 
+**Idioma:** los textos del juego aparecen a la vez en **catalán y castellano** (no hay selector de idioma).
+
 ---
 
 ## 2. Empezar rápido
