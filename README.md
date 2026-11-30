@@ -13,9 +13,6 @@ Dos jugadores se sientan frente a frente en la **sala de profesores** y se juega
 | **Plataforma** | Windows (PC), teclado/ratón y mando |
 | **Jugadores** | 2, por turnos en el mismo ordenador |
 
-> [!WARNING]
-> **El juego se está volviendo a subir (27/11/2026).** La carpeta `LacetaniaBackshotRollet/` (proyecto de Unity, build y recursos del juego) se ha retirado del repositorio para subir de nuevo el juego completo. Hasta entonces, las secciones 2, 4 y 5.2 describen archivos que todavía no están. La versión anterior sigue en el historial de Git (commit `7bb96b9`).
-
 ---
 
 ## Índice
@@ -57,7 +54,7 @@ Dos jugadores se sientan frente a frente en la **sala de profesores** y se juega
 
 **Controles:** clic en el arma de la mesa y después en el rival o en la cruz de tu lado para disparar · clic en tus objetos para usarlos · **Espacio** para pasar el turno · **Escape** para volver al menú · **R** para la revancha.
 
-Reglas y controles completos: `LacetaniaBackshotRollet/JuegoUnity/README.md` *(se vuelve a subir con el juego)*.
+Reglas y controles completos: `LacetaniaBackshotRollet/JuegoUnity/README.md`.
 
 ---
 
@@ -91,7 +88,7 @@ joanramon-roulette/
 ├── README.md                     ← este archivo
 ├── .gitignore
 │
-├── LacetaniaBackshotRollet/      ← EL JUEGO (proyecto Unity + recursos fuente + build) · ⚠️ retirado el 27/11/2026, pendiente de volver a subir
+├── LacetaniaBackshotRollet/      ← EL JUEGO (proyecto Unity + recursos fuente + build)
 │   ├── JuegoUnity/               ← proyecto de Unity: ábrelo desde aquí
 │   ├── JuegoWindows/             ← build jugable (Raulette.exe)
 │   ├── Modelos/                  ← modelos fuente: arma, balas, objetos de habilidades
@@ -363,7 +360,7 @@ El proyecto de Unity **no se ha movido**, para no romper las rutas de Unity Hub 
 
 **Nombre del juego (24/11/2026):** el juego se llama **Raulette** (antes aparecía como *Última Bala* o *Lacetania Backshot Rollet*). Se ha cambiado en la documentación, los comentarios, el nombre del producto en Unity (`productName`) y el ejecutable (`Raulette.exe`). Las carpetas y los identificadores de código (`SemestreFinal`, menús `Lacetania ▸ …`) no se han tocado.
 
-**Retirada del juego (27/11/2026):** se ha eliminado `LacetaniaBackshotRollet/` para volver a subir el juego completo. Antes se movieron fuera las carpetas que no son del juego: `CapturasQA/` → `Media/Capturas/QA/`, `VideoQA/` → `Media/Videos/QA/` y `EmojisDiscord/` → `Media/EmojisDiscord/`.
+**Retirada y nueva subida del juego (27/11/2026):** se eliminó `LacetaniaBackshotRollet/` para volver a subir el juego completo, y ya está subido de nuevo. Antes se movieron fuera las carpetas que no son del juego: `CapturasQA/` → `Media/Capturas/QA/`, `VideoQA/` → `Media/Videos/QA/` y `EmojisDiscord/` → `Media/EmojisDiscord/`.
 </details>
 
 ---
