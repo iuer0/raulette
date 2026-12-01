@@ -159,12 +159,12 @@ If you find a bug, let the team know what happened and, if you can, include a sc
 
 | Person | Contribution |
 |---|---|
-| **Isaac** (*MasterMind*) | Art direction, main menu, arrival scene, **models of the four characters** and integration |
-| **Ayman** | Lead game developer |
-| **[Bernat](https://github.com/Maxber)** | Lead game developer; organization, coordination and screenshots |
+| **[Isaac](https://github.com/Senor-j)** (*MasterMind*) | Art direction, main menu, arrival scene, **models of the four characters** and integration |
+| **[Ayman](https://github.com/mainnesk)** | Lead game developer |
+| **[Bernat](https://github.com/bernatcasasg-hue)** | Lead game developer; organization, coordination and screenshots |
 | **[iuer0](https://github.com/iuer0)** | Development, **character animations**, **soundtrack** and repository organization |
-| **Manel** | 3D modeling |
-| **César** | Development documentation on a website |
+| **[Manel](https://github.com/jhoanmanelcastillo25-afk)** | 3D modeling |
+| **[César](https://github.com/SrCente)** | Development documentation on a website |
 
 Third-party assets and the details of each contribution are listed in [`Docs/AUTORIA.md`](Docs/AUTORIA.md) (in Spanish).
 
