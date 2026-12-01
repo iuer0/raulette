@@ -24,8 +24,7 @@ Dos jugadores se sientan frente a frente en la **sala de profesores** y se juega
 5. [Flujos de trabajo](#5-flujos-de-trabajo)
 6. [Trabajar con Git en este repositorio](#6-trabajar-con-git-en-este-repositorio)
 7. [Equipo y autoría](#7-equipo-y-autoría)
-8. [Contenido sensible y derechos](#8-contenido-sensible-y-derechos)
-9. [Estado y tareas pendientes](#9-estado-y-tareas-pendientes)
+8. [Estado y tareas pendientes](#8-estado-y-tareas-pendientes)
 
 ---
 
@@ -54,7 +53,7 @@ Dos jugadores se sientan frente a frente en la **sala de profesores** y se juega
 
 **Controles:** clic en el arma de la mesa y después en el rival o en la cruz de tu lado para disparar · clic en tus objetos para usarlos · **Espacio** para pasar el turno · **Escape** para volver al menú · **R** para la revancha.
 
-Reglas y controles completos: `LacetaniaBackshotRollet/JuegoUnity/README.md`.
+Reglas y controles completos: `Raulette-Final/JuegoUnity/README.md`.
 
 **Idioma:** los textos del juego aparecen a la vez en **catalán y castellano** (no hay selector de idioma).
 
@@ -64,13 +63,30 @@ Reglas y controles completos: `LacetaniaBackshotRollet/JuegoUnity/README.md`.
 
 ### Jugar (sin Unity)
 
-Ejecutar **`LacetaniaBackshotRollet/JuegoWindows/Raulette.exe`** (Windows).
-Es la última compilación subida al repositorio; puede ir por detrás del código.
+Es la versión **1.0.0** del juego, compilada para Windows de 64 bits, en `Raulette-Final/JuegoWindows/`.
+
+**1. Descargar solo el juego** (sin el resto del repositorio). Hace falta [Git](https://git-scm.com/downloads) y acceso a GitHub; la carpeta pesa unos 200 MB:
+
+```bash
+git config --global core.longpaths true
+git clone --filter=blob:none --no-checkout https://github.com/iuer0/raulette
+cd raulette
+git sparse-checkout set --cone Raulette-Final/JuegoWindows
+git checkout main
+```
+
+> En **Git Bash** el clon se queda en la carpeta donde ejecutes los comandos. En **MSYS2**, `~` no es tu carpeta de Windows sino `C:\msys64\home\<usuario>`: ejecuta `explorer .` para abrir la carpeta, o clona antes en una ruta de Windows (por ejemplo `cd /c/Juegos`).
+
+**2. Ejecutar** `Raulette-Final/JuegoWindows/Raulette.exe` con doble clic.
+
+- No muevas ni copies solo el `.exe`: tiene que estar junto a `Raulette_Data/`, `MonoBleedingEdge/` y `UnityPlayer.dll`.
+- Si Windows SmartScreen avisa de «aplicación no reconocida», pulsa **Más información ▸ Ejecutar de todas formas** (la build no está firmada).
+- Controles y ajustes de vídeo y sonido: `Raulette-Final/JuegoWindows/LEEME.txt` y §1.
 
 ### Abrir el proyecto en Unity
 
 1. Instalar **Unity 6000.0.84f1** desde Unity Hub (es la versión del equipo; con otra versión Unity reimporta todo y puede romper cosas).
-2. Unity Hub ▸ **Add ▸ Add project from disk** ▸ elegir **`LacetaniaBackshotRollet/JuegoUnity/`**.
+2. Unity Hub ▸ **Add ▸ Add project from disk** ▸ elegir **`Raulette-Final/JuegoUnity/`**. Para bajar solo el proyecto: `git sparse-checkout set --cone Raulette-Final/JuegoUnity` (unos 500 MB).
 3. Pulsar **Play**: empieza siempre en el menú principal.
    - Para probar solo una escena: desmarcar **Semestre Final ▸ Play empieza en el menú** y abrir la escena.
    - La llegada al aula se salta con Espacio, Enter o Escape.
@@ -86,17 +102,13 @@ Blender **5.x** (los `.blend` son de Blender 5.2; con versiones anteriores puede
 ## 3. Estructura del repositorio
 
 ```
-joanramon-roulette/
+raulette/
 ├── README.md                     ← este archivo
 ├── .gitignore
 │
-├── LacetaniaBackshotRollet/      ← EL JUEGO (proyecto Unity + recursos fuente + build)
-│   ├── JuegoUnity/               ← proyecto de Unity: ábrelo desde aquí
-│   ├── JuegoWindows/             ← build jugable (Raulette.exe)
-│   ├── Modelos/                  ← modelos fuente: arma, balas, objetos de habilidades
-│   ├── ModelImports/             ← modelos de terceros importados (y su script de conversión)
-│   ├── Musica/  Sonidos/         ← banda sonora (Marc) y efectos de sonido
-│   ├── Menu/                     ← copia antigua del menú (ver §9)
+├── Raulette-Final/               ← EL JUEGO (versión 1.0.0)
+│   ├── JuegoUnity/               ← proyecto de Unity: ábrelo desde aquí (modelos, música y sonidos dentro de Assets/)
+│   └── JuegoWindows/             ← build jugable (Raulette.exe)
 │
 ├── Animacions/                   ← animaciones de gameplay de los personajes, hechas por script (Blender → Unity)
 │   ├── raul_*.py                 ← un script por animación (genera el .blend; se llaman raul_* pero sirven para todos los personajes)
@@ -110,7 +122,7 @@ joanramon-roulette/
 │   ├── Personaje/                ← personajes (3 profesores y 1 alumno) de Isaac: Raúl, Guille, JoanRa, Albert (.blend + FBX para Mixamo)
 │   ├── Vista_Jugador/            ← el aula con la cámara exacta del jugador (para animar)
 │   ├── Objetos/                  ← animaciones de objetos: lupa, Monster, píldoras, teléfono
-│   └── Referencias/Fotos reales/ ← fotos de referencia de los personajes (ver §8)
+│   └── Referencias/Fotos reales/ ← fotos de referencia de los personajes
 │
 ├── Docs/                         ← documentación del proyecto
 │   ├── AUTORIA.md                ← quién ha hecho qué
@@ -132,9 +144,8 @@ joanramon-roulette/
 
 | Carpeta | Contenido | Documentación propia |
 |---|---|---|
-| `LacetaniaBackshotRollet/JuegoUnity/` | Proyecto de Unity completo (`Assets/`, `Packages/`, `ProjectSettings/`) | `README.md` |
-| `LacetaniaBackshotRollet/JuegoWindows/` | Build de Windows lista para jugar | — |
-| `LacetaniaBackshotRollet/Modelos/` | Modelos originales de arma, balas y objetos (adrenalina, esposas, teléfono, bebida, cigarrillos, lupa, píldoras) | — |
+| `Raulette-Final/JuegoUnity/` | Proyecto de Unity completo (`Assets/`, `Packages/`, `ProjectSettings/`) | `README.md` |
+| `Raulette-Final/JuegoWindows/` | Build de Windows lista para jugar | `LEEME.txt` |
 | `Animacions/` | Scripts de Blender que generan las animaciones de gameplay de los personajes y su exportación a Unity | [`Unity/LLEGEIX.md`](Animacions/Unity/LLEGEIX.md), [`CLAUDE.md`](Animacions/CLAUDE.md) |
 | `Blender/Personaje/` | Modelos finales de los personajes (tres profesores y un alumno) con rig, y FBX preparados para Mixamo | [`AUTORIA.md`](Blender/Personaje/AUTORIA.md) |
 | `Blender/Vista_Jugador/` | Aula + cámara del jugador para animar viendo lo que verá el jugador | [`LEEME.md`](Blender/Vista_Jugador/LEEME.md) |
@@ -147,7 +158,7 @@ joanramon-roulette/
 
 ## 4. El proyecto de Unity por dentro
 
-Dentro de `LacetaniaBackshotRollet/JuegoUnity/Assets/` hay dos bloques:
+Dentro de `Raulette-Final/JuegoUnity/Assets/` hay dos bloques:
 
 | Carpeta | Qué es |
 |---|---|
@@ -183,7 +194,7 @@ Las escenas se construyen con scripts de `Editor/`. **Si se edita una escena a m
 
 Recomendado: hacer los cambios en el script generador y volver a generar. Si una escena se edita a mano, no volver a usar su generador.
 
-**Compilar la versión de Windows:** **Lacetania ▸ Compilar Windows** (sale en `JuegoWindows/`).
+**Compilar la versión de Windows:** **Lacetania ▸ Compilar Windows** (sale en `Raulette-Final/JuegoWindows/`).
 
 ---
 
@@ -219,7 +230,7 @@ Las animaciones de gameplay (disparar, recámara vacía, dispararse, esposado, f
 flatpak run org.blender.Blender -b Raul_final.blend -P raul_disparar.py
 ```
 
-Cada script crea el `.blend` con la animación y deja renders de comprobación en `previews/`. Los scripts encuentran solos la pistola y las esposas dentro de `LacetaniaBackshotRollet/`.
+Cada script crea el `.blend` con la animación y deja renders de comprobación en `previews/`. Los scripts encuentran solos la pistola y las esposas dentro de `Raulette-Final/`.
 
 **Pasarla a Unity:**
 
@@ -239,22 +250,22 @@ Genera `Unity/<Animación>.fbx` y `Unity/<Animación>.events.json` (los marcador
 
 ### Clonar
 
-El repositorio pesa **~1,6 GB** (sobre todo el proyecto de Unity y la build).
+El repositorio pesa **~1,2 GB** (sobre todo el proyecto de Unity y la build).
 
 ```bash
-git clone https://github.com/iuer0/joanramon-roulette
+git clone https://github.com/iuer0/raulette
 ```
 
 Si solo necesitas una parte (por ejemplo, las animaciones), puedes bajar solo esa carpeta:
 
 ```bash
-git clone --filter=blob:none --no-checkout https://github.com/iuer0/joanramon-roulette
-cd joanramon-roulette
+git clone --filter=blob:none --no-checkout https://github.com/iuer0/raulette
+cd raulette
 git sparse-checkout set --cone Animacions Blender/Personaje
 git checkout main
 ```
 
-Como el repositorio es privado, Git pide usuario y un **token de acceso** de GitHub (no la contraseña).
+Mientras el repositorio sea privado, Git pide usuario y un **token de acceso** de GitHub (no la contraseña).
 
 ### Normas del equipo
 
@@ -283,17 +294,7 @@ Detalle de las contribuciones y de los recursos de terceros: [`Docs/AUTORIA.md`]
 
 ---
 
-## 8. Contenido sensible y derechos
-
-Este repositorio es **privado** y tiene que seguir siéndolo mientras contenga lo siguiente:
-
-- **Personas reales:** los modelos de los personajes, profesores y un alumno (`Blender/Personaje/`, `Assets/SemestreFinal/Art/Characters/`) usan **fotos reales de sus caras**, y `Blender/Referencias/Fotos reales/` contiene las fotografías originales. Antes de enseñar el juego fuera de clase o publicarlo hay que tener **el permiso de cada persona**.
-- **Estampado de la camiseta de Raúl:** lleva la letra de una canción; habría que cambiarlo antes de publicar el juego.
-- **Modelos de terceros:** algunos recursos de `LacetaniaBackshotRollet/ModelImports/` y `Modelos/` son de terceros (por ejemplo, el personaje provisional *Hinata*). Revisad sus licencias antes de cualquier distribución, y retirad del juego los que no se puedan usar.
-
----
-
-## 9. Estado y tareas pendientes
+## 8. Estado y tareas pendientes
 
 **Estado (noviembre de 2026):** el juego **ya se ha presentado** y está en evaluación. La versión entregada incluye menú principal v10, llegada a la sala de profesores, partida completa con objetos, efectos y estética retro pixelada, build de Windows, modelos de cuatro personajes (tres profesores y un alumno) y animaciones de los personajes por script (disparar, dispararse, esposado, fumar).
 
@@ -340,10 +341,7 @@ A partir de aquí, lo que queda son **mejoras**:
 
 ### Mantenimiento del repositorio
 
-- [ ] `LacetaniaBackshotRollet/Modelos/` y `JuegoUnity/Assets/Juego/Models/` tienen modelos duplicados (~300 MB). Decidir cuál es la fuente y quitar la otra copia.
-- [ ] `LacetaniaBackshotRollet/Menu/` es una copia antigua del menú; el bueno es `JuegoUnity/Assets/SemestreFinal/`. Borrarla si nadie la usa.
-- [ ] Publicar la build (`JuegoWindows/`) como **GitHub Release** en lugar de guardarla en el repositorio.
-- [ ] La carpeta `LacetaniaBackshotRollet/` (nombre antiguo del proyecto) se podría renombrar a `Raulette/`: requiere que todo el equipo vuelva a añadir el proyecto en Unity Hub.
+- [ ] Publicar la build (`Raulette-Final/JuegoWindows/`) como **GitHub Release** en lugar de guardarla en el repositorio.
 
 <details>
 <summary>Reorganización del 24/11/2026 (qué se movió)</summary>
@@ -356,14 +354,16 @@ A partir de aquí, lo que queda son **mejoras**:
 | `Capturas inicio/` | `Media/Capturas/Inicio/` |
 | `Assets/SemestreFinal/` + `INSTRUCCIONES.md` (raíz) | `Paquetes/SemestreFinal_v10/` (ya integrado en `JuegoUnity`) |
 | `models/profes/Raul_modelo_Blender.zip` | Eliminado: idéntico a `Blender/Personaje/Raul_final.blend` |
-| `*.log` de `LacetaniaBackshotRollet/` y `*.blend1` de `Animacions/` | Eliminados (se regeneran solos) y añadidos al `.gitignore` |
-| Hojas de pruebas sueltas de `LacetaniaBackshotRollet/` | `LacetaniaBackshotRollet/CapturasQA/` (ahora `Media/Capturas/QA/`) |
+| `*.log` del proyecto de Unity y `*.blend1` de `Animacions/` | Eliminados (se regeneran solos) y añadidos al `.gitignore` |
+| Hojas de pruebas sueltas del juego | `Media/Capturas/QA/` |
 
 El proyecto de Unity **no se ha movido**, para no romper las rutas de Unity Hub de nadie. Todo sigue en el historial de Git.
 
 **Nombre del juego (24/11/2026):** el juego se llama **Raulette** (antes aparecía como *Última Bala* o *Lacetania Backshot Rollet*). Se ha cambiado en la documentación, los comentarios, el nombre del producto en Unity (`productName`) y el ejecutable (`Raulette.exe`). Las carpetas y los identificadores de código (`SemestreFinal`, menús `Lacetania ▸ …`) no se han tocado.
 
-**Retirada y nueva subida del juego (27/11/2026):** se eliminó `LacetaniaBackshotRollet/` para volver a subir el juego completo, y ya está subido de nuevo. Antes se movieron fuera las carpetas que no son del juego: `CapturasQA/` → `Media/Capturas/QA/`, `VideoQA/` → `Media/Videos/QA/` y `EmojisDiscord/` → `Media/EmojisDiscord/`.
+**Retirada y nueva subida del juego (27/11/2026):** se eliminó `LacetaniaBackshotRollet/` para volver a subir el juego completo. Antes se movieron fuera las carpetas que no son del juego: `CapturasQA/` → `Media/Capturas/QA/`, `VideoQA/` → `Media/Videos/QA/` y `EmojisDiscord/` → `Media/EmojisDiscord/`.
+
+**Una sola copia del juego (01/12/2026):** se subió la versión final a `Raulette-Final/` y quedaba también `LacetaniaBackshotRollet/JuegoUnity/`, una versión anterior del mismo proyecto. Se ha borrado esta última: `Raulette-Final/` es la única copia. Lo que solo existía en la antigua (scripts de apoyo en `Tools/` y los `.zip` de origen de modelos de terceros) sigue en el historial de Git, en el commit `6fde880`.
 </details>
 
 ---

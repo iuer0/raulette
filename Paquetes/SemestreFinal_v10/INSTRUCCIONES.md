@@ -1,6 +1,6 @@
 # Semestre Final v10 (menú + partida unidos)
 
-> **Nota (reorganización del 24/11/2026):** este es el paquete del menú tal como se entregó. **Ya está integrado** en el juego, en `LacetaniaBackshotRollet/JuegoUnity/Assets/SemestreFinal/`: para jugar o desarrollar, usad ese proyecto (ver el [README principal](../../README.md)). Esta copia se conserva como referencia y para montarlo en un proyecto nuevo.
+> **Nota (reorganización del 24/11/2026):** este es el paquete del menú tal como se entregó. **Ya está integrado** en el juego, en `Raulette-Final/JuegoUnity/Assets/SemestreFinal/`: para jugar o desarrollar, usad ese proyecto (ver el [README principal](../../README.md)). Esta copia se conserva como referencia y para montarlo en un proyecto nuevo.
 
 Para el equipo y para cualquier asistente de IA que trabaje con estos archivos. Léelo antes de tocar nada.
 

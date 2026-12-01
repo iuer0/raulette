@@ -49,8 +49,7 @@ PREVIEW_FRAMES  = [1, 16, 30, 34, 38, 42, 44, 47, 50, 53, 56, 59, 62, 65, 72, 80
 
 HERE = os.path.dirname(bpy.data.filepath) or os.path.expanduser("~")
 CUFF_CANDIDATES = [
-    os.path.join(HERE, "..", "LacetaniaBackshotRollet", "Modelos", "Modelos de objetos (habilidades)", "Esposas", "source", "Handcuffs.glb"),
-    os.path.join(HERE, "..", "Modelos", "Modelos de objetos (habilidades)", "Esposas", "source", "Handcuffs.glb"),
+    os.path.join(HERE, "..", "Raulette-Final", "JuegoUnity", "Assets", "Juego", "Models", "Modelos de objetos (habilidades)", "Esposas", "source", "Handcuffs.glb"),
     os.path.join(HERE, "..", "JuegoUnity", "Assets", "Juego", "Models", "Modelos de objetos (habilidades)", "Esposas", "source", "Handcuffs.glb"),
 ]
 CUFFS_GLB = next((os.path.normpath(p) for p in CUFF_CANDIDATES if os.path.exists(p)), None)
