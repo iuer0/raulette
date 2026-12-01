@@ -142,7 +142,7 @@ Fotos de referencia ──► Blender (modelo + rig Rigify) ──► FBX para M
    Blender/Referencias/     Blender/Personaje/*_final.blend   *_Mixamo.fbx                                Assets/SemestreFinal/Art/Characters/
 ```
 
-Personajes disponibles en `Blender/Personaje/`: **Raúl**, **Guille**, **JoanRa** y **Albert** (tres profesores y un alumno). Los cuatro están modelados por **Isaac | MasterMind** a partir de sus fotografías de referencia, sobre una malla base CC0. Detalle en [`Blender/Personaje/AUTORIA.md`](../Blender/Personaje/AUTORIA.md).
+Personajes disponibles en `Blender/Personaje/`: **Raúl**, **Guille**, **JoanRa** y **Albert** (tres profesores y un alumno). Los cuatro están modelados por **Isaac** a partir de sus fotografías de referencia, sobre una malla base CC0. Detalle en [`Blender/Personaje/AUTORIA.md`](../Blender/Personaje/AUTORIA.md).
 
 ### 4.2 Animaciones de los personajes en la mesa (`Animacions/`)
 
@@ -218,7 +218,7 @@ El repositorio es **público**: para clonarlo no hace falta cuenta. Para hacer `
 
 | Persona | Rol principal |
 |---|---|
-| **[Isaac](https://github.com/Senor-j)** (*MasterMind*) | Dirección artística; menú principal y escena de llegada; **modelos de los cuatro personajes** (Raúl, Guille, JoanRa y Albert); integración |
+| **[Isaac](https://github.com/Senor-j)** | Dirección artística; menú principal y escena de llegada; **modelos de los cuatro personajes** (Raúl, Guille, JoanRa y Albert); integración |
 | **[Ayman](https://github.com/mainnesk)** | **Desarrollador principal del juego** (junto con Bernat): base, estructura y funcionalidades de la partida |
 | **[César](https://github.com/SrCente)** | **Documentación del desarrollo** del videojuego en una página web |
 | **[iuer0](https://github.com/iuer0)** | Desarrollo del videojuego; animaciones de gameplay de los personajes (disparar, recámara vacía, dispararse, esposas, fumar) y su exportación a Unity; **banda sonora** del videojuego; organización y documentación del repositorio |

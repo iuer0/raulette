@@ -1,4 +1,4 @@
-// Semestre Final · Diseñado y dirigido por Isaac | MasterMind: idea, dirección artística, decisiones de diseño
+// Semestre Final · Diseñado y dirigido por Isaac: idea, dirección artística, decisiones de diseño
 // y contenido original (fotografías, modelo de Raúl, animaciones y sonidos elegidos por él). Implementado con
 // asistencia de IA (Claude) siguiendo sus indicaciones. Autoría completa: Docs/AUTORIA.md.
 using System.Linq;
@@ -656,7 +656,7 @@ namespace SemestreFinal.Editor
             // Créditos del equipo: la "lista de clase" a la que mira la opción CRÉDITOS (registro completo en Docs/AUTORIA.md).
             Notice(tablon, "Lista_Clase_Creditos", CreditsSheet, new Vector2(0.4f, 0.56f), -1.4f, Pal.Papel,
                 "<nobr><b>LISTA DE CLASE · 2º B</b></nobr>\n<size=65%>SEMESTRE FINAL</size>\n\n" +
-                "<size=78%>1. <b>Isaac | MasterMind</b>\n<size=80%>    dirección artística, menú,\n    escena de inicio, personajes</size>\n" +
+                "<size=78%>1. <b>Isaac</b>\n<size=80%>    dirección artística, menú,\n    escena de inicio, personajes</size>\n" +
                 "2. Ayman  <size=80%>· desarrollo del juego</size>\n" +
                 "3. César  <size=80%>· web del desarrollo</size>\n" +
                 "4. iuer0  <size=80%>· animaciones y música</size>\n" +

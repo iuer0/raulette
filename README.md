@@ -159,7 +159,7 @@ If you find a bug, let the team know what happened and, if you can, include a sc
 
 | Person | Contribution |
 |---|---|
-| **[Isaac](https://github.com/Senor-j)** (*MasterMind*) | Art direction, main menu, arrival scene, **models of the four characters** and integration |
+| **[Isaac](https://github.com/Senor-j)** | Art direction, main menu, arrival scene, **models of the four characters** and integration |
 | **[Ayman](https://github.com/mainnesk)** | Lead game developer |
 | **[Bernat](https://github.com/bernatcasasg-hue)** | Lead game developer; organization, coordination and screenshots |
 | **[iuer0](https://github.com/iuer0)** | Development, **character animations**, **soundtrack** and repository organization |

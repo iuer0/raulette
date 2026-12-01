@@ -1,4 +1,4 @@
-// Semestre Final · Diseñado y dirigido por Isaac | MasterMind: idea, dirección artística, decisiones de diseño
+// Semestre Final · Diseñado y dirigido por Isaac: idea, dirección artística, decisiones de diseño
 // y contenido original (fotografías, modelo de Raúl, animaciones y sonidos elegidos por él). Implementado con
 // asistencia de IA (Claude) siguiendo sus indicaciones. Autoría completa: Docs/AUTORIA.md.
 using System.Linq;

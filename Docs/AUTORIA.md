@@ -4,9 +4,7 @@ Registro central de quién ha hecho qué en el proyecto. Las atribuciones tambi�
 
 ---
 
-## ISAAC | MasterMind
-
-**Isaac** es el nombre real; **MasterMind** es su firma personal.
+## ISAAC
 
 > **Responsable principal de la identidad visual, la presentación y la personalidad del juego.**
 > Isaac ha convertido una base jugable en un juego con aspecto, atmósfera y voz propios: lo primero que ve el jugador, del menú hasta la cara del rival, pasa por sus decisiones.
@@ -61,19 +59,19 @@ Isaac ha llevado la **idea, la dirección y todas las decisiones** (qué se ve, 
 
 | Recurso | Atribución |
 |---|---|
-| Scripts de `Assets/SemestreFinal/` (`.cs`, `.shader`) | Cabecera: *Diseñado y dirigido por Isaac \| MasterMind* |
-| `Scenes/MainMenu.unity` | *Designed and directed by Isaac \| MasterMind · Visual direction: Isaac* (metadatos) |
-| `Scenes/AulaProfesores.unity` | *Designed and directed by Isaac \| MasterMind* (metadatos) |
-| `Art/Characters/Raul/T_Raul_Cara.jpg`, `T_Raul_Camiseta.png` | *Original asset by MasterMind* (metadatos) |
-| `Art/Characters/Raul/Raul_Sentado.fbx` y `Mixamo/*.fbx` | Modelo de Isaac \| MasterMind; animaciones de Mixamo elegidas e integradas por él (metadatos) |
-| `Art/Audio/Aplauso/Palmada_*.wav` | Elegido, recortado e integrado por Isaac \| MasterMind (metadatos) |
+| Scripts de `Assets/SemestreFinal/` (`.cs`, `.shader`) | Cabecera: *Diseñado y dirigido por Isaac* |
+| `Scenes/MainMenu.unity` | *Designed and directed by Isaac · Visual direction: Isaac* (metadatos) |
+| `Scenes/AulaProfesores.unity` | *Designed and directed by Isaac* (metadatos) |
+| `Art/Characters/Raul/T_Raul_Cara.jpg`, `T_Raul_Camiseta.png` | *Original asset by Isaac* (metadatos) |
+| `Art/Characters/Raul/Raul_Sentado.fbx` y `Mixamo/*.fbx` | Modelo de Isaac; animaciones de Mixamo elegidas e integradas por él (metadatos) |
+| `Art/Audio/Aplauso/Palmada_*.wav` | Elegido, recortado e integrado por Isaac (metadatos) |
 | `Blender/Personaje/` | `AUTORIA.md` de la carpeta |
 
 ### Detalles escondidos en el juego
 
 Son detalles de autor discretos que no cambian nada de la partida:
 
-- **Menú → CRÉDITOS:** la "Lista de clase · 2º B" con el equipo, encabezada por *Isaac | MasterMind*.
+- **Menú → CRÉDITOS:** la "Lista de clase · 2º B" con el equipo, encabezada por *Isaac*.
 - **Menú → AJUSTES:** algo escrito a lápiz en una esquina de la pizarra…
 - **Menú:** el post-it de la versión va firmado.
 - **Aula de profesores:** entre las 35 taquillas con la etiqueta en blanco, una tiene dueño.
