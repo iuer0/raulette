@@ -1,7 +1,7 @@
 # Manual de desarrollo de Raulette
 
 > Documentación para **el equipo**: estructura del repositorio, cómo trabajar con el proyecto de Unity, flujos de Blender, normas de Git, reparto de roles y tareas pendientes.
-> Si lo que buscas es **descargar y jugar**, ve al [README principal](../README.md).
+> Si lo que buscas es **descargar y jugar**, ve al [README principal](../README.md) (en inglés).
 
 ## Índice
 
