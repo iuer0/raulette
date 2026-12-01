@@ -162,7 +162,7 @@ If you find a bug, let the team know what happened and, if you can, include a sc
 | **Isaac** (*MasterMind*) | Art direction, main menu, arrival scene, **models of the four characters** and integration |
 | **Ayman** | Lead game developer |
 | **Bernat** (`Maxber`) | Lead game developer; organization, coordination and screenshots |
-| **Marc Canal** ([`iuer0`](https://github.com/iuer0)) | Development, **character animations**, **soundtrack** and repository organization |
+| **iuer0** ([GitHub](https://github.com/iuer0)) | Development, **character animations**, **soundtrack** and repository organization |
 | **Manel** | 3D modeling |
 | **César** | Development documentation on a website |
 
@@ -176,4 +176,4 @@ The source code is in `Raulette-Final/JuegoUnity/` (Unity **6000.0.84f1**). The 
 
 ---
 
-<sub>Documentation and repository organization: **Marc Canal** ([@iuer0](https://github.com/iuer0)).</sub>
+<sub>Documentation and repository organization: **iuer0** ([GitHub](https://github.com/iuer0)).</sub>
