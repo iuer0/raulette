@@ -1,71 +1,44 @@
-# Manual de desarrollo para Raulette por iuer0
+# Raulette
 
-> Videojuego por turnos inspirado en *Buckshot Roulette*, ambientado en el **Institut Lacetània** de noche.
-> El nombre juega con *roulette* y **Raúl**, el profesor que se sienta al otro lado de la mesa.
-> Proyecto del módulo de **Proyecto Intermodular** · 2.º de CFGM SMX · curso 2026‑2027.
+> Un juego de supervivencia por turnos, inspirado en *Buckshot Roulette*, que transcurre de noche en la sala de profesores del **Institut Lacetània**.
 
-Dos jugadores se sientan frente a frente en la **sala de profesores** y se juegan la partida con una pistola, balas reales y de fogueo, y objetos con efectos. El rival de la mesa es un **personaje del instituto** modelado en 3D: hay cuatro, tres profesores y un alumno.
+![Menú principal de Raulette](Media/Capturas/Final/01-menu-principal.png)
+
+**Raulette** es un juego para **dos jugadores en el mismo ordenador**. Os sentáis frente a frente, con una pistola cargada con balas reales y de fogueo mezcladas, y por turnos decidís a quién apuntar. Los **objetos** que recibís en cada recarga pueden cambiar la partida. Gana quien sobreviva a dos rondas.
+
+Es el proyecto del módulo de **Proyecto Intermodular** de 2.º de CFGM SMX (curso 2026‑2027). El nombre juega con *roulette* y con **Raúl**, uno de los profesores que puedes elegir como personaje.
 
 | | |
 |---|---|
-| **Motor** | Unity **6000.0.84f1** (Unity 6) + URP |
-| **Modelado y animación** | Blender **5.x** (rig Rigify) · Mixamo |
-| **Plataforma** | Windows (PC), teclado/ratón y mando |
-| **Jugadores** | 2, por turnos en el mismo ordenador |
+| **Versión** | 1.0.0 |
+| **Plataforma** | Windows de 64 bits |
+| **Jugadores** | 2, por turnos, en el mismo ordenador |
+| **Control** | Ratón y teclado |
+| **Idioma** | Catalán y castellano a la vez (no hay selector de idioma) |
+| **Tamaño** | Unos 250 MB |
 
 ---
 
 ## Índice
 
-1. [El juego](#1-el-juego)
-2. [Empezar rápido](#2-empezar-rápido)
-3. [Estructura del repositorio](#3-estructura-del-repositorio)
-4. [El proyecto de Unity por dentro](#4-el-proyecto-de-unity-por-dentro)
-5. [Flujos de trabajo](#5-flujos-de-trabajo)
-6. [Trabajar con Git en este repositorio](#6-trabajar-con-git-en-este-repositorio)
-7. [Equipo y autoría](#7-equipo-y-autoría)
-8. [Estado y tareas pendientes](#8-estado-y-tareas-pendientes)
+1. [Descargar y ejecutar](#1-descargar-y-ejecutar)
+2. [Cómo se juega](#2-cómo-se-juega)
+3. [Objetos](#3-objetos)
+4. [Controles](#4-controles)
+5. [Ajustes de vídeo y sonido](#5-ajustes-de-vídeo-y-sonido)
+6. [Problemas frecuentes](#6-problemas-frecuentes)
+7. [Créditos](#7-créditos)
+8. [Para desarrolladores](#8-para-desarrolladores)
 
 ---
 
-## 1. El juego
+## 1. Descargar y ejecutar
 
-**Flujo de una partida:** menú principal → fundido a negro → llegada en primera persona a la sala de profesores (el profesor aplaude de espaldas, gira la silla y espera) → el jugador se sienta → partida.
+Necesitas un PC con **Windows de 64 bits** y [Git](https://git-scm.com/downloads) instalado. El repositorio completo pesa más de 1 GB (incluye el proyecto de Unity y los archivos de trabajo), así que lo más cómodo es **bajar solo la carpeta del juego**.
 
-**Reglas**
+### Opción A: solo el juego (recomendada)
 
-- Hasta **tres rondas** con 2, 4 y 6 vidas. Gana quien gane dos rondas.
-- Cada carga tiene entre **4 y 8 balas**, con al menos una real y una de fogueo. Se anuncia cuántas hay de cada tipo.
-- Disparar un **fogueo a uno mismo** conserva el turno; cualquier otro disparo lo cede.
-- Al recargar, cada jugador recibe hasta **dos objetos** nuevos (máximo ocho).
-
-**Objetos**
-
-| Objeto | Efecto |
-|---|---|
-| Adrenalina | Roba y usa al momento un objeto del rival |
-| Bebida | Expulsa y revela la bala actual |
-| Esposas | El rival pierde su próximo turno |
-| Lupa | Revela la bala actual al jugador activo |
-| Píldoras | 50 %: cura hasta dos vidas · 50 %: pierde una |
-| Teléfono | Revela una bala futura al azar |
-| Porro / cigarro | Recupera una vida |
-
-**Controles:** clic en el arma de la mesa y después en el rival o en la cruz de tu lado para disparar · clic en tus objetos para usarlos · **Espacio** para pasar el turno · **Escape** para volver al menú · **R** para la revancha.
-
-Reglas y controles completos: `Raulette-Final/JuegoUnity/README.md`.
-
-**Idioma:** los textos del juego aparecen a la vez en **catalán y castellano** (no hay selector de idioma).
-
----
-
-## 2. Empezar rápido
-
-### Jugar (sin Unity)
-
-Es la versión **1.0.0** del juego, compilada para Windows de 64 bits, en `Raulette-Final/JuegoWindows/`.
-
-**1. Descargar solo el juego** (sin el resto del repositorio). Hace falta [Git](https://git-scm.com/downloads) y acceso a GitHub; la carpeta pesa unos 200 MB:
+Abre una terminal (por ejemplo **Git Bash**) en la carpeta donde quieras guardarlo y ejecuta:
 
 ```bash
 git config --global core.longpaths true
@@ -75,296 +48,131 @@ git sparse-checkout set --cone Raulette-Final/JuegoWindows
 git checkout main
 ```
 
-> En **Git Bash** el clon se queda en la carpeta donde ejecutes los comandos. En **MSYS2**, `~` no es tu carpeta de Windows sino `C:\msys64\home\<usuario>`: ejecuta `explorer .` para abrir la carpeta, o clona antes en una ruta de Windows (por ejemplo `cd /c/Juegos`).
+El juego queda en **`raulette/Raulette-Final/JuegoWindows/`**.
 
-**2. Ejecutar** `Raulette-Final/JuegoWindows/Raulette.exe` con doble clic.
+> **MSYS2:** allí `~` no es tu carpeta de Windows, sino `C:\msys64\home\<usuario>`. Escribe `explorer .` en la terminal para abrir la carpeta, o clona antes en una ruta de Windows (por ejemplo `cd /c/Juegos`).
 
-- No muevas ni copies solo el `.exe`: tiene que estar junto a `Raulette_Data/`, `MonoBleedingEdge/` y `UnityPlayer.dll`.
-- Si Windows SmartScreen avisa de «aplicación no reconocida», pulsa **Más información ▸ Ejecutar de todas formas** (la build no está firmada).
-- Controles y ajustes de vídeo y sonido: `Raulette-Final/JuegoWindows/LEEME.txt` y §1.
-
-### Abrir el proyecto en Unity
-
-1. Instalar **Unity 6000.0.84f1** desde Unity Hub (es la versión del equipo; con otra versión Unity reimporta todo y puede romper cosas).
-2. Unity Hub ▸ **Add ▸ Add project from disk** ▸ elegir **`Raulette-Final/JuegoUnity/`**. Para bajar solo el proyecto: `git sparse-checkout set --cone Raulette-Final/JuegoUnity` (unos 500 MB).
-3. Pulsar **Play**: empieza siempre en el menú principal.
-   - Para probar solo una escena: desmarcar **Semestre Final ▸ Play empieza en el menú** y abrir la escena.
-   - La llegada al aula se salta con Espacio, Enter o Escape.
-
-> Si algo sale **rosa**, el proyecto no está usando URP. Si **no salen textos**, falta **Window ▸ TextMeshPro ▸ Import TMP Essential Resources**.
-
-### Abrir los modelos y animaciones
-
-Blender **5.x** (los `.blend` son de Blender 5.2; con versiones anteriores pueden no abrirse). En Linux, la de Flathub: `flatpak install flathub org.blender.Blender`.
-
----
-
-## 3. Estructura del repositorio
-
-```
-raulette/
-├── README.md                     ← este archivo
-├── .gitignore
-│
-├── Raulette-Final/               ← EL JUEGO (versión 1.0.0)
-│   ├── JuegoUnity/               ← proyecto de Unity: ábrelo desde aquí (modelos, música y sonidos dentro de Assets/)
-│   └── JuegoWindows/             ← build jugable (Raulette.exe)
-│
-├── Animacions/                   ← animaciones de gameplay de los personajes, hechas por script (Blender → Unity)
-│   ├── raul_*.py                 ← un script por animación (genera el .blend; se llaman raul_* pero sirven para todos los personajes)
-│   ├── Raul_*.blend              ← resultados con la animación
-│   ├── exportar_unity.py         ← exporta una animación a FBX + eventos
-│   ├── Unity/                    ← FBX exportados + scripts para importarlos en Unity
-│   ├── previews/                 ← renders de comprobación de cada animación
-│   └── icones/                   ← iconos de Raúl (render_icona.py)
-│
-├── Blender/                      ← archivos de trabajo de Blender
-│   ├── Personaje/                ← personajes (3 profesores y 1 alumno) de Isaac: Raúl, Guille, JoanRa, Albert (.blend + FBX para Mixamo)
-│   ├── Vista_Jugador/            ← el aula con la cámara exacta del jugador (para animar)
-│   ├── Objetos/                  ← animaciones de objetos: lupa, Monster, píldoras, teléfono
-│   └── Referencias/Fotos reales/ ← fotos de referencia de los personajes
-│
-├── Docs/                         ← documentación del proyecto
-│   ├── AUTORIA.md                ← quién ha hecho qué
-│   └── escenario-aula-profesores.md ← diseño del aula (planta, luces, cámaras)
-│
-├── Media/                        ← material para la web y la presentación
-│   ├── Pagina/                   ← fotos y vídeos de la página del proyecto
-│   ├── Capturas/Inicio/          ← capturas de los primeros prototipos
-│   ├── Capturas/QA/              ← capturas de pruebas del juego
-│   ├── Capturas/Final/           ← capturas de la versión final (v1.0.0)
-│   ├── Videos/QA/                ← vídeos de pruebas del juego
-│   └── EmojisDiscord/            ← emojis para el servidor de Discord del equipo
-│
-└── Paquetes/
-    └── SemestreFinal_v10/        ← paquete del menú v10 tal como se entregó (ya integrado en el juego)
-```
-
-### Qué hay en cada carpeta
-
-| Carpeta | Contenido | Documentación propia |
-|---|---|---|
-| `Raulette-Final/JuegoUnity/` | Proyecto de Unity completo (`Assets/`, `Packages/`, `ProjectSettings/`) | `README.md` |
-| `Raulette-Final/JuegoWindows/` | Build de Windows lista para jugar | `LEEME.txt` |
-| `Animacions/` | Scripts de Blender que generan las animaciones de gameplay de los personajes y su exportación a Unity | [`Unity/LLEGEIX.md`](Animacions/Unity/LLEGEIX.md), [`CLAUDE.md`](Animacions/CLAUDE.md) |
-| `Blender/Personaje/` | Modelos finales de los personajes (tres profesores y un alumno) con rig, y FBX preparados para Mixamo | [`AUTORIA.md`](Blender/Personaje/AUTORIA.md) |
-| `Blender/Vista_Jugador/` | Aula + cámara del jugador para animar viendo lo que verá el jugador | [`LEEME.md`](Blender/Vista_Jugador/LEEME.md) |
-| `Blender/Objetos/` | `.blend` de animaciones de objetos: `AnimacionLupa`, `AnimacionMonster`, `AnimacionPildoras`, `Telefono` | — |
-| `Docs/` | Autoría y diseño del escenario | [`AUTORIA.md`](Docs/AUTORIA.md), [`escenario-aula-profesores.md`](Docs/escenario-aula-profesores.md) |
-| `Media/` | Imágenes y vídeos para la web y la presentación, capturas y vídeos de pruebas (QA) y emojis de Discord | — |
-| `Paquetes/SemestreFinal_v10/` | Menú + sala de profesores v10 como paquete independiente | [`INSTRUCCIONES.md`](Paquetes/SemestreFinal_v10/INSTRUCCIONES.md) |
-
----
-
-## 4. El proyecto de Unity por dentro
-
-Dentro de `Raulette-Final/JuegoUnity/Assets/` hay dos bloques:
-
-| Carpeta | Qué es |
-|---|---|
-| `SemestreFinal/` | **Menú principal** y **llegada a la sala de profesores** (escenas `MainMenu` y `AulaProfesores`), Raúl animado con Mixamo, iluminación y sonido. Código en `Runtime/` (Menu, Gameplay, Core, Audio, Lighting, Interaction) y herramientas en `Editor/` |
-| `Juego/` | **La partida** (escena `Juego`): lógica, mesa, arma, objetos y audio. Código en `Scripts/`, generadores en `Editor/`, recursos en `Models/`, `Audio/`, `Materials/`, `Prefabs/`, `Textures/` |
-
-**Escenas, en orden de juego:** `SemestreFinal/Scenes/MainMenu` → `SemestreFinal/Scenes/AulaProfesores` → `Juego/Scenes/Juego`.
-
-**Scripts principales de la partida** (`Assets/Juego/Scripts/`)
-
-| Script | Para qué |
-|---|---|
-| `MatchState.cs` | Reglas: rondas, vidas, cargas, turnos y objetos |
-| `TableView.cs` | Lo que se ve en la mesa: arma, balas, objetos y animaciones de disparo |
-| `GameScreen.cs` | Interfaz de la partida y flujo de turnos |
-| `TableCameraRig.cs` | Cámara de la mesa |
-| `WorldHotspot.cs` | Objetos clicables en 3D |
-| `GameAudio.cs` | Música y efectos |
-| `PlayerHitEffect.cs`, `SelfHitOverlay.cs`, `MuzzleParticles.cs`, `LampFlicker.cs` | Efectos visuales |
-| `MenuConnection.cs` | Enlace con el menú |
-
-Mapa del código del menú: [`Paquetes/SemestreFinal_v10/INSTRUCCIONES.md`](Paquetes/SemestreFinal_v10/INSTRUCCIONES.md).
-
-### ⚠️ Escenas generadas por código
-
-Las escenas se construyen con scripts de `Editor/`. **Si se edita una escena a mano y después se vuelve a generar, los cambios manuales se pierden.**
-
-| Escena | Se genera con |
-|---|---|
-| `MainMenu` | **Semestre Final ▸ Build Main Menu Scene** |
-| `AulaProfesores` | **Semestre Final ▸ Build Aula Profesores (propuesta)** |
-| `Juego` | **Lacetania ▸ Generar juego jugable** (y **Lacetania ▸ Validar juego**) |
-
-Recomendado: hacer los cambios en el script generador y volver a generar. Si una escena se edita a mano, no volver a usar su generador.
-
-**Compilar la versión de Windows:** **Lacetania ▸ Compilar Windows** (sale en `Raulette-Final/JuegoWindows/`).
-
----
-
-## 5. Flujos de trabajo
-
-### 5.1 Personajes
-
-```
-Fotos de referencia ──► Blender (modelo + rig Rigify) ──► FBX para Mixamo ──► Mixamo (animaciones) ──► Unity
-   Blender/Referencias/     Blender/Personaje/*_final.blend   *_Mixamo.fbx                                Assets/SemestreFinal/Art/Characters/
-```
-
-Personajes disponibles en `Blender/Personaje/`: **Raúl**, **Guille**, **JoanRa** y **Albert** (tres profesores y un alumno). Los cuatro están modelados por **Isaac | MasterMind** a partir de sus fotografías de referencia, sobre una malla base CC0. Detalle en [`Blender/Personaje/AUTORIA.md`](Blender/Personaje/AUTORIA.md).
-
-### 5.2 Animaciones de los personajes en la mesa (`Animacions/`)
-
-Las animaciones de gameplay (disparar, recámara vacía, dispararse, esposado, fumar) se **generan con scripts de Python** para Blender, así se pueden rehacer y ajustar sin perder trabajo.
-
-> Los archivos se llaman `raul_*` / `Raul_*` porque se hicieron sobre el modelo de Raúl, pero son **las animaciones de todos los personajes**.
-
-| Script | Animación | Resultado |
-|---|---|---|
-| `raul_disparar.py` | Coge la pistola, apunta al jugador, dispara y la deja | `Raul_disparar.blend` |
-| `raul_disparar_buit.py` | Igual, pero la bala es de fogueo / la recámara está vacía | `Raul_disparar_buit.blend` |
-| `raul_dispararse.py` / `raul_dispararse_buit.py` | Se apunta a sí mismo (bala real / vacía) | `Raul_dispararse*.blend` |
-| `raul_esposat.py` | Le ponen las esposas | `Raul_esposat.blend` |
-| `raul_fumar.py` | Se enciende un cigarro y lo apaga en la mesa | `Raul_fumar.blend` |
-| `render_icona.py` | Iconos de Raúl | `icones/` |
-
-**Ejecutar un script** (desde la carpeta `Animacions/`, sin abrir la ventana de Blender):
-
-```bash
-flatpak run org.blender.Blender -b Raul_final.blend -P raul_disparar.py
-```
-
-Cada script crea el `.blend` con la animación y deja renders de comprobación en `previews/`. Los scripts encuentran solos la pistola y las esposas dentro de `Raulette-Final/`.
-
-**Pasarla a Unity:**
-
-```bash
-flatpak run org.blender.Blender -b "$PWD/Raul_fumar.blend" -P "$PWD/exportar_unity.py"
-```
-
-Genera `Unity/<Animación>.fbx` y `Unity/<Animación>.events.json` (los marcadores de la línea de tiempo, como `DISPAR`, se convierten en *animation events*). Instrucciones de importación en [`Animacions/Unity/LLEGEIX.md`](Animacions/Unity/LLEGEIX.md).
-
-### 5.3 Animar viendo lo que ve el jugador
-
-`Blender/Vista_Jugador/Vista_Jugador_Raul.blend` tiene el aula y la **cámara exacta del jugador sentado**. Se trae el personaje animado con *File ▸ Append* y se anima mirando por esa cámara. Detalles en [`LEEME.md`](Blender/Vista_Jugador/LEEME.md).
-
----
-
-## 6. Trabajar con Git en este repositorio
-
-### Clonar
-
-El repositorio pesa **~1,2 GB** (sobre todo el proyecto de Unity y la build).
+### Opción B: todo el repositorio
 
 ```bash
 git clone https://github.com/iuer0/raulette
 ```
 
-Si solo necesitas una parte (por ejemplo, las animaciones), puedes bajar solo esa carpeta:
+También puedes usar **Code ▸ Download ZIP** en la página de GitHub y extraerlo, pero es la descarga más pesada.
 
-```bash
-git clone --filter=blob:none --no-checkout https://github.com/iuer0/raulette
-cd raulette
-git sparse-checkout set --cone Animacions Blender/Personaje
-git checkout main
-```
+### Ejecutar
 
-Mientras el repositorio sea privado, Git pide usuario y un **token de acceso** de GitHub (no la contraseña).
+Abre **`Raulette.exe`** con doble clic.
 
-### Normas del equipo
-
-1. **`git pull` antes de empezar** y antes de hacer `push`: somos varios subiendo a `main`.
-2. **Commits pequeños y con mensaje claro** (`Raúl: animación de fumar`, no `.`).
-3. **Cada cosa en su carpeta** según la [estructura](#3-estructura-del-repositorio). Nada suelto en la raíz.
-4. En Unity, los **`.meta` siempre van con su archivo**: si se mueve o borra un asset, hacedlo desde Unity, no desde el explorador.
-5. **No subir** lo que ya ignora `.gitignore`: `Library/`, `Temp/`, `Logs/`, `*.log`, copias `*.blend1`, archivos del IDE.
-6. **Archivos grandes:** GitHub rechaza archivos de más de **100 MB** y avisa a partir de 50 MB. Comprimid texturas o subidlas a otro sitio si es necesario.
-7. Subir por la web (*Add file ▸ Upload files*) sirve para cosas sueltas (máximo 100 archivos y 25 MB por archivo), pero respetad igualmente las carpetas.
+- **No copies ni muevas solo el `.exe`.** Tiene que estar junto a las carpetas `Raulette_Data/` y `MonoBleedingEdge/` y al archivo `UnityPlayer.dll`.
+- Si **Windows SmartScreen** avisa de una «aplicación no reconocida», pulsa **Más información ▸ Ejecutar de todas formas**. La build no está firmada digitalmente.
+- Al arrancar hay una introducción. Mantén **Espacio** para saltarla.
 
 ---
 
-## 7. Equipo y autoría
+## 2. Cómo se juega
 
-| Persona | Rol principal |
-|---|---|
-| **Isaac** (*MasterMind*) | Dirección artística; menú principal y escena de llegada; **modelos de los cuatro personajes** (Raúl, Guille, JoanRa y Albert); integración |
-| **Ayman** | **Desarrollador principal del juego** (junto con Bernat): base, estructura y funcionalidades de la partida |
-| **César** | **Documentación del desarrollo** del videojuego en una página web |
-| **Marc Canal** ([`iuer0`](https://github.com/iuer0)) | Desarrollo del videojuego; animaciones de gameplay de los personajes (disparar, recámara vacía, dispararse, esposas, fumar) y su exportación a Unity; **banda sonora** del videojuego; organización y documentación del repositorio |
-| **Manel** | Blender y apartado 3D: modelado y preparación de recursos |
-| **Bernat** (`Maxber`) | **Desarrollador principal del juego** (junto con Ayman); además, organización, coordinación, seguimiento y capturas |
+### Antes de empezar
 
-Detalle de las contribuciones y de los recursos de terceros: [`Docs/AUTORIA.md`](Docs/AUTORIA.md). Si añades o cambias trabajo tuyo, apúntalo ahí.
+1. En el menú principal pulsa **JUGAR** (el tutorial del juego explica las reglas antes de la primera partida).
+2. **Cada jugador elige un personaje** de los cuatro disponibles: **Guille**, **Raúl**, **Joan Ramon** y **Albert**. No se puede repetir personaje.
+
+![Selección de personajes](Media/Capturas/Final/02-seleccion-personajes.png)
+
+3. Una breve llegada en primera persona te lleva a la sala de profesores. Os sentáis frente a frente y empieza la partida.
+
+![Mesa al inicio de la partida](Media/Capturas/Final/03-mesa-inicio-partida.png)
+
+### Reglas
+
+- La partida tiene **hasta tres rondas**, con **2, 4 y 6 vidas** respectivamente. **Gana quien gane dos rondas.**
+- En cada carga la pistola recibe **entre 4 y 8 balas**, con **al menos una real y una de fogueo**. El juego anuncia cuántas hay de cada tipo, pero no en qué orden salen.
+- En tu turno apuntas **al rival** o **a ti mismo** y disparas:
+  - **Bala real:** quien recibe el disparo pierde una vida.
+  - **Bala de fogueo:** no hace daño.
+  - Si te disparas **a ti mismo** y es de **fogueo**, **conservas el turno**. En cualquier otro caso, el turno pasa al rival.
+- Cuando se vacía la pistola se **recarga**. Cada jugador recibe entonces **hasta dos objetos nuevos** (máximo **ocho** en la mesa).
+- Si te quedas sin vidas, pierdes la ronda.
+
+![Apuntando al rival](Media/Capturas/Final/04-apuntando-al-rival.png)
 
 ---
 
-## 8. Estado y tareas pendientes
+## 3. Objetos
 
-**Estado (noviembre de 2026):** el juego **ya se ha presentado** y está en evaluación. La versión entregada incluye menú principal v10, llegada a la sala de profesores, partida completa con objetos, efectos y estética retro pixelada, build de Windows, modelos de cuatro personajes (tres profesores y un alumno) y animaciones de los personajes por script (disparar, dispararse, esposado, fumar).
+Los objetos se usan en tu turno, antes de disparar, con un clic.
 
-A partir de aquí, lo que queda son **mejoras**:
-
-### Errores conocidos
-
-- [ ] **Monster:** al usarla no se muestra la bala que revela.
-- [ ] **Lupa:** el personaje no coge el arma.
-- [ ] **Esposas:** arreglar la animación.
-- [ ] **Teléfono:** animar el objeto.
-- [ ] **Mechero:** tras fumarse el cigarro, el mechero se queda en la mano del personaje. Arreglar el bug.
-- [ ] **Botón de salir** al acabar una partida: cierra el juego en lugar de volver al menú principal. Arreglarlo.
-
-### Partida y experiencia de juego
-
-- [ ] **Vidas:** que cada jugador vea sus vidas desde su propia perspectiva, en lugar de las dos barras en el mismo sitio.
-- [ ] **Final de partida:** cuando acierta la bala que termina la partida, que la pantalla se ponga en negro un momento y después se vea el modelo perdedor muerto.
-- [ ] **Tutorial animado** en lugar del tutorial de texto.
-- [ ] Valorar un **modo contra la CPU**.
-- [ ] Añadir un **objeto nuevo** que, si la siguiente bala es real, haga **2 de daño**.
-- [ ] Añadir **pequeñas animaciones o feedbacks** al recibir objetos, para que no pasen desapercibidos.
-- [ ] Añadir a los miembros del **equipo de desarrollo como personajes jugables**.
-- [ ] Valorar **suavizar las transiciones entre músicas**.
-- [ ] Valorar que las **frases que explican los eventos** salgan en la **esquina inferior izquierda**, como si fueran logs.
-- [ ] Añadir una opción de **volumen general** (control de volumen global en los ajustes).
-
-### Apartado visual
-
-- [ ] Mejorar el **escenario**.
-- [ ] Mejorar el **apartado gráfico** en general.
-- [ ] Actualizar la **mesa**.
-- [ ] Mejorar la **iluminación de las luces de las vidas**.
-- [ ] Valorar **pulir los modelos**.
-- [ ] **Retocar el modelo de Raúl.**
-- [ ] Título del menú: las letras de cartulina del tablón aún ponen **«SEMESTRE FINAL»**. Para que pongan «RAULETTE» hay que cambiar `title` en `SemestreFinal/Editor/MainMenuSceneBuilder.cs` y regenerar la escena (**Semestre Final ▸ Build Main Menu Scene**), lo que borra los cambios hechos a mano en `MainMenu`.
-
-### Créditos, web y dominio
-
-- [ ] Actualizar los **créditos** del juego (y `Docs/AUTORIA.md`).
-- [ ] Retocar la **página web** (material en `Media/Pagina/`).
-- [ ] **Ordenar correctamente la página web** (estructura y orden de las secciones).
-- [ ] Crear, configurar y publicar un **dominio** para la página.
-
-### Mantenimiento del repositorio
-
-- [ ] Publicar la build (`Raulette-Final/JuegoWindows/`) como **GitHub Release** en lugar de guardarla en el repositorio.
-
-<details>
-<summary>Reorganización del 24/11/2026 (qué se movió)</summary>
-
-| Antes | Ahora |
+| Objeto | Efecto |
 |---|---|
-| `AnimacionLupa.blend`, `AnimacionMonster.blend`, `AnimacionPildoras.blend`, `Telefono.blend` (raíz) | `Blender/Objetos/` |
-| `Carpeta - IMAGENES REALES A MODELOS/` | `Blender/Referencias/Fotos reales/` |
-| Fotos y vídeos sueltos de la raíz | `Media/Pagina/` |
-| `Capturas inicio/` | `Media/Capturas/Inicio/` |
-| `Assets/SemestreFinal/` + `INSTRUCCIONES.md` (raíz) | `Paquetes/SemestreFinal_v10/` (ya integrado en `JuegoUnity`) |
-| `models/profes/Raul_modelo_Blender.zip` | Eliminado: idéntico a `Blender/Personaje/Raul_final.blend` |
-| `*.log` del proyecto de Unity y `*.blend1` de `Animacions/` | Eliminados (se regeneran solos) y añadidos al `.gitignore` |
-| Hojas de pruebas sueltas del juego | `Media/Capturas/QA/` |
+| **Adrenalina** | Roba un objeto del rival y lo usa al momento |
+| **Bebida** | Expulsa la bala actual y te dice cuál era |
+| **Esposas** | El rival pierde su próximo turno |
+| **Lupa** | Te revela la bala actual |
+| **Píldoras** | 50 %: recuperas hasta dos vidas · 50 %: pierdes una |
+| **Teléfono** | Revela una bala futura al azar |
+| **Porro / cigarro** | Recuperas una vida |
 
-El proyecto de Unity **no se ha movido**, para no romper las rutas de Unity Hub de nadie. Todo sigue en el historial de Git.
+---
 
-**Nombre del juego (24/11/2026):** el juego se llama **Raulette** (antes aparecía como *Última Bala* o *Lacetania Backshot Rollet*). Se ha cambiado en la documentación, los comentarios, el nombre del producto en Unity (`productName`) y el ejecutable (`Raulette.exe`). Las carpetas y los identificadores de código (`SemestreFinal`, menús `Lacetania ▸ …`) no se han tocado.
+## 4. Controles
 
-**Retirada y nueva subida del juego (27/11/2026):** se eliminó `LacetaniaBackshotRollet/` para volver a subir el juego completo. Antes se movieron fuera las carpetas que no son del juego: `CapturasQA/` → `Media/Capturas/QA/`, `VideoQA/` → `Media/Videos/QA/` y `EmojisDiscord/` → `Media/EmojisDiscord/`.
+| Acción | Cómo |
+|---|---|
+| Elegir personaje, objeto u objetivo | **Clic** con el ratón |
+| Disparar | Clic en el **arma** de la mesa y luego en el **rival** o en la **cruz de tu lado** (para dispararte). Un segundo clic sobre el objetivo dispara |
+| Usar un objeto | Clic sobre él |
+| Cambiar de objetivo | El texto de la parte inferior de la pantalla |
+| Pasar el turno | **Espacio** |
+| Cancelar la selección o volver al menú | **Escape** |
+| Revancha | **R** |
+| Saltar la introducción del arranque | Mantener **Espacio** |
 
-**Una sola copia del juego (01/12/2026):** se subió la versión final a `Raulette-Final/` y quedaba también `LacetaniaBackshotRollet/JuegoUnity/`, una versión anterior del mismo proyecto. Se ha borrado esta última: `Raulette-Final/` es la única copia. Lo que solo existía en la antigua (scripts de apoyo en `Tools/` y los `.zip` de origen de modelos de terceros) sigue en el historial de Git, en el commit `6fde880`.
-</details>
+---
+
+## 5. Ajustes de vídeo y sonido
+
+Se encuentran en el **menú principal**.
+
+- **Vídeo:** resolución, frecuencia de refresco (Hz) compatible en pantalla completa, límite de FPS y V‑Sync.
+- Con **V‑Sync** activado, los FPS se sincronizan con el monitor. El límite de FPS que hayas puesto se conserva para cuando lo desactives.
+- **Sonido:** también tiene sus ajustes en el menú principal.
+
+---
+
+## 6. Problemas frecuentes
+
+| Problema | Qué hacer |
+|---|---|
+| **No abre** o se cierra al instante | Comprueba que has descargado toda la carpeta `JuegoWindows` y que `Raulette.exe` está junto a `Raulette_Data/`, `MonoBleedingEdge/` y `UnityPlayer.dll`. Si lo has movido, vuelve a la carpeta original |
+| **Windows SmartScreen** bloquea el archivo | **Más información ▸ Ejecutar de todas formas** |
+| El antivirus lo marca | Es un falso positivo habitual en juegos hechos con Unity y sin firmar. Añade la carpeta a las excepciones si confías en la descarga |
+| El **clon falla** con rutas largas | Ejecuta `git config --global core.longpaths true` y vuelve a intentarlo |
+| No encuentro la carpeta descargada (**MSYS2**) | Escribe `explorer .` en la terminal, o consulta la nota de la [sección 1](#1-descargar-y-ejecutar) |
+| La imagen va **lenta** o a tirones | Baja la resolución o activa el límite de FPS en los ajustes de vídeo |
+| Quiero **salir** de la partida | **Escape** vuelve al menú. Con **Alt + F4** se cierra el juego |
+
+Si encuentras un fallo, avisa al equipo explicando qué ocurrió y, si puedes, con una captura.
+
+---
+
+## 7. Créditos
+
+| Persona | Aportación |
+|---|---|
+| **Isaac** (*MasterMind*) | Dirección artística, menú principal, escena de llegada, **modelos de los cuatro personajes** e integración |
+| **Ayman** | Desarrollador principal del juego |
+| **Bernat** (`Maxber`) | Desarrollador principal del juego; organización, coordinación y capturas |
+| **Marc Canal** ([`iuer0`](https://github.com/iuer0)) | Desarrollo, **animaciones de los personajes**, **banda sonora** y organización del repositorio |
+| **Manel** | Modelado 3D |
+| **César** | Documentación del desarrollo en una página web |
+
+Los recursos de terceros y el detalle de cada contribución están en [`Docs/AUTORIA.md`](Docs/AUTORIA.md).
+
+---
+
+## 8. Para desarrolladores
+
+El código fuente está en `Raulette-Final/JuegoUnity/` (Unity **6000.0.84f1**). La estructura del repositorio, los flujos de trabajo con Unity, Blender y Mixamo, las normas de Git y las tareas pendientes están en el **[manual de desarrollo](Docs/DESARROLLO.md)**.
 
 ---
 
