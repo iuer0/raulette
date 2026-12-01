@@ -1,44 +1,44 @@
 # Raulette
 
-> Un juego de supervivencia por turnos, inspirado en *Buckshot Roulette*, que transcurre de noche en la sala de profesores del **Institut Lacetània**.
+> A turn-based survival game inspired by *Buckshot Roulette*, set at night in the teachers' room of **Institut Lacetània**.
 
-![Menú principal de Raulette](Media/Capturas/Final/01-menu-principal.png)
+![Raulette main menu](Media/Capturas/Final/01-menu-principal.png)
 
-**Raulette** es un juego para **dos jugadores en el mismo ordenador**. Os sentáis frente a frente, con una pistola cargada con balas reales y de fogueo mezcladas, y por turnos decidís a quién apuntar. Los **objetos** que recibís en cada recarga pueden cambiar la partida. Gana quien sobreviva a dos rondas.
+**Raulette** is a game for **two players on the same computer**. You sit face to face with a gun loaded with a mix of live and blank rounds, and take turns deciding who to aim at. The **items** you receive on every reload can change the course of the match. The winner is whoever survives two rounds.
 
-Es el proyecto del módulo de **Proyecto Intermodular** de 2.º de CFGM SMX (curso 2026‑2027). El nombre juega con *roulette* y con **Raúl**, uno de los profesores que puedes elegir como personaje.
+It is the project for the **Intermodular Project** module of the 2nd year of CFGM SMX (2026‑2027). The name is a play on *roulette* and **Raúl**, one of the teachers you can pick as a character.
 
 | | |
 |---|---|
-| **Versión** | 1.0.0 |
-| **Plataforma** | Windows de 64 bits |
-| **Jugadores** | 2, por turnos, en el mismo ordenador |
-| **Control** | Ratón y teclado |
-| **Idioma** | Catalán y castellano a la vez (no hay selector de idioma) |
-| **Tamaño** | Unos 250 MB |
+| **Version** | 1.0.0 |
+| **Platform** | Windows 64-bit |
+| **Players** | 2, turn-based, on the same computer |
+| **Controls** | Mouse and keyboard |
+| **Language** | In-game text is shown in Catalan and Spanish at the same time (no language selector) |
+| **Size** | About 250 MB |
 
 ---
 
-## Índice
+## Contents
 
-1. [Descargar y ejecutar](#1-descargar-y-ejecutar)
-2. [Cómo se juega](#2-cómo-se-juega)
-3. [Objetos](#3-objetos)
-4. [Controles](#4-controles)
-5. [Ajustes de vídeo y sonido](#5-ajustes-de-vídeo-y-sonido)
-6. [Problemas frecuentes](#6-problemas-frecuentes)
-7. [Créditos](#7-créditos)
-8. [Para desarrolladores](#8-para-desarrolladores)
+1. [Download and run](#1-download-and-run)
+2. [How to play](#2-how-to-play)
+3. [Items](#3-items)
+4. [Controls](#4-controls)
+5. [Video and sound settings](#5-video-and-sound-settings)
+6. [Troubleshooting](#6-troubleshooting)
+7. [Credits](#7-credits)
+8. [For developers](#8-for-developers)
 
 ---
 
-## 1. Descargar y ejecutar
+## 1. Download and run
 
-Necesitas un PC con **Windows de 64 bits** y [Git](https://git-scm.com/downloads) instalado. El repositorio completo pesa más de 1 GB (incluye el proyecto de Unity y los archivos de trabajo), así que lo más cómodo es **bajar solo la carpeta del juego**.
+You need a **64-bit Windows** PC with [Git](https://git-scm.com/downloads) installed. The full repository is over 1 GB (it includes the Unity project and the working files), so the easiest way is to **download only the game folder**.
 
-### Opción A: solo el juego (recomendada)
+### Option A: the game only (recommended)
 
-Abre una terminal (por ejemplo **Git Bash**) en la carpeta donde quieras guardarlo y ejecuta:
+Open a terminal (for example **Git Bash**) in the folder where you want to keep it and run:
 
 ```bash
 git config --global core.longpaths true
@@ -48,132 +48,132 @@ git sparse-checkout set --cone Raulette-Final/JuegoWindows
 git checkout main
 ```
 
-El juego queda en **`raulette/Raulette-Final/JuegoWindows/`**.
+The game ends up in **`raulette/Raulette-Final/JuegoWindows/`**.
 
-> **MSYS2:** allí `~` no es tu carpeta de Windows, sino `C:\msys64\home\<usuario>`. Escribe `explorer .` en la terminal para abrir la carpeta, o clona antes en una ruta de Windows (por ejemplo `cd /c/Juegos`).
+> **MSYS2:** there, `~` is not your Windows user folder but `C:\msys64\home\<user>`. Type `explorer .` in the terminal to open the folder, or clone into a Windows path instead (for example `cd /c/Games`).
 
-### Opción B: todo el repositorio
+### Option B: the whole repository
 
 ```bash
 git clone https://github.com/iuer0/raulette
 ```
 
-También puedes usar **Code ▸ Download ZIP** en la página de GitHub y extraerlo, pero es la descarga más pesada.
+You can also use **Code ▸ Download ZIP** on the GitHub page and extract it, but that is the heaviest download.
 
-### Ejecutar
+### Run it
 
-Abre **`Raulette.exe`** con doble clic.
+Double-click **`Raulette.exe`**.
 
-- **No copies ni muevas solo el `.exe`.** Tiene que estar junto a las carpetas `Raulette_Data/` y `MonoBleedingEdge/` y al archivo `UnityPlayer.dll`.
-- Si **Windows SmartScreen** avisa de una «aplicación no reconocida», pulsa **Más información ▸ Ejecutar de todas formas**. La build no está firmada digitalmente.
-- Al arrancar hay una introducción. Mantén **Espacio** para saltarla.
-
----
-
-## 2. Cómo se juega
-
-### Antes de empezar
-
-1. En el menú principal pulsa **JUGAR** (el tutorial del juego explica las reglas antes de la primera partida).
-2. **Cada jugador elige un personaje** de los cuatro disponibles: **Guille**, **Raúl**, **Joan Ramon** y **Albert**. No se puede repetir personaje.
-
-![Selección de personajes](Media/Capturas/Final/02-seleccion-personajes.png)
-
-3. Una breve llegada en primera persona te lleva a la sala de profesores. Os sentáis frente a frente y empieza la partida.
-
-![Mesa al inicio de la partida](Media/Capturas/Final/03-mesa-inicio-partida.png)
-
-### Reglas
-
-- La partida tiene **hasta tres rondas**, con **2, 4 y 6 vidas** respectivamente. **Gana quien gane dos rondas.**
-- En cada carga la pistola recibe **entre 4 y 8 balas**, con **al menos una real y una de fogueo**. El juego anuncia cuántas hay de cada tipo, pero no en qué orden salen.
-- En tu turno apuntas **al rival** o **a ti mismo** y disparas:
-  - **Bala real:** quien recibe el disparo pierde una vida.
-  - **Bala de fogueo:** no hace daño.
-  - Si te disparas **a ti mismo** y es de **fogueo**, **conservas el turno**. En cualquier otro caso, el turno pasa al rival.
-- Cuando se vacía la pistola se **recarga**. Cada jugador recibe entonces **hasta dos objetos nuevos** (máximo **ocho** en la mesa).
-- Si te quedas sin vidas, pierdes la ronda.
-
-![Apuntando al rival](Media/Capturas/Final/04-apuntando-al-rival.png)
+- **Do not copy or move the `.exe` on its own.** It has to stay next to the `Raulette_Data/` and `MonoBleedingEdge/` folders and the `UnityPlayer.dll` file.
+- If **Windows SmartScreen** warns about an "unrecognized app", click **More info ▸ Run anyway**. The build is not digitally signed.
+- The game starts with an intro. Hold **Space** to skip it.
 
 ---
 
-## 3. Objetos
+## 2. How to play
 
-Los objetos se usan en tu turno, antes de disparar, con un clic.
+### Before you start
 
-| Objeto | Efecto |
+1. In the main menu, click **JUGAR** (the in-game tutorial explains the rules before your first match).
+2. **Each player picks a character** out of four: **Guille**, **Raúl**, **Joan Ramon** and **Albert**. Both players cannot pick the same one.
+
+![Character selection](Media/Capturas/Final/02-seleccion-personajes.png)
+
+3. A short first-person walk takes you into the teachers' room. You sit face to face and the match begins.
+
+![The table at the start of a match](Media/Capturas/Final/03-mesa-inicio-partida.png)
+
+### Rules
+
+- A match lasts **up to three rounds**, with **2, 4 and 6 lives** respectively. **Whoever wins two rounds wins the match.**
+- On every load the gun gets **4 to 8 rounds**, with **at least one live and one blank**. The game announces how many of each there are, but not in which order they will come out.
+- On your turn you aim **at your opponent** or **at yourself** and fire:
+  - **Live round:** whoever is hit loses one life.
+  - **Blank round:** no damage.
+  - If you shoot **yourself** and it is a **blank**, you **keep your turn**. In any other case, the turn passes to your opponent.
+- When the gun is empty it is **reloaded**, and each player receives **up to two new items** (maximum **eight** on the table).
+- If you run out of lives, you lose the round.
+
+![Aiming at the opponent](Media/Capturas/Final/04-apuntando-al-rival.png)
+
+---
+
+## 3. Items
+
+Items are used on your turn, before shooting, with a click.
+
+| Item | Effect |
 |---|---|
-| **Adrenalina** | Roba un objeto del rival y lo usa al momento |
-| **Bebida** | Expulsa la bala actual y te dice cuál era |
-| **Esposas** | El rival pierde su próximo turno |
-| **Lupa** | Te revela la bala actual |
-| **Píldoras** | 50 %: recuperas hasta dos vidas · 50 %: pierdes una |
-| **Teléfono** | Revela una bala futura al azar |
-| **Porro / cigarro** | Recuperas una vida |
+| **Adrenaline** | Steals one of your opponent's items and uses it right away |
+| **Drink** | Ejects the current round and tells you what it was |
+| **Handcuffs** | Your opponent skips their next turn |
+| **Magnifying glass** | Reveals the current round |
+| **Pills** | 50 %: restore up to two lives · 50 %: lose one |
+| **Phone** | Reveals a random future round |
+| **Joint / cigarette** | Restores one life |
 
 ---
 
-## 4. Controles
+## 4. Controls
 
-| Acción | Cómo |
+| Action | How |
 |---|---|
-| Elegir personaje, objeto u objetivo | **Clic** con el ratón |
-| Disparar | Clic en el **arma** de la mesa y luego en el **rival** o en la **cruz de tu lado** (para dispararte). Un segundo clic sobre el objetivo dispara |
-| Usar un objeto | Clic sobre él |
-| Cambiar de objetivo | El texto de la parte inferior de la pantalla |
-| Pasar el turno | **Espacio** |
-| Cancelar la selección o volver al menú | **Escape** |
-| Revancha | **R** |
-| Saltar la introducción del arranque | Mantener **Espacio** |
+| Choose a character, item or target | **Mouse click** |
+| Shoot | Click the **gun** on the table, then the **opponent** or the **cross on your side** (to shoot yourself). A second click on the target fires |
+| Use an item | Click it |
+| Change target | The text at the bottom of the screen |
+| Pass the turn | **Space** |
+| Cancel the selection or go back to the menu | **Escape** |
+| Rematch | **R** |
+| Skip the startup intro | Hold **Space** |
 
 ---
 
-## 5. Ajustes de vídeo y sonido
+## 5. Video and sound settings
 
-Se encuentran en el **menú principal**.
+They are in the **main menu**.
 
-- **Vídeo:** resolución, frecuencia de refresco (Hz) compatible en pantalla completa, límite de FPS y V‑Sync.
-- Con **V‑Sync** activado, los FPS se sincronizan con el monitor. El límite de FPS que hayas puesto se conserva para cuando lo desactives.
-- **Sonido:** también tiene sus ajustes en el menú principal.
+- **Video:** resolution, refresh rate (Hz) supported in fullscreen, FPS limit and V‑Sync.
+- With **V‑Sync** on, the FPS are synchronized with your monitor. The FPS limit you set is kept for when you turn it off.
+- **Sound:** it also has its own settings in the main menu.
 
 ---
 
-## 6. Problemas frecuentes
+## 6. Troubleshooting
 
-| Problema | Qué hacer |
+| Problem | What to do |
 |---|---|
-| **No abre** o se cierra al instante | Comprueba que has descargado toda la carpeta `JuegoWindows` y que `Raulette.exe` está junto a `Raulette_Data/`, `MonoBleedingEdge/` y `UnityPlayer.dll`. Si lo has movido, vuelve a la carpeta original |
-| **Windows SmartScreen** bloquea el archivo | **Más información ▸ Ejecutar de todas formas** |
-| El antivirus lo marca | Es un falso positivo habitual en juegos hechos con Unity y sin firmar. Añade la carpeta a las excepciones si confías en la descarga |
-| El **clon falla** con rutas largas | Ejecuta `git config --global core.longpaths true` y vuelve a intentarlo |
-| No encuentro la carpeta descargada (**MSYS2**) | Escribe `explorer .` en la terminal, o consulta la nota de la [sección 1](#1-descargar-y-ejecutar) |
-| La imagen va **lenta** o a tirones | Baja la resolución o activa el límite de FPS en los ajustes de vídeo |
-| Quiero **salir** de la partida | **Escape** vuelve al menú. Con **Alt + F4** se cierra el juego |
+| It **does not open** or closes right away | Make sure you downloaded the whole `JuegoWindows` folder and that `Raulette.exe` sits next to `Raulette_Data/`, `MonoBleedingEdge/` and `UnityPlayer.dll`. If you moved it, go back to the original folder |
+| **Windows SmartScreen** blocks the file | **More info ▸ Run anyway** |
+| Your antivirus flags it | This is a common false positive for unsigned Unity games. Add the folder to the exclusions if you trust the download |
+| The **clone fails** because of long paths | Run `git config --global core.longpaths true` and try again |
+| I cannot find the downloaded folder (**MSYS2**) | Type `explorer .` in the terminal, or see the note in [section 1](#1-download-and-run) |
+| The game is **slow** or stutters | Lower the resolution or turn on the FPS limit in the video settings |
+| I want to **quit** a match | **Escape** goes back to the menu. **Alt + F4** closes the game |
 
-Si encuentras un fallo, avisa al equipo explicando qué ocurrió y, si puedes, con una captura.
+If you find a bug, let the team know what happened and, if you can, include a screenshot.
 
 ---
 
-## 7. Créditos
+## 7. Credits
 
-| Persona | Aportación |
+| Person | Contribution |
 |---|---|
-| **Isaac** (*MasterMind*) | Dirección artística, menú principal, escena de llegada, **modelos de los cuatro personajes** e integración |
-| **Ayman** | Desarrollador principal del juego |
-| **Bernat** (`Maxber`) | Desarrollador principal del juego; organización, coordinación y capturas |
-| **Marc Canal** ([`iuer0`](https://github.com/iuer0)) | Desarrollo, **animaciones de los personajes**, **banda sonora** y organización del repositorio |
-| **Manel** | Modelado 3D |
-| **César** | Documentación del desarrollo en una página web |
+| **Isaac** (*MasterMind*) | Art direction, main menu, arrival scene, **models of the four characters** and integration |
+| **Ayman** | Lead game developer |
+| **Bernat** (`Maxber`) | Lead game developer; organization, coordination and screenshots |
+| **Marc Canal** ([`iuer0`](https://github.com/iuer0)) | Development, **character animations**, **soundtrack** and repository organization |
+| **Manel** | 3D modeling |
+| **César** | Development documentation on a website |
 
-Los recursos de terceros y el detalle de cada contribución están en [`Docs/AUTORIA.md`](Docs/AUTORIA.md).
-
----
-
-## 8. Para desarrolladores
-
-El código fuente está en `Raulette-Final/JuegoUnity/` (Unity **6000.0.84f1**). La estructura del repositorio, los flujos de trabajo con Unity, Blender y Mixamo, las normas de Git y las tareas pendientes están en el **[manual de desarrollo](Docs/DESARROLLO.md)**.
+Third-party assets and the details of each contribution are listed in [`Docs/AUTORIA.md`](Docs/AUTORIA.md) (in Spanish).
 
 ---
 
-<sub>Documentación y organización del repositorio: **Marc Canal** ([@iuer0](https://github.com/iuer0)).</sub>
+## 8. For developers
+
+The source code is in `Raulette-Final/JuegoUnity/` (Unity **6000.0.84f1**). The repository structure, the Unity, Blender and Mixamo workflows, the Git rules and the pending tasks are in the **[development manual](Docs/DESARROLLO.md)** (in Spanish).
+
+---
+
+<sub>Documentation and repository organization: **Marc Canal** ([@iuer0](https://github.com/iuer0)).</sub>
