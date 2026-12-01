@@ -659,7 +659,7 @@ namespace SemestreFinal.Editor
                 "<size=78%>1. <b>Isaac | MasterMind</b>\n<size=80%>    dirección artística, menú,\n    escena de inicio, personajes</size>\n" +
                 "2. Ayman  <size=80%>· desarrollo del juego</size>\n" +
                 "3. César  <size=80%>· web del desarrollo</size>\n" +
-                "4. Marc  <size=80%>· animaciones y música</size>\n" +
+                "4. iuer0  <size=80%>· animaciones y música</size>\n" +
                 "5. Manel  <size=80%>· modelado 3D</size>\n" +
                 "6. Bernat  <size=80%>· desarrollo y organización</size></size>\n\n" +
                 "<size=50%>Personajes: base CC0 \"Lowpoly Human Rigged\" (Blend Swap)\nAnimaciones de la llegada: Mixamo</size>",

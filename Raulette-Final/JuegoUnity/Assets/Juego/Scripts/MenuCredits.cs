@@ -10,7 +10,7 @@ namespace Lacetania.Roulette
         {
             ("", "Raulette"),
             ("EQUIPO", "Isaac · Bernat · Ayman · Cesar"),
-            ("EQUIPO", "Manel · Marc · Aniol"),
+            ("EQUIPO", "Manel · iuer0 · Aniol"),
             ("SUJETOS", "Guille y Raúl"),
             ("ESCENARIO", "Aula de profesores"),
             ("MÚSICA DE PARTIDA Y CIERRE", "Piano Black · Liquid Smooth (Lumatone Version)"),
