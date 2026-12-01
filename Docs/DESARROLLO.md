@@ -218,12 +218,12 @@ El repositorio es **público**: para clonarlo no hace falta cuenta. Para hacer `
 
 | Persona | Rol principal |
 |---|---|
-| **Isaac** (*MasterMind*) | Dirección artística; menú principal y escena de llegada; **modelos de los cuatro personajes** (Raúl, Guille, JoanRa y Albert); integración |
-| **Ayman** | **Desarrollador principal del juego** (junto con Bernat): base, estructura y funcionalidades de la partida |
-| **César** | **Documentación del desarrollo** del videojuego en una página web |
+| **[Isaac](https://github.com/Senor-j)** (*MasterMind*) | Dirección artística; menú principal y escena de llegada; **modelos de los cuatro personajes** (Raúl, Guille, JoanRa y Albert); integración |
+| **[Ayman](https://github.com/mainnesk)** | **Desarrollador principal del juego** (junto con Bernat): base, estructura y funcionalidades de la partida |
+| **[César](https://github.com/SrCente)** | **Documentación del desarrollo** del videojuego en una página web |
 | **[iuer0](https://github.com/iuer0)** | Desarrollo del videojuego; animaciones de gameplay de los personajes (disparar, recámara vacía, dispararse, esposas, fumar) y su exportación a Unity; **banda sonora** del videojuego; organización y documentación del repositorio |
-| **Manel** | Blender y apartado 3D: modelado y preparación de recursos |
-| **[Bernat](https://github.com/Maxber)** | **Desarrollador principal del juego** (junto con Ayman); además, organización, coordinación, seguimiento y capturas |
+| **[Manel](https://github.com/jhoanmanelcastillo25-afk)** | Blender y apartado 3D: modelado y preparación de recursos |
+| **[Bernat](https://github.com/bernatcasasg-hue)** | **Desarrollador principal del juego** (junto con Ayman); además, organización, coordinación, seguimiento y capturas |
 
 Detalle de las contribuciones y de los recursos de terceros: [`Docs/AUTORIA.md`](../Docs/AUTORIA.md). Si añades o cambias trabajo tuyo, apúntalo ahí.
 

@@ -87,11 +87,11 @@ Roles resumidos por el equipo (orientativos):
 
 | Persona | Contribución |
 |---|---|
-| **Ayman** | **Desarrollador principal del juego** junto con Bernat: base, estructura y funcionalidades de la partida; adaptación de la base para convertirla en nuestro proyecto |
-| **César** | **Documentación del desarrollo** del videojuego en una página web |
+| **[Ayman](https://github.com/mainnesk)** | **Desarrollador principal del juego** junto con Bernat: base, estructura y funcionalidades de la partida; adaptación de la base para convertirla en nuestro proyecto |
+| **[César](https://github.com/SrCente)** | **Documentación del desarrollo** del videojuego en una página web |
 | **[iuer0](https://github.com/iuer0)** | Desarrollo del videojuego; creación e integración de las animaciones de gameplay de los personajes (disparar, recámara vacía, dispararse, esposas, fumar…); **banda sonora** del videojuego; organización y documentación del repositorio |
-| **Manel** | Tareas de Blender y apartado 3D; modelado y preparación de recursos |
-| **[Bernat](https://github.com/Maxber)** | **Desarrollador principal del juego** junto con Ayman; además, organización del equipo, coordinación y seguimiento, y capturas del proyecto |
+| **[Manel](https://github.com/jhoanmanelcastillo25-afk)** | Tareas de Blender y apartado 3D; modelado y preparación de recursos |
+| **[Bernat](https://github.com/bernatcasasg-hue)** | **Desarrollador principal del juego** junto con Ayman; además, organización del equipo, coordinación y seguimiento, y capturas del proyecto |
 
 **Decisiones colectivas o a petición del equipo** (no atribuidas a una sola persona):
 - el plano principal de la mesa (plano D), la altura de la mesa de juego y su posición junto a la ventana;
