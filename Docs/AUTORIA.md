@@ -40,7 +40,7 @@ Registro central de quién ha hecho qué en el proyecto. Las atribuciones tambi�
 - Isaac ha hecho **los modelos de los cuatro personajes** del juego (tres profesores y un alumno): cabeza, textura de la cara, ropa y preparación en Blender y Mixamo, a partir de sus fotografías de referencia. Detalle por personaje en [`Blender/Personaje/AUTORIA.md`](../Blender/Personaje/AUTORIA.md).
 - **Raúl:** fotografías originales tomadas por Isaac (cara y ropa) y su **edición y preparación en Blender**: textura de la cara, ropa, camiseta, versiones sin becas ni zapatos para Mixamo, y pruebas de cabeza entre el 15 y el 20 de octubre (`AManoModeloCabezaRaul`, `RaulCabezasincoletal`, `Raul_nobecas_sinzapatos`…).
 - Todos hechos sobre la malla base CC0 *"Lowpoly Human Rigged"* (Blend Swap #91580). Los personajes (cara, ropa, aspecto y preparación) son suyos.
-- **Su modelo es la base de todas las animaciones de los personajes del equipo**: las animaciones de disparo de Marc (`Animacions/Raul_disparar*.blend`) parten de `Raul_final.blend`.
+- **Su modelo es la base de todas las animaciones de los personajes del equipo**: las animaciones de disparo de iuer0 (`Animacions/Raul_disparar*.blend`) parten de `Raul_final.blend`.
 
 **5. Animaciones de Mixamo para la escena de inicio**
 - Subió el modelo a Mixamo, buscó y eligió las animaciones (aplauso sentado, reposo sentado, apoyarse) y las descargó para integrarlas en la llegada.
@@ -89,7 +89,7 @@ Roles resumidos por el equipo (orientativos):
 |---|---|
 | **Ayman** | **Desarrollador principal del juego** junto con Bernat: base, estructura y funcionalidades de la partida; adaptación de la base para convertirla en nuestro proyecto |
 | **César** | **Documentación del desarrollo** del videojuego en una página web |
-| **Marc Canal** (GitHub: iuer0) | Desarrollo del videojuego; creación e integración de las animaciones de gameplay de los personajes (disparar, recámara vacía, dispararse, esposas, fumar…); **banda sonora** del videojuego; organización y documentación del repositorio |
+| **iuer0** ([GitHub](https://github.com/iuer0)) | Desarrollo del videojuego; creación e integración de las animaciones de gameplay de los personajes (disparar, recámara vacía, dispararse, esposas, fumar…); **banda sonora** del videojuego; organización y documentación del repositorio |
 | **Manel** | Tareas de Blender y apartado 3D; modelado y preparación de recursos |
 | **Bernat** (GitHub: Maxber) | **Desarrollador principal del juego** junto con Ayman; además, organización del equipo, coordinación y seguimiento, y capturas del proyecto |
 
