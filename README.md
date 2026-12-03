@@ -83,6 +83,10 @@ Double-click **`Raulette.exe`**.
 
 ![The table at the start of a match](Media/Capturas/Final/03-mesa-inicio-partida.png)
 
+### Network play (LAN)
+
+Two players can also play on **two computers on the same network**: **EN RED** ▸ **CREAR PARTIDA** on one (it shows its IP), **EN RED** ▸ **UNIRSE** with that IP on the other. Each player picks their own character and plays from their own seat. Network play is new and still being tested on real computers; setup, troubleshooting and the test checklist are in [Docs/PVP-GUIA.md](Docs/PVP-GUIA.md) (Spanish).
+
 ### Rules
 
 - A match lasts **up to three rounds**, with **2, 4 and 6 lives** respectively. **Whoever wins two rounds wins the match.**

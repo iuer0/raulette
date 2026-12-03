@@ -33,14 +33,49 @@ namespace Lacetania.Roulette
         private static readonly Rect RightChoice = new Rect(475,638,330,48);
         private static readonly Color Ink = new Color(.91f, .87f, .73f);
 
+        // PvP en red (Docs/PVP.md, paso 3). net == null y localSeat == -1 en hotseat: todo
+        // funciona como siempre. En red cada ordenador tiene su MatchState con la misma
+        // semilla; solo el jugador en turno puede actuar, cada acción local se envía y las
+        // del rival se aplican en orden cuando la presentación local está libre.
+        private NetLink net;
+        private int localSeat = -1;
+        private bool replaying;
+        private float lostAt = -1f;
+        private string lostMessage = "";
+        // Turno del jugador sentado en este ordenador (en hotseat, siempre).
+        private bool Mine => localSeat < 0 || state.currentPlayer == localSeat;
+        // Quien pulsa para seguir en una pantalla de carga o de fin de ronda: el que va a jugar.
+        private int GateOwner => state.awaitingNextRound ? (state.round - 1) % 2 : state.currentPlayer;
+        private bool MyGate => localSeat < 0 || GateOwner == localSeat;
+
         private void Start()
         {
             // Algunos modelos importados incluyen cámaras propias. Solo la cámara de la mesa
             // debe dibujar la partida; de otro modo una vista interna del modelo tapa la escena.
             foreach (var camera in FindObjectsByType<Camera>(FindObjectsSortMode.None))
                 if (tableView != null && camera != tableView.tableCamera) camera.enabled = false;
-            state = new MatchState(); state.StartMatch();
             targetZones = FindObjectsByType<WorldHotspot>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+            if (NetLink.Current == null) NetLink.Current = NetLink.FromCommandLine(System.Environment.GetCommandLineArgs());
+            net = NetLink.Current;
+            // En red la partida sigue aunque la ventana pierda el foco: si no, quien espera deja
+            // de ver las jugadas del rival (y no se pueden probar dos instancias en un ordenador).
+            if (net != null) Application.runInBackground = true;
+            if (net != null) StartCoroutine(WaitForRival());
+            else BeginGame(new MatchState());
+        }
+
+        private IEnumerator WaitForRival()
+        {
+            // Update bombea la red; aquí solo se espera a tener rival y semilla.
+            while (!net.Ready && !net.Lost) yield return null;
+            if (net.Lost) yield break;
+            localSeat = net.LocalSeat;
+            BeginGame(new MatchState(net.Seed));
+        }
+
+        private void BeginGame(MatchState match)
+        {
+            state = match; state.StartMatch();
             SyncWorld();
             if (ClassroomEntrance.Consume()) StartCoroutine(EnterRoom());
             else PresentLoad();
@@ -57,6 +92,7 @@ namespace Lacetania.Roulette
 
         private void Update()
         {
+            if (net != null && !PumpNetwork()) return;
             if (state == null || pendingGate) return;
             var key = Keyboard.current; var mouse = Mouse.current;
             if (finale != null)
@@ -68,9 +104,9 @@ namespace Lacetania.Roulette
             }
             if (key != null && key.escapeKey.wasPressedThisFrame)
             {
-                if (pendingTarget >= 0) ClearTarget();
-                else if (aiming || stealing) CancelSelection();
-                else SceneManager.LoadScene("MainMenu");
+                if (Mine && pendingTarget >= 0) ClearTarget();
+                else if (Mine && (aiming || stealing)) CancelSelection();
+                else LeaveToMenu();
                 return;
             }
             if (Time.time < interactionUntil) return;
@@ -78,13 +114,144 @@ namespace Lacetania.Roulette
             bool click = mouse != null && mouse.leftButton.wasPressedThisFrame;
             if (gate || state.awaitingNextRound || state.awaitingReload)
             {
-                if (advance || click) AdvanceGate();
+                if (advance || click) AdvanceFromInput();
                 return;
             }
+            // En red, cuando juega el rival solo se mira.
+            if (!Mine) { hoverText = ""; return; }
             WorldHotspot target = Hit(mouse);
             hoverText = Describe(target);
             if(click && HandleConfirmationPointer(mouse.position.ReadValue())) return;
             if(click && target!=null)Click(target);
+        }
+
+        // ---------------- Red ----------------
+
+        // Devuelve false si este fotograma no debe procesar nada más (conexión perdida).
+        private bool PumpNetwork()
+        {
+            net.Pump();
+            if (net.Lost)
+            {
+                if (lostAt < 0) OnNetworkLost(net.LostReason);
+                else if (Time.unscaledTime > lostAt + 4f) LeaveToMenu(net.LostReason);
+                return false;
+            }
+            if (state == null) return true;
+            while (net.TryPeek(out string action) && ReadyForRemote(action))
+            {
+                net.TryTake(out action);
+                ApplyRemote(action);
+            }
+            return true;
+        }
+
+        // Las acciones del rival esperan a que termine lo que se está mostrando aquí
+        // (disparo, objeto, carga), igual que esperaron en su ordenador antes de enviarse.
+        private bool ReadyForRemote(string action)
+        {
+            // Una revancha que llega con la partida nueva ya empezada (los dos la pidieron a la
+            // vez) se descarta al momento; si no, bloquearía todo lo que venga detrás.
+            if (action.StartsWith("REMATCH")) return finale != null || !state.MatchOver;
+            return finale == null && !pendingGate && !awaitingItemRead && !EntranceRunning &&
+                   Time.time >= interactionUntil && Time.time >= confirmAfter;
+        }
+
+        private bool RemoteTurn => state.currentPlayer != localSeat && !gate && !state.awaitingNextRound;
+
+        private void ApplyRemote(string action)
+        {
+            string[] part = action.Split(' ');
+            string expected = null;
+            if (part.Length > 1 && part[part.Length - 1].StartsWith("#"))
+            {
+                expected = part[part.Length - 1].Substring(1);
+                System.Array.Resize(ref part, part.Length - 1);
+            }
+            int value = -1;
+            bool hasValue = part.Length == 2 && int.TryParse(part[1], out value);
+            bool applied = false, staleRematch = false;
+            replaying = true;
+            try
+            {
+                switch (part[0])
+                {
+                    case "AIM":
+                        if (applied = RemoteTurn && !aiming) TakeGun();
+                        break;
+                    case "TARGET":
+                        if (applied = RemoteTurn && aiming && hasValue && (value == 0 || value == 1)) SelectTarget(value);
+                        break;
+                    case "CLEAR":
+                        if (applied = RemoteTurn && pendingTarget >= 0) ClearTarget();
+                        break;
+                    case "CANCEL":
+                        if (applied = RemoteTurn && (aiming || stealing)) CancelSelection();
+                        break;
+                    case "FIRE":
+                        if (applied = RemoteTurn && hasValue && (value == 0 || value == 1) && state.CanAct) Shoot(value == 1);
+                        break;
+                    case "USE":
+                        if (applied = RemoteTurn && hasValue && value >= 0 && value < state.players[state.currentPlayer].items.Count)
+                            UseItem(value);
+                        break;
+                    case "ADVANCE":
+                        if (applied = !MyGate && (gate || state.awaitingNextRound || state.awaitingReload)) AdvanceGate();
+                        break;
+                    case "REMATCH":
+                        applied = true;
+                        if (state.MatchOver) NewMatch();
+                        else staleRematch = true;   // Los dos la pidieron a la vez: ya hay partida nueva.
+                        break;
+                }
+            }
+            finally { replaying = false; }
+            // Con el mismo estado en los dos lados no debería pasar: indica desincronización.
+            if (!applied) Debug.LogWarning("[PvP] Acción del rival ignorada: " + action + " | " + state.Fingerprint());
+            // Una revancha descartada por llegar tarde no se compara: cada lado ya empezó la suya.
+            if (expected != null && applied && !staleRematch && expected != state.ChecksumText())
+            {
+                Debug.LogWarning("[PvP] Desincronización tras " + action + ": aquí #" + state.ChecksumText() + " | " + state.Fingerprint());
+                net.AbortDesync();
+            }
+        }
+
+        // Envía al rival la acción que se acaba de hacer en este ordenador.
+        private void Emit(string action)
+        {
+            if (net != null && !replaying) net.Send(action);
+        }
+
+        // Acciones que cambian la partida: van con la suma de control del estado resultante,
+        // que el rival compara con la suya al aplicarlas (paso 6).
+        private void EmitState(string action)
+        {
+            if (net != null && !replaying) net.Send(action + " #" + state.ChecksumText());
+        }
+
+        private void OnNetworkLost(string reason)
+        {
+            lostAt = Time.unscaledTime;
+            lostMessage = "CONEXIÓN PERDIDA\n" + reason + "\nVolviendo al menú...";
+            pendingGate = true;
+            aiming = stealing = false;
+        }
+
+        // notice: motivo que verá el jugador en la pantalla de red al volver (null si salió él).
+        private void LeaveToMenu(string notice = null)
+        {
+            if (notice != null) NetLobbyMenu.NoticeOnReturn = notice;
+            if (net != null)
+            {
+                NetLink.EndCurrent();
+                net = null;
+            }
+            SceneManager.LoadScene("MainMenu");
+        }
+
+        private void AdvanceFromInput()
+        {
+            if (MyGate) AdvanceGate();
         }
 
         private static Vector2 GuiPoint(Vector2 mouse)
@@ -108,9 +275,10 @@ namespace Lacetania.Roulette
 
         private void CancelSelection()
         {
+            Emit("CANCEL");
             aiming = stealing = false;
             pendingTarget = -1;
-            eventText = "Dejas el arma sobre la mesa. Puedes reconsiderarlo.";
+            eventText = Mine ? "Dejas el arma sobre la mesa. Puedes reconsiderarlo." : "El rival deja el arma sobre la mesa.";
             captionUntil = Time.time + 3.2f;
             interactionUntil = Time.time + .9f;
             hoverText = "";
@@ -119,6 +287,7 @@ namespace Lacetania.Roulette
 
         private void SelectTarget(int target)
         {
+            Emit("TARGET " + target);
             pendingTarget = target;
             confirmAfter = Time.time + ConfirmSettleSeconds;
             captionUntil = float.PositiveInfinity;
@@ -130,8 +299,9 @@ namespace Lacetania.Roulette
         private void ClearTarget()
         {
             if (pendingGate || pendingTarget < 0) return;
+            Emit("CLEAR");
             pendingTarget = -1;
-            eventText = "Elige otro objetivo o deja el arma sobre la mesa.";
+            eventText = Mine ? "Elige otro objetivo o deja el arma sobre la mesa." : "El rival cambia de objetivo.";
             captionUntil = float.PositiveInfinity;
             interactionUntil = Time.time + .45f;
             if (tableView != null) tableView.PreviewTarget(state.currentPlayer,state.Other);
@@ -206,7 +376,7 @@ namespace Lacetania.Roulette
         private void Click(WorldHotspot target)
         {
             if (state == null || target == null || gate || pendingGate || awaitingItemRead ||
-                Time.time < interactionUntil || !state.CanAct) return;
+                Time.time < interactionUntil || !state.CanAct || !Mine) return;
             if (stealing)
             {
                 if (target.role == WorldHotspot.Role.Item && target.owner == state.Other) Steal(target.index);
@@ -225,20 +395,23 @@ namespace Lacetania.Roulette
                 else if (target.role == WorldHotspot.Role.Gun) CancelSelection();
                 return;
             }
-            if (target.role == WorldHotspot.Role.Gun)
-            {
-                aiming = true; pendingTarget = -1; privateClue = "";
-                eventText = "Apunta al rival o baja el ratón para apuntarte a ti.";
-                captionUntil = float.PositiveInfinity;
-                interactionUntil = Time.time + 1.8f;
-                if (tableView != null) tableView.Aim(state.currentPlayer);
-                if (audioManager != null) audioManager.Play(audioManager.click);
-            }
+            if (target.role == WorldHotspot.Role.Gun) TakeGun();
             else if (target.role == WorldHotspot.Role.Item && target.owner == state.currentPlayer)
             {
                 if (target.index >= state.players[state.currentPlayer].items.Count) return;
                 UseItem(target.index);
             }
+        }
+
+        private void TakeGun()
+        {
+            Emit("AIM");
+            aiming = true; pendingTarget = -1; privateClue = "";
+            eventText = Mine ? "Apunta al rival o baja el ratón para apuntarte a ti." : "El rival coge el arma.";
+            captionUntil = float.PositiveInfinity;
+            interactionUntil = Time.time + 1.8f;
+            if (tableView != null) tableView.Aim(state.currentPlayer);
+            if (audioManager != null) audioManager.Play(audioManager.click);
         }
 
         private string Describe(WorldHotspot target)
@@ -263,6 +436,7 @@ namespace Lacetania.Roulette
             {
                 eventText = "Ahora no puedes usar ese objeto."; captionUntil = Time.time + 1.8f; return;
             }
+            EmitState("USE " + index);
             ItemFeedback(kind, point, model, oldHealth != state.players[state.currentPlayer].health);
         }
 
@@ -285,7 +459,7 @@ namespace Lacetania.Roulette
             string result = state.message;
             bool privateResult = kind == ItemKind.Lupa || kind == ItemKind.Telefono;
             privateClue = hoverText = "";
-            eventText = "Usas " + ItemName(kind) + "...";
+            eventText = (Mine ? "Usas " : "El rival usa ") + ItemName(kind) + "...";
             captionUntil = float.PositiveInfinity;
             pendingGate = true;
             if (tableView != null) tableView.FocusItem(point);
@@ -302,7 +476,8 @@ namespace Lacetania.Roulette
             SyncWorld();
             if (privateResult)
             {
-                privateClue = result;
+                // En red, la pista solo se dibuja en el ordenador de quien usó el objeto.
+                privateClue = Mine ? result : "El rival está consultando una información que solo ve él.";
                 eventText = "Información privada para el jugador activo.";
                 awaitingItemRead = true;
                 // Leave enough time to read the clue, then restore the table
@@ -369,12 +544,16 @@ namespace Lacetania.Roulette
         {
             int shooter = state.currentPlayer;
             if (!state.Shoot(atSelf)) return;
+            EmitState("FIRE " + (atSelf ? 1 : 0));
             bool live = state.lastDamage;
             string result = state.message;
-            aiming = false; pendingTarget = -1; privateClue = ""; eventText = "Contienes la respiración...";
+            aiming = false; pendingTarget = -1; privateClue = "";
+            eventText = shooter == localSeat || localSeat < 0 ? "Contienes la respiración..." : "El rival aprieta el gatillo...";
             hoverText = "";
             captionUntil = float.PositiveInfinity;
-            nextGate = state.currentPlayer != shooter || state.awaitingReload || state.awaitingNextRound || state.MatchOver;
+            // En red no hay que entregar el ratón: solo se para en fin de ronda o de partida.
+            nextGate = (net == null && state.currentPlayer != shooter) ||
+                       state.awaitingReload || state.awaitingNextRound || state.MatchOver;
             pendingGate = true;
             gate = false;
             showLoadSummary = false;
@@ -429,7 +608,15 @@ namespace Lacetania.Roulette
                 eventText = state.awaitingNextRound || state.awaitingReload ? result :
                     $"Entrega el control al jugador {state.currentPlayer+1}. Continúa cuando esté listo.";
             }
-            else eventText = state.currentPlayer == shooter ? "Conservas el turno. Decide con calma." : result;
+            else if (net == null) eventText = state.currentPlayer == shooter ? "Conservas el turno. Decide con calma." : result;
+            else
+            {
+                // Sin pantalla de entrega: la cámara pasa directamente al asiento del que juega.
+                if (state.currentPlayer != shooter) SyncWorld();
+                eventText = state.currentPlayer == shooter
+                    ? (Mine ? "Conservas el turno. Decide con calma." : "El rival conserva el turno.")
+                    : (Mine ? "Tu turno. Decide con calma." : "Turno del rival.");
+            }
             captionUntil = Time.time + 4f;
             interactionUntil = Time.time + .25f;
         }
@@ -494,7 +681,8 @@ namespace Lacetania.Roulette
             else
             {
                 gate = false;
-                eventText = $"Jugador {state.currentPlayer+1}: elige con calma.";
+                eventText = net == null ? $"Jugador {state.currentPlayer+1}: elige con calma." :
+                    Mine ? "Tu turno. Decide con calma." : "Turno del rival.";
                 showLoadSummary = false;
                 captionUntil = Time.time + 3.5f;
                 interactionUntil = Time.time + .65f;
@@ -505,6 +693,7 @@ namespace Lacetania.Roulette
                 }
                 if (audioManager != null) audioManager.Play(audioManager.click);
             }
+            EmitState("ADVANCE");
         }
 
         private void BeginFinale()
@@ -517,11 +706,15 @@ namespace Lacetania.Roulette
 
         private void NewMatch()
         {
+            // En red cualquiera de los dos puede pedir la revancha; si los dos la piden a la
+            // vez, la segunda llega con la partida ya empezada y se ignora en los dos lados.
+            if (net != null && !state.MatchOver) return;
             StopAllCoroutines();
             finale?.Dispose();
             finale = null;
             if (audioManager != null) audioManager.PlayGameMusic();
             state.StartMatch();
+            EmitState("REMATCH");
             gate = true; aiming = stealing = pendingGate = awaitingItemRead = false;
             pendingTarget = -1;
             lastComment = ""; lastCommentAt = -100f;
@@ -545,9 +738,18 @@ namespace Lacetania.Roulette
 
         private void OnGUI()
         {
-            if (state == null) return;
+            if (state == null && net == null && lostAt < 0) return;
             GUI.matrix = Matrix4x4.TRS(Vector3.zero, Quaternion.identity,
                 new Vector3(Screen.width / 1280f, Screen.height / 720f, 1));
+            if (lostAt >= 0 || state == null)
+            {
+                Styles();
+                string waiting = net == null || net.Session.Status == NetStatus.Listening
+                    ? "ESPERANDO AL RIVAL\nPuerto " + (net != null ? net.Session.Port : NetSession.DefaultPort)
+                    : "CONECTANDO CON EL RIVAL...";
+                Text(new Rect(245, 300, 790, 120), lostAt >= 0 ? lostMessage : waiting, centered, centeredShadow);
+                return;
+            }
             if (EntranceRunning) { entrance.Draw(); return; }
             if (finale != null)
             {
@@ -569,17 +771,19 @@ namespace Lacetania.Roulette
                     : eventText;
                 Text(new Rect(245, 594, 790, 54), detail, centered, centeredShadow);
                 Text(new Rect(245, 649, 790, 40), Time.time < interactionUntil ? (showLoadSummary ? "OBSERVA LA CARGA..." : "UN MOMENTO...") :
-                    showLoadSummary ? "ESPACIO O CLIC CUANDO ESTÉS LISTO" : "ENTREGA EL CONTROL · ESPACIO O CLIC PARA CONTINUAR", small, smallShadow);
+                    !MyGate ? "ESPERANDO A QUE EL RIVAL CONTINÚE..." :
+                    showLoadSummary ? "ESPACIO O CLIC CUANDO ESTÉS LISTO" :
+                    net != null ? "ESPACIO O CLIC PARA CONTINUAR" : "ENTREGA EL CONTROL · ESPACIO O CLIC PARA CONTINUAR", small, smallShadow);
                 return;
             }
             if (awaitingItemRead)
             {
-                Text(new Rect(245,552,790,30),"INFORMACIÓN PRIVADA · SOLO PARA TI",small,smallShadow);
+                Text(new Rect(245,552,790,30),Mine ? "INFORMACIÓN PRIVADA · SOLO PARA TI" : "INFORMACIÓN PRIVADA DEL RIVAL",small,smallShadow);
                 Text(new Rect(245,586,790,52),privateClue,centered,centeredShadow);
-                Text(new Rect(245,650,790,34),"MEMORIZA LA PISTA · LA CÁMARA VOLVERÁ SOLA",small,smallShadow);
+                Text(new Rect(245,650,790,34),Mine ? "MEMORIZA LA PISTA · LA CÁMARA VOLVERÁ SOLA" : "LA CÁMARA VOLVERÁ SOLA",small,smallShadow);
                 return;
             }
-            if (pendingTarget >= 0 && aiming && !pendingGate)
+            if (pendingTarget >= 0 && aiming && !pendingGate && Mine)
             {
                 Vector2 mouse=Mouse.current!=null ? GuiPoint(Mouse.current.position.ReadValue()) : new Vector2(-1,-1);
                 Text(RightChoice,"CAMBIAR OBJETIVO",small,smallShadow);
@@ -613,7 +817,7 @@ namespace Lacetania.Roulette
         private void DrawTargetGlow()
         {
             if (!aiming || gate || pendingGate || awaitingItemRead || Mouse.current == null ||
-                Time.time < interactionUntil) return;
+                Time.time < interactionUntil || !Mine) return;
             Vector2 point = GuiPoint(Mouse.current.position.ReadValue());
             if (pendingTarget >= 0 && RightChoice.Contains(point)) return;
             WorldHotspot target = Hit(Mouse.current);

@@ -308,7 +308,89 @@ namespace Lacetania.Editor
                 Check(m.MatchOver, "Una partida simulada no terminó");
                 Check(m.winner == 0 || m.winner == 1, "Ganador inválido");
             }
+            ValidateDeterminism();
             Debug.Log("[Lacetania] Validación completa: escenas, referencias, audio, scripts y 100 partidas simuladas.");
+        }
+
+        // PvP en red (Docs/PVP.md, paso 1): dos MatchState con la misma semilla y las mismas
+        // acciones deben acabar idénticos. No abre escenas ni regenera nada, se puede lanzar sola:
+        // Unity -batchmode -projectPath . -executeMethod Lacetania.Editor.ValidatePlayableProject.ValidateDeterminism -quit
+        [MenuItem("Lacetania/Validar determinismo de MatchState")]
+        public static void ValidateDeterminism()
+        {
+            const int seeds = 300;
+            var openingMagazines = new System.Collections.Generic.HashSet<string>();
+            int actions = 0, pills = 0, phones = 0, rematches = 0;
+            for (int seed = 0; seed < seeds; seed++)
+            {
+                // Semillas variadas, incluidas negativas y extremos.
+                int s = seed == 0 ? int.MinValue : seed == 1 ? int.MaxValue : seed == 2 ? 0 : seed * -7919 + 13;
+                var a = new MatchState(s);
+                var b = new MatchState(s);
+                Check(a.seed == s && b.seed == s, "La semilla no se conservó");
+                // El «jugador» que decide las acciones tiene su propio generador: no comparte
+                // estado con las réplicas, igual que en red las acciones llegan desde fuera.
+                var driver = new System.Random(s ^ 0x5bd1e995);
+                // Tres partidas seguidas sobre las mismas réplicas: la revancha (StartMatch otra
+                // vez) también tiene que seguir sincronizada.
+                for (int match = 0; match < 3; match++)
+                {
+                    a.StartMatch(); b.StartMatch();
+                    if (match == 0)
+                    {
+                        var opening = new System.Text.StringBuilder();
+                        foreach (var shell in a.magazine) opening.Append(shell == Shell.Live ? 'L' : 'B');
+                        openingMagazines.Add(opening.ToString());
+                    }
+                    else rematches++;
+                    Same(a, b, s, "StartMatch");
+                    for (int step = 0; step < 800 && !a.MatchOver; step++)
+                    {
+                        string action;
+                        if (a.awaitingNextRound) { a.BeginRound(); b.BeginRound(); action = "BeginRound"; }
+                        else if (a.awaitingReload) { a.LoadMagazine(); b.LoadMagazine(); action = "LoadMagazine"; }
+                        else if (a.players[a.currentPlayer].items.Count > 0 && driver.NextDouble() < .35)
+                        {
+                            int owner = a.currentPlayer;
+                            int index = driver.Next(a.players[owner].items.Count);
+                            var kind = a.players[owner].items[index];
+                            bool ra = a.UseItem(owner, index), rb = b.UseItem(owner, index);
+                            Check(ra == rb, $"UseItem devolvió distinto (semilla {s}, paso {step})");
+                            if (ra && kind == ItemKind.Pildoras) pills++;
+                            if (ra && kind == ItemKind.Telefono) phones++;
+                            action = $"UseItem({owner},{index}:{kind})";
+                        }
+                        else
+                        {
+                            bool atSelf = driver.NextDouble() < .3;
+                            Check(a.Shoot(atSelf) == b.Shoot(atSelf), $"Shoot devolvió distinto (semilla {s}, paso {step})");
+                            action = $"Shoot({atSelf})";
+                        }
+                        actions++;
+                        Same(a, b, s, action);
+                    }
+                    Check(a.MatchOver && b.MatchOver, $"Partida determinista sin terminar (semilla {s})");
+                }
+            }
+            // Si la semilla no influyera (p. ej. un Random sin semilla escondido), todas las cargas
+            // iniciales serían iguales; con 300 semillas tiene que haber variedad.
+            Check(openingMagazines.Count >= 10, $"La semilla apenas cambia la carga inicial ({openingMagazines.Count} variantes)");
+            Check(pills > 50 && phones > 50, $"La prueba no ejercitó píldoras/teléfono lo suficiente ({pills}/{phones})");
+
+            // Modo local: cada partida sin semilla explícita recibe una distinta.
+            var localSeeds = new System.Collections.Generic.HashSet<int>();
+            for (int i = 0; i < 200; i++) localSeeds.Add(new MatchState().seed);
+            Check(localSeeds.Count >= 199, "Las partidas locales repiten semilla");
+
+            Debug.Log($"[Lacetania] Determinismo OK: {seeds} semillas, {seeds * 3} partidas ({rematches} revanchas), " +
+                      $"{actions} acciones replicadas, {pills} píldoras y {phones} teléfonos, " +
+                      $"{openingMagazines.Count} cargas iniciales distintas.");
+        }
+
+        private static void Same(MatchState a, MatchState b, int seed, string action)
+        {
+            string fa = a.Fingerprint(), fb = b.Fingerprint();
+            Check(fa == fb, $"Réplicas desincronizadas (semilla {seed}) tras {action}:\n  A: {fa}\n  B: {fb}");
         }
 
         private static void CheckNoMissingScripts(Scene scene)
