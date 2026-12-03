@@ -16,5 +16,14 @@ namespace Lacetania.Editor
             SessionState.SetBool(NetPlayModeProbe.Flag, true);
             EditorApplication.isPlaying = true;
         }
+
+        // Paso 4: dos pantallas de selección de personaje conectadas por TCP.
+        [MenuItem("Lacetania/Probar selección de personajes en red (Play Mode)")]
+        public static void RunLobby()
+        {
+            EditorSceneManager.NewScene(NewSceneSetup.DefaultGameObjects, NewSceneMode.Single);
+            SessionState.SetBool(NetLobbyProbe.Flag, true);
+            EditorApplication.isPlaying = true;
+        }
     }
 }

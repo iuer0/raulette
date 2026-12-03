@@ -18,9 +18,12 @@ namespace Lacetania.Roulette
 
         public static NetLink Current { get; set; }
 
+        private const string CharPrefix = "CHAR ";
+
         private readonly NetSession session;
         private readonly Queue<string> actions = new Queue<string>();
         private readonly int hostSeed;
+        private readonly string[] choices = new string[2];
 
         public int LocalSeat { get; }
         public int RemoteSeat => 1 - LocalSeat;
@@ -85,7 +88,8 @@ namespace Lacetania.Roulette
                         }
                         break;
                     case NetEventKind.Line:
-                        if (Ready) actions.Enqueue(next.text);
+                        if (Ready && next.text.StartsWith(CharPrefix, StringComparison.Ordinal)) ReceiveCharacter(next.text);
+                        else if (Ready) actions.Enqueue(next.text);
                         else if (LocalSeat == 1 && next.text.StartsWith(SeedPrefix, StringComparison.Ordinal) &&
                                  int.TryParse(next.text.Substring(SeedPrefix.Length), out int seed))
                         {
@@ -99,6 +103,46 @@ namespace Lacetania.Roulette
                         break;
                 }
             }
+        }
+
+        // ---------------- Personajes (paso 4) ----------------
+        // Cada jugador elige el suyo y lo envía: «CHAR <asiento> <id>». Si los dos eligen el
+        // mismo a la vez, se lo queda el host (asiento 0) y el cliente vuelve a elegir. Los
+        // dos ordenadores aplican la misma regla, así que llegan al mismo par sin más mensajes.
+
+        public string ChoiceFor(int seat) => choices[seat];
+        public string LocalChoice => choices[LocalSeat];
+        public string RemoteChoice => choices[RemoteSeat];
+        public bool CharactersChosen => choices[0] != null && choices[1] != null;
+        // Veces que este jugador perdió un personaje elegido a la vez que el host.
+        public int LocalChoiceRejections { get; private set; }
+
+        public bool ChooseCharacter(string id)
+        {
+            if (!Ready || Lost || LocalChoice != null || !IsCharacterId(id) || id == RemoteChoice) return false;
+            choices[LocalSeat] = id;
+            return session.Send(CharPrefix + LocalSeat + " " + id);
+        }
+
+        private static bool IsCharacterId(string id) =>
+            !string.IsNullOrEmpty(id) && id.Length <= 64 && id.IndexOf(' ') < 0;
+
+        private void ReceiveCharacter(string line)
+        {
+            string[] part = line.Split(' ');
+            if (part.Length != 3 || part[1] != RemoteSeat.ToString() || !IsCharacterId(part[2]) || RemoteChoice != null)
+            {
+                Fail("El rival envió una elección de personaje no válida.");
+                return;
+            }
+            string id = part[2];
+            if (id == LocalChoice)
+            {
+                if (LocalSeat == 0) return;          // El host se lo queda; el rival elegirá otro.
+                choices[LocalSeat] = null;            // Somos el cliente: hay que volver a elegir.
+                LocalChoiceRejections++;
+            }
+            choices[RemoteSeat] = id;
         }
 
         public bool Send(string action) => Ready && !Lost && session.Send(action);
