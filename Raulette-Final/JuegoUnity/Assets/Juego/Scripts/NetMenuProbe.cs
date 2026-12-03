@@ -111,11 +111,14 @@ namespace Lacetania.Roulette
             // Primera pantalla de carga: la pasa el host y el rival recibe ADVANCE.
             yield return Until(() => Idle(screen) && Read<bool>(screen, "gate"), "carga inicial", 20f);
             Call(screen, "AdvanceFromInput");
-            yield return Until(() => { rival.Pump(); return rival.TryTake(out string action) && action == "ADVANCE"; }, "ADVANCE en el rival");
+            yield return Until(() => { rival.Pump(); return rival.TryTake(out string action) && action.StartsWith("ADVANCE #"); }, "ADVANCE en el rival");
             rival.Dispose();
             yield return Until(() => SceneManager.GetActiveScene().name == "MainMenu", "vuelta al menú tras la desconexión", 15f);
             Check(NetLink.Current == null, "La conexión siguió abierta en el menú");
-            Debug.Log("[NetMenuQA] PASS A: crear partida, IP inválida, conexión rechazada, selección, entrada y desconexión");
+            // Paso 6: al volver, el menú abre solo la pantalla de red con el motivo.
+            yield return Until(() => (bridge = FindFirstObjectByType<MenuConnection>()) != null && bridge.Network.Visible &&
+                                     bridge.Network.Message.Contains("CERRADO"), "pantalla de red con el motivo", 30f);
+            Debug.Log("[NetMenuQA] PASS A: crear partida, IP inválida, conexión rechazada, selección, entrada, desconexión y motivo en el menú");
 
             // ---------------- B: el menú se une a otro ----------------
             yield return Menu(b => bridge = b);
@@ -149,7 +152,7 @@ namespace Lacetania.Roulette
             Check(Read<bool>(screen, "gate"), "El cliente pasó una pantalla que no le tocaba");
             Check(host.Send("ADVANCE"), "El host no pudo enviar ADVANCE");
             yield return Until(() => { host.Pump(); return !Read<bool>(screen, "gate"); }, "ADVANCE del host aplicado");
-            Call(screen, "LeaveToMenu");
+            typeof(GameScreen).GetMethod("LeaveToMenu", Private).Invoke(screen, new object[] { null });   // Escape: sin motivo
             yield return Until(() => SceneManager.GetActiveScene().name == "MainMenu", "salir al menú", 10f);
             yield return Until(() => { host.Pump(); return host.Lost; }, "el host nota la salida");
             host.Dispose();

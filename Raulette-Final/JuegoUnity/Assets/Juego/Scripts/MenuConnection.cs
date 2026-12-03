@@ -99,7 +99,9 @@ namespace Lacetania.Roulette
             return audioSource;
         }
 
-        internal void OpenNetwork()
+        internal void OpenNetwork() => OpenNetwork(null);
+
+        private void OpenNetwork(string notice)
         {
             if (playTransition != null || controller == null || controller.InputBlocked || network.Visible) return;
             // La entrada al aula usa la misma puerta que «JUGAR».
@@ -107,7 +109,7 @@ namespace Lacetania.Roulette
                 option => option.OptionKind == MenuOption.Kind.Play);
             if (pendingPlay == null) return;
             controller.InputBlocked = true;
-            network.Open();
+            network.Open(notice);
         }
 
         private void OnDestroy()
@@ -126,6 +128,14 @@ namespace Lacetania.Roulette
             startupIntro?.Advance(Time.unscaledDeltaTime, Keyboard.current != null && Keyboard.current.spaceKey.isPressed);
             if(!IntroRunning && controller!=null && !controller.InputBlocked && !controller.IsAtDestination && !controller.IsCameraMoving)
                 MenuArt.ReadInput(controller);
+            // Vuelta de una partida en red que terminó sin querer: se reabre la pantalla de red con el motivo.
+            if (NetLobbyMenu.NoticeOnReturn != null && !IntroRunning && controller != null && !controller.InputBlocked &&
+                !controller.IsAtDestination && !controller.IsCameraMoving)
+            {
+                string notice = NetLobbyMenu.NoticeOnReturn.ToUpperInvariant();
+                NetLobbyMenu.NoticeOnReturn = null;
+                OpenNetwork(notice);
+            }
             network.Update();
             characterSelection?.ReadInput();
             tutorial.ReadInput();

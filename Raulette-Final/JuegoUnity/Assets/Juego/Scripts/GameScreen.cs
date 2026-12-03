@@ -57,6 +57,9 @@ namespace Lacetania.Roulette
             targetZones = FindObjectsByType<WorldHotspot>(FindObjectsInactive.Include, FindObjectsSortMode.None);
             if (NetLink.Current == null) NetLink.Current = NetLink.FromCommandLine(System.Environment.GetCommandLineArgs());
             net = NetLink.Current;
+            // En red la partida sigue aunque la ventana pierda el foco: si no, quien espera deja
+            // de ver las jugadas del rival (y no se pueden probar dos instancias en un ordenador).
+            if (net != null) Application.runInBackground = true;
             if (net != null) StartCoroutine(WaitForRival());
             else BeginGame(new MatchState());
         }
@@ -131,7 +134,7 @@ namespace Lacetania.Roulette
             if (net.Lost)
             {
                 if (lostAt < 0) OnNetworkLost(net.LostReason);
-                else if (Time.unscaledTime > lostAt + 4f) LeaveToMenu();
+                else if (Time.unscaledTime > lostAt + 4f) LeaveToMenu(net.LostReason);
                 return false;
             }
             if (state == null) return true;
@@ -149,7 +152,7 @@ namespace Lacetania.Roulette
         {
             // Una revancha que llega con la partida nueva ya empezada (los dos la pidieron a la
             // vez) se descarta al momento; si no, bloquearía todo lo que venga detrás.
-            if (action == "REMATCH") return finale != null || !state.MatchOver;
+            if (action.StartsWith("REMATCH")) return finale != null || !state.MatchOver;
             return finale == null && !pendingGate && !awaitingItemRead && !EntranceRunning &&
                    Time.time >= interactionUntil && Time.time >= confirmAfter;
         }
@@ -159,9 +162,15 @@ namespace Lacetania.Roulette
         private void ApplyRemote(string action)
         {
             string[] part = action.Split(' ');
+            string expected = null;
+            if (part.Length > 1 && part[part.Length - 1].StartsWith("#"))
+            {
+                expected = part[part.Length - 1].Substring(1);
+                System.Array.Resize(ref part, part.Length - 1);
+            }
             int value = -1;
             bool hasValue = part.Length == 2 && int.TryParse(part[1], out value);
-            bool applied = false;
+            bool applied = false, staleRematch = false;
             replaying = true;
             try
             {
@@ -192,18 +201,32 @@ namespace Lacetania.Roulette
                     case "REMATCH":
                         applied = true;
                         if (state.MatchOver) NewMatch();
+                        else staleRematch = true;   // Los dos la pidieron a la vez: ya hay partida nueva.
                         break;
                 }
             }
             finally { replaying = false; }
             // Con el mismo estado en los dos lados no debería pasar: indica desincronización.
             if (!applied) Debug.LogWarning("[PvP] Acción del rival ignorada: " + action + " | " + state.Fingerprint());
+            // Una revancha descartada por llegar tarde no se compara: cada lado ya empezó la suya.
+            if (expected != null && applied && !staleRematch && expected != state.ChecksumText())
+            {
+                Debug.LogWarning("[PvP] Desincronización tras " + action + ": aquí #" + state.ChecksumText() + " | " + state.Fingerprint());
+                net.AbortDesync();
+            }
         }
 
         // Envía al rival la acción que se acaba de hacer en este ordenador.
         private void Emit(string action)
         {
             if (net != null && !replaying) net.Send(action);
+        }
+
+        // Acciones que cambian la partida: van con la suma de control del estado resultante,
+        // que el rival compara con la suya al aplicarlas (paso 6).
+        private void EmitState(string action)
+        {
+            if (net != null && !replaying) net.Send(action + " #" + state.ChecksumText());
         }
 
         private void OnNetworkLost(string reason)
@@ -214,8 +237,10 @@ namespace Lacetania.Roulette
             aiming = stealing = false;
         }
 
-        private void LeaveToMenu()
+        // notice: motivo que verá el jugador en la pantalla de red al volver (null si salió él).
+        private void LeaveToMenu(string notice = null)
         {
+            if (notice != null) NetLobbyMenu.NoticeOnReturn = notice;
             if (net != null)
             {
                 NetLink.EndCurrent();
@@ -411,7 +436,7 @@ namespace Lacetania.Roulette
             {
                 eventText = "Ahora no puedes usar ese objeto."; captionUntil = Time.time + 1.8f; return;
             }
-            Emit("USE " + index);
+            EmitState("USE " + index);
             ItemFeedback(kind, point, model, oldHealth != state.players[state.currentPlayer].health);
         }
 
@@ -519,7 +544,7 @@ namespace Lacetania.Roulette
         {
             int shooter = state.currentPlayer;
             if (!state.Shoot(atSelf)) return;
-            Emit("FIRE " + (atSelf ? 1 : 0));
+            EmitState("FIRE " + (atSelf ? 1 : 0));
             bool live = state.lastDamage;
             string result = state.message;
             aiming = false; pendingTarget = -1; privateClue = "";
@@ -640,7 +665,6 @@ namespace Lacetania.Roulette
         {
             if (pendingGate || awaitingItemRead || Time.time < interactionUntil || state.MatchOver ||
                 !(gate || state.awaitingNextRound || state.awaitingReload)) return;
-            Emit("ADVANCE");
             if (state.awaitingNextRound)
             {
                 state.BeginRound();
@@ -669,6 +693,7 @@ namespace Lacetania.Roulette
                 }
                 if (audioManager != null) audioManager.Play(audioManager.click);
             }
+            EmitState("ADVANCE");
         }
 
         private void BeginFinale()
@@ -684,12 +709,12 @@ namespace Lacetania.Roulette
             // En red cualquiera de los dos puede pedir la revancha; si los dos la piden a la
             // vez, la segunda llega con la partida ya empezada y se ignora en los dos lados.
             if (net != null && !state.MatchOver) return;
-            Emit("REMATCH");
             StopAllCoroutines();
             finale?.Dispose();
             finale = null;
             if (audioManager != null) audioManager.PlayGameMusic();
             state.StartMatch();
+            EmitState("REMATCH");
             gate = true; aiming = stealing = pendingGate = awaitingItemRead = false;
             pendingTarget = -1;
             lastComment = ""; lastCommentAt = -100f;

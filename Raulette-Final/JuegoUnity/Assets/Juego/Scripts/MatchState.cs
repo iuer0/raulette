@@ -240,5 +240,21 @@ namespace Lacetania.Roulette
              .Append(lastTarget).Append(lastDamage ? "d" : "").Append(" | ").Append(message);
             return b.ToString();
         }
+
+        // Suma de control de Fingerprint() (FNV-1a de 32 bits), igual en cualquier plataforma;
+        // string.GetHashCode no lo garantiza. Viaja con cada acción que cambia la partida para
+        // detectar si las dos copias se han separado.
+        public uint Checksum()
+        {
+            uint hash = 2166136261;
+            foreach (char c in Fingerprint())
+            {
+                hash = (hash ^ (c & 0xFFu)) * 16777619;
+                hash = (hash ^ (uint)(c >> 8)) * 16777619;
+            }
+            return hash;
+        }
+
+        public string ChecksumText() => Checksum().ToString("x8");
     }
 }

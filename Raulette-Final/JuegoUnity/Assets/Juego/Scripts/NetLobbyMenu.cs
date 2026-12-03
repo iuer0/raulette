@@ -12,6 +12,12 @@ namespace Lacetania.Roulette
     internal sealed class NetLobbyMenu
     {
         internal enum Page { Home, Hosting, Join, Connecting }
+
+        // Motivo por el que terminó la última partida en red; el menú abre esta pantalla con él.
+        internal static string NoticeOnReturn;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetNotice() => NoticeOnReturn = null;
         private const string LastHostKey = "Raulette.Red.UltimaIP";
 
         public bool Visible { get; private set; }
@@ -55,6 +61,7 @@ namespace Lacetania.Roulette
         internal void StartHost()
         {
             DropLink();
+            Application.runInBackground = true;
             link = NetLink.Host();
             NetLink.Current = link;
             localAddresses = NetSession.LocalAddresses();
@@ -80,6 +87,7 @@ namespace Lacetania.Roulette
             }
             PlayerPrefs.SetString(LastHostKey, Address.Trim());
             DropLink();
+            Application.runInBackground = true;
             link = NetLink.Join(host, port);
             NetLink.Current = link;
             Current = Page.Connecting;

@@ -34,6 +34,7 @@ namespace Lacetania.Editor
             ConnectionFailures();
             LockstepMatchOverTcp();
             CharacterLobby();
+            Checksums();
             Log($"[Lacetania] Red OK: NetSession validada por loopback en {watch.ElapsedMilliseconds} ms.");
         }
 
@@ -167,6 +168,37 @@ namespace Lacetania.Editor
             }
             using (var again = new NetSession())
                 Check(again.Host(port), "El puerto quedó ocupado tras cerrar la espera");
+            // Paso 6: volver a crear partida en el mismo puerto justo después de una partida en la
+            // que el host cerró primero (la conexión queda en TIME_WAIT en su lado).
+            port = FreePort();
+            for (int round = 0; round < 3; round++)
+            {
+                var host = new NetSession();
+                Check(host.Host(port), $"No se pudo volver a crear partida en el puerto {port} (vez {round + 1})");
+                using (var guest = new NetSession())
+                {
+                    guest.Connect("127.0.0.1", port);
+                    Expect(guest, NetEventKind.Connected, null);
+                    Expect(host, NetEventKind.Connected, null);
+                    host.Dispose();
+                    Expect(guest, NetEventKind.Disconnected, "cerrado");
+                }
+            }
+        }
+
+        // Paso 6: la suma de control viaja con las acciones; tiene que ser estable y cambiar con el estado.
+        private static void Checksums()
+        {
+            var a = new MatchState(1234); a.StartMatch();
+            var b = new MatchState(1234); b.StartMatch();
+            Check(a.ChecksumText() == b.ChecksumText() && a.ChecksumText().Length == 8, "Misma partida, suma distinta");
+            a.Shoot(false);
+            Check(a.ChecksumText() != b.ChecksumText(), "La suma no cambió tras disparar");
+            b.Shoot(false);
+            Check(a.ChecksumText() == b.ChecksumText(), "Mismo disparo, suma distinta");
+            // Se registra para comparar el valor entre plataformas (Linux, Windows, IL2CPP).
+            var fixedState = new MatchState(7); fixedState.StartMatch();
+            Log("[Lacetania] Suma de control de referencia (semilla 7): #" + fixedState.ChecksumText());
         }
 
         // Paso 1 + paso 2 juntos: dos «ordenadores», cada uno con su MatchState y su NetSession.
