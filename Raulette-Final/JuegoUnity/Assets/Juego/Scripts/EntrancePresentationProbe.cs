@@ -36,7 +36,8 @@ namespace Lacetania.Roulette
             var options=FindObjectsByType<MenuOption>(FindObjectsSortMode.None);
             mouse=InputSystem.AddDevice<Mouse>();
             float scale=Mathf.Min(Screen.width/1280f,Screen.height/720f);
-            Vector2 pointer=new Vector2(Screen.width*.5f-400*scale,Screen.height*.5f-15*scale);
+            // AJUSTES es la tercera fila desde que existe «EN RED» (PvP, paso 5).
+            Vector2 pointer=new Vector2(Screen.width*.5f-400*scale,Screen.height*.5f-74*scale);
             InputSystem.QueueStateEvent(mouse,new MouseState{position=pointer});yield return null;
             InputSystem.QueueStateEvent(mouse,new MouseState{position=pointer}.WithButton(MouseButton.Left));
             yield return new WaitForSecondsRealtime(.15f);
