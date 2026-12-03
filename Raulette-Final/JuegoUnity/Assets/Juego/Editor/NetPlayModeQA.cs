@@ -17,6 +17,15 @@ namespace Lacetania.Editor
             EditorApplication.isPlaying = true;
         }
 
+        // Paso 5: recorrido completo desde el menú real, como host y como cliente.
+        [MenuItem("Lacetania/Probar menú de partida en red (Play Mode)")]
+        public static void RunMenu()
+        {
+            EditorSceneManager.OpenScene("Assets/SemestreFinal/Scenes/MainMenu.unity");
+            SessionState.SetBool(NetMenuProbe.Flag, true);
+            EditorApplication.isPlaying = true;
+        }
+
         // Paso 4: dos pantallas de selección de personaje conectadas por TCP.
         [MenuItem("Lacetania/Probar selección de personajes en red (Play Mode)")]
         public static void RunLobby()

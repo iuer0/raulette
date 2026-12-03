@@ -29,6 +29,9 @@ namespace Lacetania.Roulette
         internal bool IntroRunning => startupIntro != null && startupIntro.Running;
         internal MenuStartupIntro StartupIntro => startupIntro;
         internal CharacterSelection Selection => characterSelection;
+        // PvP en red (Docs/PVP.md, paso 5): crear o unirse, después selección en red.
+        private readonly NetLobbyMenu network = new NetLobbyMenu();
+        internal NetLobbyMenu Network => network;
 
         private static float UiScale => Mathf.Max(.01f, Mathf.Min(Screen.width / 1280f, Screen.height / 720f));
 
@@ -46,9 +49,23 @@ namespace Lacetania.Roulette
             characterSelection = new CharacterSelection(CharacterRoster.Load());
             characterSelection.Cancelled = () =>
             {
+                if (characterSelection.Networked)
+                {
+                    // Atrás o rival desconectado: se cierra la conexión y se vuelve a la pantalla de red.
+                    NetLink.EndCurrent();
+                    network.Open(characterSelection.LostReason?.ToUpperInvariant());
+                    return;
+                }
                 pendingPlay = null;
                 if (controller != null) controller.InputBlocked = false;
             };
+            network.Connected = link => characterSelection.OpenNetwork(link);
+            network.Closed = () =>
+            {
+                pendingPlay = null;
+                if (controller != null) controller.InputBlocked = false;
+            };
+            MenuArt.NetworkRequested = OpenNetwork;
             characterSelection.Completed = () =>
             {
                 tutorial.Open(() =>
@@ -82,8 +99,22 @@ namespace Lacetania.Roulette
             return audioSource;
         }
 
+        internal void OpenNetwork()
+        {
+            if (playTransition != null || controller == null || controller.InputBlocked || network.Visible) return;
+            // La entrada al aula usa la misma puerta que «JUGAR».
+            pendingPlay = System.Array.Find(FindObjectsByType<MenuOption>(FindObjectsSortMode.None),
+                option => option.OptionKind == MenuOption.Kind.Play);
+            if (pendingPlay == null) return;
+            controller.InputBlocked = true;
+            network.Open();
+        }
+
         private void OnDestroy()
         {
+            if (MenuArt.NetworkRequested == (System.Action)OpenNetwork) MenuArt.NetworkRequested = null;
+            // Si se sale del menú sin haber entrado en la partida, la conexión a medias se cierra.
+            if (network.Link != null) network.Close();
             if (controller != null) controller.OptionConfirmed -= OnConfirmed;
             startupIntro?.Dispose();
             credits.Dispose();
@@ -95,6 +126,7 @@ namespace Lacetania.Roulette
             startupIntro?.Advance(Time.unscaledDeltaTime, Keyboard.current != null && Keyboard.current.spaceKey.isPressed);
             if(!IntroRunning && controller!=null && !controller.InputBlocked && !controller.IsAtDestination && !controller.IsCameraMoving)
                 MenuArt.ReadInput(controller);
+            network.Update();
             characterSelection?.ReadInput();
             tutorial.ReadInput();
             if (page != MenuOption.Kind.Custom)
@@ -203,7 +235,7 @@ namespace Lacetania.Roulette
             GUI.matrix = Matrix4x4.TRS(new Vector3(Screen.width * .5f, Screen.height * .5f), Quaternion.identity, Vector3.one * scale);
             Vector2 size = new Vector2(Screen.width, Screen.height) / scale;
             var screen = new Rect(-size * .5f, size);
-            if (settingsOpacity <= 0 && !credits.Visible && !(characterSelection?.Visible ?? false) && !tutorial.Visible)
+            if (settingsOpacity <= 0 && !credits.Visible && !(characterSelection?.Visible ?? false) && !tutorial.Visible && !network.Visible)
                 MenuArt.Main(screen,controller,!IntroRunning && !controller.InputBlocked && !controller.IsAtDestination && !controller.IsCameraMoving);
             if (settingsOpacity > 0)
             {
@@ -214,6 +246,7 @@ namespace Lacetania.Roulette
             }
             if (credits.Visible)
                 credits.Draw(screen);
+            network.Draw(screen);
             if (characterSelection != null && characterSelection.Visible) characterSelection.Draw(screen);
             tutorial.Draw(screen);
             GUI.matrix = matrix;
