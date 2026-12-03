@@ -26,7 +26,8 @@ namespace Lacetania.Roulette
         private MatchState replica;
         private System.Random hand;
         private bool gatePending;
-        private int rivalActions, screenActions, guardChecks, rematches;
+        private int rivalActions, screenActions, guardChecks, rematches, checksums;
+        private bool corruptNextShot, corruptionSent, expectDesync;
         private bool finished;
 
         [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -51,7 +52,8 @@ namespace Lacetania.Roulette
 
         private void OnLog(string message, string trace, LogType type)
         {
-            bool desync = type == LogType.Warning && message.StartsWith("[PvP]");
+            bool desync = type == LogType.Warning && message.StartsWith("[PvP]") &&
+                          !(expectDesync && message.StartsWith("[PvP] Desincronización"));
             if (finished || (type != LogType.Error && type != LogType.Exception && !desync)) return;
             Fail(message + "\n" + trace);
         }
@@ -123,31 +125,41 @@ namespace Lacetania.Roulette
                 {
                     // Los dos piden revancha a la vez: cada uno empieza la suya y descarta la del otro.
                     Call("NewMatch");
-                    Check(rival.Send("REMATCH"), "No se envió REMATCH");
                     RivalRematch();
+                    Check(rival.Send("REMATCH #" + replica.ChecksumText()), "No se envió REMATCH");
                     yield return new WaitForSecondsRealtime(.5f);
                 }
                 else
                 {
                     // Revancha pedida por el rival.
-                    Check(rival.Send("REMATCH"), "No se envió REMATCH");
                     RivalRematch();
+                    Check(rival.Send("REMATCH #" + replica.ChecksumText()), "No se envió REMATCH");
                     yield return Until(() => PumpRival() && Read<MatchFinale>("finale") == null && !Screen.MatchOver, "REMATCH del rival aplicada");
                 }
                 yield return Synced("revancha");
             }
 
-            // El rival se va en mitad de la partida: aviso y vuelta al menú.
-            rival.Dispose();
-            yield return Until(() => Read<float>("lostAt") >= 0, "aviso de desconexión");
-            Check(Read<string>("lostMessage").Contains("cerrado"), "Motivo de desconexión: " + Read<string>("lostMessage"));
+            // Cuarta partida: el rival manda un disparo con una suma de control falsa (paso 6).
+            expectDesync = corruptNextShot = true;
+            yield return PlayMatch();
+            Check(corruptionSent, "No llegó el turno del rival para probar la desincronización");
+            yield return Until(() => Read<float>("lostAt") >= 0, "aviso de desincronización");
+            Check(Read<string>("lostMessage").Contains("desincronizado"), "Motivo: " + Read<string>("lostMessage"));
+            yield return Until(() => { rival.Pump(); return rival.Lost; }, "DESYNC en el rival");
+            Check(rival.LostReason == NetLink.DesyncReason, "El rival no recibió el motivo: " + rival.LostReason);
             yield return UntilReal(() => SceneManager.GetActiveScene().name == "MainMenu", "vuelta al menú", 15f);
             Check(NetLink.Current == null, "La conexión siguió abierta tras volver al menú");
+            MenuConnection bridge = null;
+            yield return UntilReal(() => (bridge = FindFirstObjectByType<MenuConnection>()) != null &&
+                                         bridge.Network.Visible && bridge.Network.Message.Contains("DESINCRONIZADO"),
+                                   "pantalla de red con el motivo al volver", 30f);
+            rival.Dispose();
 
             finished = true;
             Time.timeScale = 1;
-            Debug.Log($"[NetQA] PASS: 3 partidas en red completas, {rematches} revanchas (local, a la vez y del rival),{screenActions} acciones del host, " +
-                      $"{rivalActions} del rival, {guardChecks} intentos fuera de turno ignorados, desconexión y vuelta al menú.");
+            Debug.Log($"[NetQA] PASS: 3 partidas en red completas, {rematches} revanchas (local, a la vez y del rival), {screenActions} acciones del host, " +
+                      $"{rivalActions} del rival, {checksums} sumas de control comprobadas, {guardChecks} intentos fuera de turno ignorados, " +
+                      "desincronización detectada en los dos lados y vuelta a la pantalla de red con el motivo.");
             UnityEditor.EditorApplication.Exit(0);
         }
 
@@ -168,6 +180,7 @@ namespace Lacetania.Roulette
                 else if (gatePending) yield return ScreenAdvance();
                 else if (replica.currentPlayer == 1) yield return RivalTurn();
                 else yield return ScreenTurn();
+                if (corruptionSent) yield break;
             }
             Check(false, "La partida no terminó");
         }
@@ -223,8 +236,8 @@ namespace Lacetania.Roulette
         private IEnumerator RivalAdvance()
         {
             yield return TryOutOfTurnInput();
-            Check(rival.Send("ADVANCE"), "El rival no pudo enviar ADVANCE");
             AdvanceReplica();
+            Check(rival.Send("ADVANCE #" + replica.ChecksumText()), "El rival no pudo enviar ADVANCE");
             rivalActions++;
         }
 
@@ -237,7 +250,7 @@ namespace Lacetania.Roulette
                 int index = hand.Next(items.Count);
                 if (replica.UseItem(1, index))
                 {
-                    Check(rival.Send("USE " + index), "No se envió USE");
+                    Check(rival.Send("USE " + index + " #" + replica.ChecksumText()), "No se envió USE");
                     AfterAction();
                     rivalActions++;
                     yield break;
@@ -250,8 +263,16 @@ namespace Lacetania.Roulette
             if (hand.NextDouble() < .15) { Send("CANCEL"); Send("AIM"); }
             Send("TARGET " + target);
             if (hand.NextDouble() < .15) { Send("CLEAR"); Send("TARGET " + target); }
-            Send("FIRE " + (atSelf ? 1 : 0));
+            if (corruptNextShot)
+            {
+                // Paso 6: una suma de control falsa tiene que cortar la partida en los dos lados.
+                corruptNextShot = false;
+                Send("FIRE " + (atSelf ? 1 : 0) + " #00000000");
+                corruptionSent = true;
+                yield break;
+            }
             Check(replica.Shoot(atSelf), "El rival no pudo disparar en su turno");
+            Send("FIRE " + (atSelf ? 1 : 0) + " #" + replica.ChecksumText());
             AfterAction();
         }
 
@@ -289,6 +310,9 @@ namespace Lacetania.Roulette
             while (rival.TryTake(out string line))
             {
                 string[] part = line.Split(' ');
+                string sum = part[part.Length - 1].StartsWith("#") ? part[part.Length - 1].Substring(1) : null;
+                bool stateAction = part[0] == "FIRE" || part[0] == "USE" || part[0] == "ADVANCE" || part[0] == "REMATCH";
+                Check(!stateAction || sum != null, "El host envió " + line + " sin suma de control");
                 int owner = replica.awaitingNextRound ? (replica.round - 1) % 2 : replica.currentPlayer;
                 bool hostTurn = !gatePending && !replica.MatchOver && replica.currentPlayer == 0;
                 switch (part[0])
@@ -298,19 +322,22 @@ namespace Lacetania.Roulette
                         break;
                     case "FIRE":
                         Check(hostTurn && replica.Shoot(part[1] == "1"), "FIRE del host no aplicable: " + line);
+                        Matches(sum, line);
                         AfterAction();
                         break;
                     case "USE":
                         Check(hostTurn && replica.UseItem(0, int.Parse(part[1])), "USE del host no aplicable: " + line);
+                        Matches(sum, line);
                         AfterAction();
                         break;
                     case "ADVANCE":
                         Check(gatePending && owner == 0, "ADVANCE del host fuera de turno");
                         AdvanceReplica();
+                        Matches(sum, line);
                         break;
                     case "REMATCH":
                         // Misma regla que GameScreen: si ya empezó otra (revancha a la vez), se ignora.
-                        if (replica.MatchOver) RivalRematch();
+                        if (replica.MatchOver) { RivalRematch(); Matches(sum, line); }
                         break;
                     default:
                         Check(false, "Mensaje desconocido del host: " + line);
@@ -318,6 +345,12 @@ namespace Lacetania.Roulette
                 }
             }
             return true;
+        }
+
+        private void Matches(string sum, string line)
+        {
+            Check(sum == replica.ChecksumText(), $"Suma de control del host distinta en {line}: rival #{replica.ChecksumText()}");
+            checksums++;
         }
 
         // Lo que GameScreen hace solo al terminar de presentar una acción.

@@ -88,7 +88,8 @@ namespace Lacetania.Roulette
                         }
                         break;
                     case NetEventKind.Line:
-                        if (Ready && next.text.StartsWith(CharPrefix, StringComparison.Ordinal)) ReceiveCharacter(next.text);
+                        if (Ready && next.text == DesyncMessage) Fail(DesyncReason);
+                        else if (Ready && next.text.StartsWith(CharPrefix, StringComparison.Ordinal)) ReceiveCharacter(next.text);
                         else if (Ready) actions.Enqueue(next.text);
                         else if (LocalSeat == 1 && next.text.StartsWith(SeedPrefix, StringComparison.Ordinal) &&
                                  int.TryParse(next.text.Substring(SeedPrefix.Length), out int seed))
@@ -154,6 +155,19 @@ namespace Lacetania.Roulette
         {
             action = actions.Count > 0 ? (remove ? actions.Dequeue() : actions.Peek()) : null;
             return action != null;
+        }
+
+        // ---------------- Desincronización (paso 6) ----------------
+        private const string DesyncMessage = "DESYNC";
+        public const string DesyncReason = "Las dos partidas se han desincronizado.";
+
+        // Las sumas de control no coinciden: se avisa al rival (para que vea el mismo motivo) y
+        // se corta. Seguir jugaría dos partidas distintas sin que nadie lo notara.
+        public void AbortDesync()
+        {
+            if (Lost) return;
+            session.Send(DesyncMessage);
+            Fail(DesyncReason);
         }
 
         private void Fail(string reason)
