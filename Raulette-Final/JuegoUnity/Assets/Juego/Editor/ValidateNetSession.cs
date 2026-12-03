@@ -33,6 +33,7 @@ namespace Lacetania.Editor
             ForeignPeers();
             ConnectionFailures();
             LockstepMatchOverTcp();
+            CharacterLobby();
             Log($"[Lacetania] Red OK: NetSession validada por loopback en {watch.ElapsedMilliseconds} ms.");
         }
 
@@ -204,6 +205,74 @@ namespace Lacetania.Editor
                 Check(machines[0].state.MatchOver && machines[1].state.MatchOver, "La partida en red no terminó");
                 Log($"[Lacetania] Lockstep por TCP: semilla {seed}, {sent} acciones, gana el jugador {machines[0].state.winner + 1}.");
             }
+        }
+
+        // Paso 4: SEED y elección de personajes con NetLink.
+        private static void CharacterLobby()
+        {
+            // Elección normal: cada uno el suyo; las acciones posteriores no se mezclan con CHAR.
+            LinkPair(out var host, out var guest);
+            using (host)
+            using (guest)
+            {
+                Check(host.Seed == guest.Seed && host.LocalSeat == 0 && guest.LocalSeat == 1, "Semilla o asientos distintos");
+                Check(!host.ChooseCharacter("") && !host.ChooseCharacter("dos palabras"), "Id de personaje inválido aceptado");
+                Check(host.ChooseCharacter("guille") && !host.ChooseCharacter("raul"), "El host pudo elegir dos veces");
+                Pump(guest, () => guest.RemoteChoice == "guille", "elección del host en el cliente");
+                Check(!guest.ChooseCharacter("guille"), "El cliente pudo elegir el personaje ya tomado");
+                Check(guest.ChooseCharacter("raul"), "El cliente no pudo elegir");
+                Check(guest.Send("ADVANCE"), "No se envió una acción tras elegir");
+                Pump(host, () => host.CharactersChosen && host.Pending == 1, "elección del cliente en el host");
+                Check(host.ChoiceFor(0) == "guille" && host.ChoiceFor(1) == "raul" &&
+                      guest.ChoiceFor(0) == "guille" && guest.ChoiceFor(1) == "raul", "Los dos lados no tienen el mismo par");
+                Check(host.TryTake(out string action) && action == "ADVANCE" && host.Pending == 0, "CHAR se coló entre las acciones");
+            }
+
+            // Los dos eligen el mismo a la vez: gana el host y el cliente repite.
+            LinkPair(out host, out guest);
+            using (host)
+            using (guest)
+            {
+                Check(host.ChooseCharacter("raul") && guest.ChooseCharacter("raul"), "Elección simultánea rechazada al enviar");
+                Pump(guest, () => guest.LocalChoiceRejections == 1, "rechazo en el cliente");
+                Pump(host, () => host.ChoiceFor(1) == null && !host.CharactersChosen, "host ignorando la elección repetida", 300);
+                Check(guest.LocalChoice == null && guest.RemoteChoice == "raul" && !guest.CharactersChosen, "El cliente no perdió su elección");
+                Check(!guest.ChooseCharacter("raul") && guest.ChooseCharacter("guille"), "El cliente no pudo volver a elegir");
+                Pump(host, () => host.CharactersChosen, "segunda elección del cliente");
+                Check(host.ChoiceFor(0) == "raul" && host.ChoiceFor(1) == "guille" &&
+                      guest.ChoiceFor(0) == "raul" && guest.ChoiceFor(1) == "guille", "Par distinto tras el empate");
+                Check(host.LocalChoiceRejections == 0 && !host.Lost && !guest.Lost, "El host perdió su elección o se cortó");
+            }
+
+            // Un CHAR con el asiento equivocado corta la partida.
+            LinkPair(out host, out guest);
+            using (host)
+            using (guest)
+            {
+                Check(guest.Send("CHAR 0 guille"), "No se envió el CHAR falso");
+                Pump(host, () => host.Lost, "corte por CHAR inválido");
+                Check(host.LostReason.Contains("personaje"), "Motivo inesperado: " + host.LostReason);
+            }
+        }
+
+        private static void LinkPair(out NetLink host, out NetLink guest)
+        {
+            host = NetLink.Host(0);
+            guest = NetLink.Join("127.0.0.1", host.Session.Port);
+            var h = host; var g = guest;
+            Pump(null, () => { h.Pump(); g.Pump(); return h.Ready && g.Ready; }, "SEED");
+        }
+
+        private static void Pump(NetLink link, Func<bool> done, string what, int settleMs = 0)
+        {
+            var limit = Stopwatch.StartNew();
+            while (limit.ElapsedMilliseconds < 5000)
+            {
+                link?.Pump();
+                if (limit.ElapsedMilliseconds >= settleMs && done()) return;
+                Thread.Sleep(2);
+            }
+            Check(false, "No llegó: " + what);
         }
 
         private sealed class Machine
