@@ -1,6 +1,8 @@
 # PvP en red entre dos ordenadores: contexto y plan
 
-> Documento de traspaso para continuar el desarrollo con Claude Code (o cualquier desarrollador). Rama de trabajo: **`pvp`**. No toques `main` hasta que funcione.
+> Documento de traspaso para continuar el desarrollo con Claude Code (o cualquier desarrollador).
+>
+> **Estado (3 de diciembre de 2026):** pasos 1 a 6 hechos, probados de forma automática en Unity y fusionados en `main` (PR #2). **Falta el paso 7: probar con dos ordenadores reales.** Cómo jugar en red y la lista de comprobaciones pendientes: [`PVP-GUIA.md`](PVP-GUIA.md).
 
 ## 1. Objetivo
 
@@ -70,6 +72,20 @@ Al recibir `FIRE`, `USE`, etc., el remoto **salta las comprobaciones de tiempo**
 
 Ventajas: nada que instalar, funciona dentro de la misma red. Inconvenientes: no atraviesa routers (para jugar por Internet, VPN tipo Tailscale o ZeroTier, o abrir el puerto). Netcode for GameObjects + Relay queda como mejora futura.
 
+### Protocolo tal como quedó implementado
+
+Cambios respecto a la tabla de arriba, decididos al implementarlo:
+
+- Inicio: el host envía `SEED <n>` en cuanto se conecta el rival (antes de la selección). Antes, cada lado manda `HELLO RAULETTE <versión>`; si no coincide, se corta.
+- `CHAR <asiento> <id>`: si los dos eligen el mismo a la vez, se lo queda el host y el cliente vuelve a elegir. Los dos lados aplican la misma regla.
+- `FIRE 1` es dispararse a uno mismo; `FIRE 0`, al rival. `STEAL` no existe (adrenalina retirada).
+- Las acciones que cambian la partida (`FIRE`, `USE`, `ADVANCE`, `REMATCH`) llevan al final la suma de control del estado resultante: `FIRE 1 #80d01136` (`MatchState.Checksum`, FNV-1a de 32 bits sobre `Fingerprint()`). Si no coincide, se envía `DESYNC` y se corta.
+- `PING` cada 2 s desde un hilo propio; 10 s sin datos = conexión perdida.
+- Las acciones del rival se aplican en orden cuando la presentación local está libre (no se saltan animaciones).
+- Revancha desde cualquiera de los dos; si llegan dos a la vez, la segunda se descarta en los dos lados.
+
+Clases: `NetSession` (TCP), `NetLink` (semilla, asiento, personajes, cola de acciones; `NetLink.Current` sobrevive al cambio de escena), `NetLobbyMenu` (pantalla de red), y los cambios en `GameScreen`, `CharacterSelection`, `MenuConnection` y `MenuArt`.
+
 ### Límite conocido (aceptado)
 
 Cada ordenador tiene la partida completa, incluido el orden del cargador. Un cliente modificado podría hacer trampa. Para un proyecto de clase es aceptable; si se quisiera evitar, el host tendría que ser el único con `MatchState` y enviar solo lo que cada jugador debe ver. Eso sí exige reescribir la presentación.
@@ -84,14 +100,18 @@ Cada ordenador tiene la partida completa, incluido el orden del cargador. Un cli
 6. **Casos de borde**: desconexión del rival (volver al menú con mensaje), revancha, cerrar la partida, que el rival pulse Escape.
 7. **Probar con dos instancias**: una compilación y el Editor, o **Multiplayer Play Mode** (Unity 6).
 
+**Hecho:** 1 (`a0cbd79`), 2 (`4a0a7a4`), 3 (`3e67ece`), 4 (`e7de045`), 5 (`6a41f41`), 6 (`5dfaf4f`). **Pendiente:** 7, con la lista de [`PVP-GUIA.md`](PVP-GUIA.md#4-comprobaciones-pendientes-paso-7).
+
 ## 5. Qué falta por leer antes de tocar
 
 No se han leído todavía: `TableView.cs`, `CharacterSelection.cs`, `MenuController.cs`, `MenuOption.cs` y `MatchFinale.cs`. Mirar sobre todo: dónde se fija `CharacterSession`, cómo se entra a `Juego.unity` desde el menú (`PlayLauncher`) y si `TableView.SetSeat` supone que el ratón es siempre del jugador activo.
 
+**Respuestas (ya leídos):** `CharacterSession` solo se fija en `CharacterSelection.Confirm` y los personajes se colocan en `TableView.Awake` (`CharacterSeatSetup`), por eso en red se eligen antes de cargar `Juego`. `PlayLauncher` no existe: se entra con `SceneManager.LoadScene("Juego")` en `MenuConnection`. `TableView.SetSeat` solo mueve cámara y figuras; la entrada está toda en `GameScreen`.
+
 ## 6. Restricciones del entorno de quien lo ha preparado
 
-- **No hay Unity ni compilador de C#** en el entorno donde se escribió este plan (sin `dotnet`, `mcs` ni `mono`). **Nada de esto se ha compilado ni probado.** Quien continúe debe compilar y probar en Unity 6000.0.84f1.
-- Trabajar siempre en la rama `pvp` y hacer `git pull --rebase` antes de empujar.
+- ~~No hay Unity ni compilador de C# en el entorno donde se escribió este plan. Nada de esto se ha compilado ni probado.~~ Ya compilado y probado en Unity 6000.0.84f1 (Linux); las pruebas automáticas están en [`PVP-GUIA.md`](PVP-GUIA.md#5-pruebas-automáticas).
+- Hacer `git pull --rebase` antes de empujar. El PvP ya está en `main`; para cambios grandes, una rama y un pull request.
 - El repositorio es público: no subir nada con datos personales.
 - Convención de commits: mensaje en castellano, línea corta de resumen y cuerpo con el porqué.
 
