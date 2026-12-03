@@ -14,10 +14,14 @@ namespace Lacetania.Roulette
         private static GUIStyle masthead, folio;
         private static GUIStyle nav,navDark,arrow,note,version,versionNote,folioLeft;
         private static MenuOption[] menuOptions;
-        private static readonly MenuOption.Kind[] Kinds={MenuOption.Kind.Play,MenuOption.Kind.Settings,MenuOption.Kind.Credits,MenuOption.Kind.Quit};
-        private static readonly string[] Names={"JUGAR","AJUSTES","CRÉDITOS","SALIR"};
+        // La fila «EN RED» (PvP, Docs/PVP.md paso 5) no es un MenuOption de la escena: se dibuja
+        // aquí y avisa con NetworkRequested, para no tocar la escena generada del menú.
+        private const int NetworkRow=1;
+        internal static System.Action NetworkRequested;
+        private static readonly MenuOption.Kind[] Kinds={MenuOption.Kind.Play,MenuOption.Kind.Custom,MenuOption.Kind.Settings,MenuOption.Kind.Credits,MenuOption.Kind.Quit};
+        private static readonly string[] Names={"JUGAR","EN RED","AJUSTES","CRÉDITOS","SALIR"};
         private static Vector2 lastPointer=new Vector2(-9999,-9999);
-        private static readonly float[] selectionMix=new float[4];
+        private static readonly float[] selectionMix=new float[5];
         internal static void Fill(Rect rect,Color color)
         {
             var previous=GUI.color;GUI.color=previous*color;
@@ -62,11 +66,12 @@ namespace Lacetania.Roulette
             GUI.Label(new Rect(-540,-177,420,28),"SALA DE PROFESORES / TURNO DE GUARDIA",note);
             EnsureOptions();
             Vector2 pointer=Mouse.current!=null?MenuConnection.ScreenToCanvas(Mouse.current.position.ReadValue()):new Vector2(-9999,-9999);
-            for(int i=0;i<4;i++)
+            for(int i=0;i<Names.Length;i++)
             {
-                var option=menuOptions[i];if(option==null)continue;
-                Rect area=new Rect(-548,-67+i*59,285,46);
-                bool hover=interactive&&area.Contains(pointer),selected=controller.Selected==option;
+                var option=menuOptions[i];
+                if(i==NetworkRow?NetworkRequested==null:option==null)continue;
+                Rect area=Row(i);
+                bool hover=interactive&&area.Contains(pointer),selected=option!=null&&controller.Selected==option;
                 if(Event.current.type==EventType.Repaint)selectionMix[i]=Mathf.MoveTowards(selectionMix[i],selected||hover?1:0,Time.unscaledDeltaTime/.14f);
                 if(selected || hover)
                 {
@@ -81,9 +86,10 @@ namespace Lacetania.Roulette
         private static void EnsureOptions()
         {
             if(menuOptions!=null && menuOptions[0]!=null)return;
-            var options=Object.FindObjectsByType<MenuOption>(FindObjectsSortMode.None);menuOptions=new MenuOption[4];
-            for(int i=0;i<4;i++){var kind=Kinds[i];menuOptions[i]=System.Array.Find(options,o=>o.OptionKind==kind);}
+            var options=Object.FindObjectsByType<MenuOption>(FindObjectsSortMode.None);menuOptions=new MenuOption[Names.Length];
+            for(int i=0;i<Names.Length;i++){if(i==NetworkRow)continue;var kind=Kinds[i];menuOptions[i]=System.Array.Find(options,o=>o.OptionKind==kind);}
         }
+        private static Rect Row(int i)=>new Rect(-548,-67+i*59,285,46);
         internal static void ReadInput(MenuController controller)
         {
             var mouse=Mouse.current;if(mouse==null)return;
@@ -91,12 +97,19 @@ namespace Lacetania.Roulette
             bool pressed=mouse.leftButton.wasPressedThisFrame,moved=(point-lastPointer).sqrMagnitude>.2f;
             lastPointer=point;
             if(!pressed && !moved)return;
-            for(int i=0;i<4;i++)
-                if(new Rect(-548,-67+i*59,285,46).Contains(point) && menuOptions[i]!=null)
+            for(int i=0;i<Names.Length;i++)
+            {
+                if(i==NetworkRow)
+                {
+                    if(pressed && NetworkRequested!=null && Row(i).Contains(point)){NetworkRequested();return;}
+                    continue;
+                }
+                if(Row(i).Contains(point) && menuOptions[i]!=null)
                 {
                     controller.SelectOption(menuOptions[i]);
                     if(pressed)controller.Confirm(menuOptions[i]);return;
                 }
+            }
         }
     }
 }

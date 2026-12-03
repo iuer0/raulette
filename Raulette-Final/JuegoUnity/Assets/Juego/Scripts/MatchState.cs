@@ -1,6 +1,6 @@
 using System;
 using System.Collections.Generic;
-using UnityEngine;
+using System.Text;
 
 namespace Lacetania.Roulette
 {
@@ -17,8 +17,27 @@ namespace Lacetania.Roulette
     }
 
     // Estado puro de la partida. La interfaz y los efectos visuales nunca deciden el resultado.
+    // Determinista: toda la aleatoriedad sale de un System.Random con semilla propia. Dos
+    // copias creadas con la misma semilla y que reciben las mismas llamadas acaban idénticas
+    // (base del PvP en red por lockstep, ver Docs/PVP.md). No depende de Unity.
     public sealed class MatchState
     {
+        public readonly int seed;
+        private readonly Random rng;
+
+        // Modo local (hotseat): semilla aleatoria, mismo comportamiento que antes.
+        public MatchState() : this(NewSeed()) { }
+
+        public MatchState(int seed)
+        {
+            this.seed = seed;
+            rng = new Random(seed);
+        }
+
+        // Guid en vez de Environment.TickCount: varias partidas creadas en el mismo
+        // milisegundo (p. ej. en las simulaciones del validador) no comparten semilla.
+        public static int NewSeed() => Guid.NewGuid().GetHashCode();
+
         public readonly Contestant[] players = { new Contestant(), new Contestant() };
         public readonly List<Shell> magazine = new List<Shell>();
         public int currentPlayer;
@@ -62,21 +81,21 @@ namespace Lacetania.Roulette
         public void LoadMagazine()
         {
             magazine.Clear();
-            if (UnityEngine.Random.value < .15f)
+            if (rng.NextDouble() < .15)
             {
-                liveLoaded = UnityEngine.Random.Range(0, 2) == 0 ? 2 : 4;
+                liveLoaded = rng.Next(0, 2) == 0 ? 2 : 4;
                 blankLoaded = 6 - liveLoaded;
             }
             else
             {
-                liveLoaded = UnityEngine.Random.Range(1, 5);
+                liveLoaded = rng.Next(1, 5);
                 blankLoaded = liveLoaded;
             }
             for (int i = 0; i < liveLoaded; i++) magazine.Add(Shell.Live);
             for (int i = 0; i < blankLoaded; i++) magazine.Add(Shell.Blank);
             for (int i = magazine.Count - 1; i > 0; i--)
             {
-                int j = UnityEngine.Random.Range(0, i + 1);
+                int j = rng.Next(0, i + 1);
                 (magazine[i], magazine[j]) = (magazine[j], magazine[i]);
             }
             loadNumber++;
@@ -85,7 +104,7 @@ namespace Lacetania.Roulette
                 for (int p = 0; p < 2; p++)
                     for (int i = 0; i < 2 && players[p].items.Count < 8; i++)
                         // Keep legacy enum values stable; adrenaline is retired.
-                        players[p].items.Add((ItemKind)UnityEngine.Random.Range(1, 7));
+                        players[p].items.Add((ItemKind)rng.Next(1, 7));
             message = $"RECARGA: {liveLoaded} reales y {blankLoaded} de fogueo. Orden desconocido.";
         }
 
@@ -95,7 +114,7 @@ namespace Lacetania.Roulette
             int target = atSelf ? currentPlayer : Other;
             Shell shell = magazine[0]; magazine.RemoveAt(0);
             lastShell = shell; lastTarget = target; lastDamage = shell == Shell.Live;
-            if (lastDamage) players[target].health = Mathf.Max(0, players[target].health - 1);
+            if (lastDamage) players[target].health = Math.Max(0, players[target].health - 1);
             message = $"Jugador {currentPlayer + 1} dispara a jugador {target + 1}: " +
                       (lastDamage ? "¡BALA REAL! Pierde 1 vida." : "FOGUEO. Nadie pierde vida.");
             if (players[target].health == 0) { EndRound(currentPlayer == target ? Other : currentPlayer); return true; }
@@ -148,18 +167,18 @@ namespace Lacetania.Roulette
                     message = "La bala actual es " + (magazine[0] == Shell.Live ? "REAL." : "DE FOGUEO.");
                     break;
                 case ItemKind.Pildoras:
-                    bool heal = UnityEngine.Random.value < .5f;
-                    if (heal) players[currentPlayer].health = Mathf.Min(players[currentPlayer].maxHealth, players[currentPlayer].health + 2);
-                    else players[currentPlayer].health = Mathf.Max(0, players[currentPlayer].health - 1);
+                    bool heal = rng.NextDouble() < .5;
+                    if (heal) players[currentPlayer].health = Math.Min(players[currentPlayer].maxHealth, players[currentPlayer].health + 2);
+                    else players[currentPlayer].health = Math.Max(0, players[currentPlayer].health - 1);
                     message = heal ? "Las píldoras recuperan hasta 2 vidas." : "Las píldoras fallan: pierdes 1 vida.";
                     if (players[currentPlayer].health == 0) EndRound(Other);
                     break;
                 case ItemKind.Telefono:
-                    int future = UnityEngine.Random.Range(1, magazine.Count);
+                    int future = rng.Next(1, magazine.Count);
                     message = $"Teléfono: la bala número {future + 1} desde ahora es " + (magazine[future] == Shell.Live ? "REAL." : "DE FOGUEO.");
                     break;
                 case ItemKind.Porro:
-                    players[currentPlayer].health = Mathf.Min(players[currentPlayer].maxHealth, players[currentPlayer].health + 1);
+                    players[currentPlayer].health = Math.Min(players[currentPlayer].maxHealth, players[currentPlayer].health + 1);
                     message = "El cigarrillo recupera 1 vida.";
                     break;
             }
@@ -197,5 +216,45 @@ namespace Lacetania.Roulette
                 round++;
             }
         }
+
+        // Resumen textual de todo el estado que afecta al juego. Dos réplicas sincronizadas
+        // deben devolver exactamente la misma cadena; sirve para pruebas y para detectar
+        // desincronizaciones en red. El cargador va incluido: no mostrarlo al jugador.
+        public string Fingerprint()
+        {
+            var b = new StringBuilder(160);
+            b.Append("r").Append(round).Append(" l").Append(loadNumber).Append(" c").Append(currentPlayer)
+             .Append(" w").Append(winner).Append(" L").Append(liveLoaded).Append('/').Append(blankLoaded)
+             .Append(awaitingReload ? " R" : " -").Append(awaitingNextRound ? "N" : "-")
+             .Append(skipNext[0] ? "S" : "-").Append(skipNext[1] ? "S" : "-").Append(cuffUsedThisTurn ? "C" : "-")
+             .Append(" m");
+            foreach (var shell in magazine) b.Append(shell == Shell.Live ? 'L' : 'B');
+            for (int p = 0; p < 2; p++)
+            {
+                b.Append(" p").Append(p).Append(':').Append(players[p].health).Append('/').Append(players[p].maxHealth)
+                 .Append('w').Append(players[p].roundWins).Append('[');
+                foreach (var item in players[p].items) b.Append((int)item);
+                b.Append(']');
+            }
+            b.Append(" last").Append(lastShell.HasValue ? (lastShell.Value == Shell.Live ? "L" : "B") : "?")
+             .Append(lastTarget).Append(lastDamage ? "d" : "").Append(" | ").Append(message);
+            return b.ToString();
+        }
+
+        // Suma de control de Fingerprint() (FNV-1a de 32 bits), igual en cualquier plataforma;
+        // string.GetHashCode no lo garantiza. Viaja con cada acción que cambia la partida para
+        // detectar si las dos copias se han separado.
+        public uint Checksum()
+        {
+            uint hash = 2166136261;
+            foreach (char c in Fingerprint())
+            {
+                hash = (hash ^ (c & 0xFFu)) * 16777619;
+                hash = (hash ^ (uint)(c >> 8)) * 16777619;
+            }
+            return hash;
+        }
+
+        public string ChecksumText() => Checksum().ToString("x8");
     }
 }
