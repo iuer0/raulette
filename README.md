@@ -28,7 +28,7 @@ It is the project for the **Intermodular Project** module of the 2nd year of CFG
 5. [Video and sound settings](#5-video-and-sound-settings)
 6. [Troubleshooting](#6-troubleshooting)
 7. [Credits](#7-credits)
-8. [Use and attribution](#8-use-and-attribution)
+8. [License and attribution](#8-license-and-attribution)
 9. [For developers](#9-for-developers)
 
 ---
@@ -175,15 +175,16 @@ Third-party assets and the details of each contribution are listed in [`Docs/AUT
 
 ---
 
-## 8. Use and attribution
+## 8. License and attribution
 
-If you use anything from this repository (the game, code, 3D models, animations, music, documentation or screenshots) in your own work, **please credit the Raulette team** and link back to this repository. A line like this is enough:
+- **Code:** [MIT](LICENSE).
+- **Original creative work** (models, animations, music, screenshots and documentation made by the team): [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
+
+If you use anything from this repository in your own work, **please credit the Raulette team** and link back to this repository. A line like this is enough:
 
 > Based on *Raulette*, by the Raulette team: https://github.com/iuer0/raulette
 
-You can name us using the people listed in [Credits](#7-credits).
-
-Some assets are **not ours**. They keep the licenses and credits of their original authors, which are listed in [`Docs/AUTORIA.md`](Docs/AUTORIA.md) (in Spanish). If you reuse them, credit those authors too.
+Some things are **not** covered: third-party assets (they keep their own licenses, listed in [`Docs/AUTORIA.md`](Docs/AUTORIA.md), in Spanish) and the **images and likenesses of real people**, which you may not reuse. The full details are in [`LICENSES.md`](LICENSES.md).
 
 ---
 
