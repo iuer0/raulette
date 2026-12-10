@@ -298,7 +298,7 @@ El proyecto de Unity **no se ha movido**, para no romper las rutas de Unity Hub 
 
 **Retirada y nueva subida del juego (27/11/2026):** se eliminó `LacetaniaBackshotRollet/` para volver a subir el juego completo. Antes se movieron fuera las carpetas que no son del juego: `CapturasQA/` → `Media/Capturas/QA/`, `VideoQA/` → `Media/Videos/QA/` y `EmojisDiscord/` → `Media/EmojisDiscord/`.
 
-**Una sola copia del juego (01/12/2026):** se subió la versión final a `Raulette-Final/` y quedaba también `LacetaniaBackshotRollet/JuegoUnity/`, una versión anterior del mismo proyecto. Se ha borrado esta última: `Raulette-Final/` es la única copia. Lo que solo existía en la antigua (scripts de apoyo en `Tools/` y los `.zip` de origen de modelos de terceros) sigue en el historial de Git, en el commit `6fde880`.
+**Una sola copia del juego (01/12/2026):** se subió la versión final a `Raulette-Final/` y quedaba también `LacetaniaBackshotRollet/JuegoUnity/`, una versión anterior del mismo proyecto. Se ha borrado esta última: `Raulette-Final/` es la única copia. Lo que solo existía en la antigua (scripts de apoyo en `Tools/` y los `.zip` de origen de modelos de terceros) sigue en el historial de Git, en el commit `015a86f`.
 </details>
 
 ---
