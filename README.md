@@ -28,7 +28,8 @@ It is the project for the **Intermodular Project** module of the 2nd year of CFG
 5. [Video and sound settings](#5-video-and-sound-settings)
 6. [Troubleshooting](#6-troubleshooting)
 7. [Credits](#7-credits)
-8. [For developers](#8-for-developers)
+8. [Use and attribution](#8-use-and-attribution)
+9. [For developers](#9-for-developers)
 
 ---
 
@@ -174,7 +175,19 @@ Third-party assets and the details of each contribution are listed in [`Docs/AUT
 
 ---
 
-## 8. For developers
+## 8. Use and attribution
+
+If you use anything from this repository (the game, code, 3D models, animations, music, documentation or screenshots) in your own work, **please credit the Raulette team** and link back to this repository. A line like this is enough:
+
+> Based on *Raulette*, by the Raulette team: https://github.com/iuer0/raulette
+
+You can name us using the people listed in [Credits](#7-credits).
+
+Some assets are **not ours**. They keep the licenses and credits of their original authors, which are listed in [`Docs/AUTORIA.md`](Docs/AUTORIA.md) (in Spanish). If you reuse them, credit those authors too.
+
+---
+
+## 9. For developers
 
 The source code is in `Raulette-Final/JuegoUnity/` (Unity **6000.0.84f1**). The repository structure, the Unity, Blender and Mixamo workflows, the Git rules and the pending tasks are in the **[development manual](Docs/DESARROLLO.md)** (in Spanish).
 
